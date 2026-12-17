@@ -297,15 +297,17 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
       <div class="ai-head"><div class="ai-av">✦</div><div><b>Prime AI</b><small>Property advisor · knows all 403 LDA societies</small></div><button id="aiNew" title="New chat">⟲</button><button id="aiX" aria-label="Close">×</button></div>
       <div class="ai-body" id="aiBody"></div>
       <div class="ai-sugg" id="aiSugg">${SUGG.map(s => `<button>${esc(s)}</button>`).join("")}</div>
-      <form class="ai-in" id="aiForm"><input id="aiText" placeholder="Urdu, Roman Urdu ya English mein poochein…" maxlength="1000" autocomplete="off"><button aria-label="Send">➤</button></form>
+      <div class="ai-voice" id="aiVoiceBar"><button type="button" id="aiLang" title="Voice language">🎙 اردو</button><button type="button" id="aiSpeakToggle" title="Read answers aloud">🔊 Awaaz: ON</button><span id="aiVoiceMsg"></span></div>
+      <form class="ai-in" id="aiForm"><button type="button" class="ai-mic" id="aiMic" aria-label="Speak">🎤</button><input id="aiText" placeholder="Bol kar ya likh kar poochein…" maxlength="1000" autocomplete="off"><button aria-label="Send">➤</button></form>
       <div class="ai-foot">AI can make mistakes — verify with the society office before buying.</div>
     </div>`);
   const box = $("aiBox"), bodyEl = $("aiBody");
   function render() {
     bodyEl.innerHTML = `<div class="ai-msg bot">Assalam o Alaikum! 👋 I'm <b>Prime AI</b>. Ask me about any LDA approved society in Lahore — status, map, naksha, plot rates, dealer ads, or calculations.</div>` +
-      msgs.map(m => `<div class="ai-msg ${m.role === "user" ? "me" : "bot"}">${m.role === "user" ? esc(m.content) : md(m.content)}</div>`).join("") + (busy ? `<div class="ai-msg bot typing"><i></i><i></i><i></i></div>` : "");
+      msgs.map((m, i) => `<div class="ai-msg ${m.role === "user" ? "me" : "bot"}">${m.role === "user" ? esc(m.content) : md(m.content) + `<button class="ai-say" data-i="${i}" title="Sunein">🔊</button>`}</div>`).join("") + (busy ? `<div class="ai-msg bot typing"><i></i><i></i><i></i></div>` : "");
     $("aiSugg").style.display = msgs.length ? "none" : "";
     bodyEl.scrollTop = bodyEl.scrollHeight;
+    bodyEl.querySelectorAll(".ai-say").forEach(b => b.onclick = () => speak(msgs[+b.dataset.i].content, true));
   }
   async function ask(text) {
     if (!text.trim() || busy) return;
@@ -316,6 +318,8 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
       msgs.push({role: "assistant", content: d.reply || d.error || "Sorry, something went wrong."});
     } catch (e) { msgs.push({role: "assistant", content: "Connection problem. Please try again, or WhatsApp us: https://wa.me/" + CONFIG.whatsapp}); }
     busy = false; save(msgs); render();
+    if (speakOn && (viaVoice || autoSpeak)) speak(msgs[msgs.length - 1].content);
+    viaVoice = false;
   }
   $("aiFab").onclick = () => { box.classList.add("open"); $("aiFab").classList.add("hide"); render(); setTimeout(() => $("aiText").focus(), 50); };
   $("aiX").onclick = () => { box.classList.remove("open"); $("aiFab").classList.remove("hide"); };
@@ -323,4 +327,50 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
   $("aiForm").onsubmit = e => { e.preventDefault(); const t = $("aiText").value; $("aiText").value = ""; ask(t); };
   $("aiSugg").querySelectorAll("button").forEach(b => b.onclick = () => ask(b.textContent));
   window.askAI = q => { $("aiFab").onclick(); if (q) ask(q); };
+
+  /* ---- voice: speech-to-text (mic) + text-to-speech (answers) ---- */
+  let speakOn = (() => { try { return localStorage.getItem("ps_speak") !== "0" } catch (e) { return true } })(), viaVoice = false, autoSpeak = false;
+  let vLang = (() => { try { return localStorage.getItem("ps_vlang") || "ur-PK" } catch (e) { return "ur-PK" } })();
+  const setLangBtn = () => $("aiLang").textContent = vLang === "ur-PK" ? "🎙 اردو" : "🎙 English";
+  const setSpkBtn = () => $("aiSpeakToggle").textContent = speakOn ? "🔊 Awaaz: ON" : "🔇 Awaaz: OFF";
+  setLangBtn(); setSpkBtn();
+  $("aiLang").onclick = () => { vLang = vLang === "ur-PK" ? "en-US" : "ur-PK"; try { localStorage.setItem("ps_vlang", vLang) } catch (e) {} setLangBtn(); };
+  $("aiSpeakToggle").onclick = () => { speakOn = !speakOn; try { localStorage.setItem("ps_speak", speakOn ? "1" : "0") } catch (e) {} if (!speakOn) speechSynthesis.cancel(); setSpkBtn(); };
+  const vmsg = t => { $("aiVoiceMsg").textContent = t || ""; };
+
+  function cleanForSpeech(t) {
+    return t.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/https?:\/\/\S+/g, "").replace(/[*#_`>|]/g, "").replace(/[🔗📍📞🌐🗺💰✔✦👋🏡📐]/gu, "")
+      .replace(/PKR/g, "rupay ").replace(/\bLDA\b/g, "L D A").replace(/^\s*-\s*/gm, "").replace(/\n+/g, ". ").replace(/\s{2,}/g, " ").trim();
+  }
+  function pickVoice(urduScript) {
+    const vs = speechSynthesis.getVoices();
+    const by = re => vs.find(v => re.test(v.lang));
+    return urduScript ? (by(/^ur/i) || null) : (by(/^en-IN/i) || by(/^hi-IN/i) || by(/^en-GB/i) || by(/^en/i) || null);
+  }
+  function speak(text, force) {
+    if (!("speechSynthesis" in window) || (!speakOn && !force)) return;
+    speechSynthesis.cancel();
+    const t = cleanForSpeech(text).slice(0, 1200), urdu = /[\u0600-\u06FF]/.test(t);
+    const v = pickVoice(urdu);
+    if (urdu && !v) { vmsg("Is phone par Urdu awaaz install nahi — English/Roman mein poochein"); return; }
+    t.split(/(?<=[.!?۔])\s+/).reduce((chunks, s) => { const last = chunks[chunks.length - 1]; if (last && last.length + s.length < 220) chunks[chunks.length - 1] = last + " " + s; else chunks.push(s); return chunks; }, [])
+      .forEach(c => { const u = new SpeechSynthesisUtterance(c); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = urdu ? "ur-PK" : "en-IN"; u.rate = 1; speechSynthesis.speak(u); });
+  }
+  if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, listening = false;
+  if (!SR) { $("aiMic").title = "Voice input is not supported in this browser — use Chrome"; }
+  $("aiMic").onclick = () => {
+    if (!SR) { vmsg("Is browser mein mic support nahi — Chrome use karein"); return; }
+    if (listening) { rec.stop(); return; }
+    speechSynthesis && speechSynthesis.cancel();
+    rec = new SR(); rec.lang = vLang; rec.interimResults = true; rec.maxAlternatives = 1;
+    let finalText = "";
+    rec.onstart = () => { listening = true; $("aiMic").classList.add("rec"); vmsg(vLang === "ur-PK" ? "Bolein… sun raha hoon" : "Listening…"); };
+    rec.onresult = e => { let t = ""; for (const r of e.results) { t += r[0].transcript; if (r.isFinal) finalText = t; } $("aiText").value = t; };
+    rec.onerror = e => { vmsg(e.error === "not-allowed" ? "Mic ki ijazat dein (browser settings)" : e.error === "no-speech" ? "Awaaz nahi aayi, dobara try karein" : "Mic error: " + e.error); };
+    rec.onend = () => { listening = false; $("aiMic").classList.remove("rec"); const t = ($("aiText").value || finalText).trim(); if (t) { vmsg(""); $("aiText").value = ""; viaVoice = true; ask(t); } };
+    try { rec.start(); } catch (e) { vmsg("Mic start nahi hua"); }
+  };
 })();

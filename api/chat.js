@@ -15,7 +15,10 @@ async function gatewayToken(req) {
 }
 
 /* ---------------- knowledge helpers ---------------- */
-const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+// Urdu script → Roman keywords, so spoken Urdu questions (voice input) also work in basic mode
+const UR = [["لیک سٹی","lake city"],["لیک سیٹی","lake city"],["بحریہ","bahria"],["آرچرڈ","orchard"],["اتحاد","etihad"],["سنٹرل پارک","central park"],["سینٹرل پارک","central park"],["ویلنشیا","valencia"],["ویلینسیا","valencia"],["ازمیر","izmir"],["ایڈن","eden"],["واپڈا","wapda"],["الکبیر","al kabir"],["الکبیر","al kabir"],["زیتون","zaitoon"],["فارمنائٹس","formanites"],["پاک عرب","pak arab"],["بینکرز","bankers"],["نیو لاہور","new lahore"],["جوہر","johar"],["ماڈل","model"],["ٹاؤن","town"],["سٹی","city"],["گارڈن","garden"],["فیز","phase"],["رائیونڈ","raiwind"],["فیروزپور","ferozepur"],["ڈیفنس","defence"],["بیدیاں","bedian"],["ملتان","multan"],["شالیمار","shalimar"],["مرلہ","marla"],["مرلے","marla"],["کنال","kanal"],["کروڑ","crore"],["لاکھ","lakh"],["ریٹ","rate"],["قیمت","rate"],["پلاٹ","plot"],["گھر","ghar"],["مکان","ghar"],["بنانے","banane"],["خرچہ","kharcha"],["اشتہار","ad lagana"],["ایڈ","ad lagana"],["کیا","kya"],["ہے","hai"],["کہاں","kahan"],["پانچ","5"],["دس","10"],["ایک","1"],["دو","2"],["تین","3"],["بیس","20"]];
+const deUrdu = s => { let t = String(s || ""); UR.forEach(([u, r]) => { t = t.split(u).join(" " + r + " "); }); return t.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)); };
+const norm = s => deUrdu(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 const rateGroupOf = id => KB.rates.find(g => g.ids.includes(id)) || null;
 const pkr = n => n >= 1e7 ? (n / 1e7).toFixed(2).replace(/\.?0+$/, "") + " Crore" : n >= 1e5 ? (n / 1e5).toFixed(2).replace(/\.?0+$/, "") + " Lakh" : Math.round(n).toLocaleString("en-PK");
 const socOut = s => ({ id: s.id, name: s.n, area: s.a, location: s.l, lda_status: s.s, approved_on: s.d || null, phone: s.p || null, website: s.w || null,
@@ -104,11 +107,13 @@ Rules:
 - "Technically Approved" = layout approved but final approval pending; advise checking the latest status with LDA. If a society is NOT in the list, say it is not on the LDA approved list we have and advise caution.
 - Not legal or financial advice: for taxes give that rates change each budget; for buying decisions give facts, not guarantees of profit.
 - Encourage safety: verify at society office, check naksha, never pay token to unknown accounts.
-- Format links as plain URLs or markdown [text](url). Use **bold** sparingly.`;
+- Format links as plain URLs or markdown [text](url). Use **bold** sparingly.
+- When calling tools, always pass society names in English/Latin spelling (e.g. "Lake City", "Etihad Town") even if the user wrote or spoke Urdu.
+- Answers may be read aloud by voice: keep sentences short and natural; put links at the end.`;
 
 /* ---------- built-in answers when the AI model is unavailable ---------- */
 async function fallback(text) {
-  const t = norm(text), ur = /\b(kya|hai|ka|ki|ke|mein|kahan|batao|kitna|kitne|chahiye|hain)\b/.test(t);
+  const t = norm(text), ur = /[\u0600-\u06FF]/.test(text) || /\b(kya|hai|ka|ki|ke|mein|kahan|batao|kitna|kitne|chahiye|hain)\b/.test(t);
   const L = (en, ru) => ur ? ru : en;
   const size = /1 ?kanal|20 ?marla/.test(t) ? "1 Kanal" : /10 ?marla/.test(t) ? "10 Marla" : /5 ?marla/.test(t) ? "5 Marla" : null;
   const budgetM = t.match(/(\d+(?:\.\d+)?) ?(crore|cr|lakh|lac)/); const budget = budgetM ? +budgetM[1] * (/cr/.test(budgetM[2]) ? 1e7 : 1e5) : null;
