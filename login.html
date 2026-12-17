@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dealer Login & Sign Up – PrimeSociety</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="auth-box">
+    <div class="tabs"><button class="active" data-t="login" onclick="tab('login')">Login</button><button data-t="reg" onclick="tab('reg')">Create Dealer Account</button></div>
+    <form id="fLogin">
+      <div><h2>Welcome back</h2><p style="color:var(--muted);font-size:14px">Log in to post and manage your property ads.</p></div>
+      <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label>Password</label><input name="password" type="password" required autocomplete="current-password"></div>
+      <div class="err" id="e1"></div>
+      <button class="btn btn-primary" type="submit">Log in</button>
+    </form>
+    <form id="fReg" style="display:none">
+      <div><h2>Join as a dealer — free</h2><p style="color:var(--muted);font-size:14px">Post unlimited free ads. Upgrade any ad to Featured anytime.</p></div>
+      <div class="field"><label>Your name</label><input name="name" required autocomplete="name"></div>
+      <div class="field"><label>Agency / company (optional)</label><input name="agency" placeholder="e.g. Al-Noor Estate"></div>
+      <div class="field"><label>Mobile / WhatsApp</label><input name="phone" required placeholder="03xx xxxxxxx" autocomplete="tel"></div>
+      <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
+      <div class="field"><label>Password (min 8 characters)</label><input name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+      <div class="err" id="e2"></div>
+      <button class="btn btn-primary" type="submit">Create account</button>
+    </form>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="portal.js"></script>
+<script>
+layout("Dealers");
+function tab(t) {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+  $("fLogin").style.display = t === "login" ? "" : "none"; $("fReg").style.display = t === "reg" ? "" : "none";
+}
+if (location.hash === "#register") tab("reg");
+const next = new URLSearchParams(location.search).get("next") || "dashboard.html";
+const go = u => location.href = u.role === "admin" && next === "dashboard.html" ? "admin.html" : next;
+$("fLogin").onsubmit = async e => { e.preventDefault(); $("e1").textContent = "";
+  try { go((await api("auth?action=login", {method: "POST", body: Object.fromEntries(new FormData(e.target))})).user) } catch (x) { $("e1").textContent = x.message } };
+$("fReg").onsubmit = async e => { e.preventDefault(); $("e2").textContent = "";
+  try { go((await api("auth?action=register", {method: "POST", body: Object.fromEntries(new FormData(e.target))})).user) } catch (x) { $("e2").textContent = x.message } };
+loadMe().then(u => { if (u) go(u) });
+</script>
+</body>
+</html>

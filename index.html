@@ -41,6 +41,7 @@
 
 <section><div class="wrap">
   <div class="sec-head"><div><div class="kicker">Popular projects</div><h2>Featured LDA Approved Societies</h2></div><a class="btn btn-outline" href="societies.html">View all 403 societies →</a></div>
+  <div id="banners"></div>
   <div class="soc-grid" id="featured"></div>
 </div></section>
 
@@ -101,6 +102,7 @@
   <div><h2>Want to sell or rent out your property?</h2><p style="opacity:.9;margin-top:6px">List it free and reach serious buyers across Lahore.</p></div>
   <div style="display:flex;gap:12px;flex-wrap:wrap">
     <button class="btn btn-gold" onclick="openPost()">+ Post Free Ad</button>
+    <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#fff" href="login.html#register">Join as Dealer</a>
     <a class="btn" style="background:#fff;color:var(--green-d)" id="ctaWa" target="_blank" rel="noopener">WhatsApp Us</a>
   </div>
 </div></div>
@@ -108,6 +110,7 @@
 <script src="data.js"></script>
 <script src="rates.js"></script>
 <script src="app.js"></script>
+<script src="portal.js"></script>
 <script>
 layout("Home");
 let tab = "soc", lp = {purpose: "buy", type: "", sort: "new"}, shown = 12;
@@ -162,6 +165,8 @@ function renderList() {
 }
 window.onNewListing = l => { lp = {purpose: l.purpose, type: "", sort: "new"}; syncChips(); renderList(); $("stList").textContent = LISTINGS.length; $("listings").scrollIntoView({behavior: "smooth"}) };
 renderList();
+fetchPortalListings("limit=120").then(r => { if (r.length) { LISTINGS.unshift(...r); $("stList").textContent = LISTINGS.length; renderList(); } });
+api("orders?banners=1").then(d => { $("banners").innerHTML = d.banners.slice(0, 3).map(bannerHTML).join("") }).catch(() => {});
 
 /* calculators */
 const UNITS = {"Marla": null, "Kanal": null, "Square Feet": 1, "Square Yards": 9, "Square Meters": 10.7639, "Acre": 43560};

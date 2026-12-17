@@ -19,6 +19,7 @@
 
 <div class="wrap"><div class="detail">
   <div>
+    <div id="banners"></div>
     <div class="panel">
       <h3><span>📍 Location Map</span><span class="seg"><button class="on" data-t="m" onclick="setMap('m')">Map</button><button data-t="k" onclick="setMap('k')">Satellite</button></span></h3>
       <iframe class="map-frame" id="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Society location map"></iframe>
@@ -73,6 +74,7 @@
 <script src="data.js"></script>
 <script src="rates.js"></script>
 <script src="app.js"></script>
+<script src="portal.js"></script>
 <script>
 layout("LDA Societies");
 const s = socById(new URLSearchParams(location.search).get("id")) || SOCIETIES[0];
@@ -143,12 +145,14 @@ if (s.k) {
 }
 
 /* properties */
+let portalHere = [];
 function renderProps() {
-  const r = LISTINGS.filter(l => l.soc === s.id);
+  const r = [...portalHere, ...LISTINGS.filter(l => l.soc === s.id && !l.portal)];
   $("props").innerHTML = r.length ? r.map(propertyCard).join("") : `<div class="empty"><b>No properties listed here yet.</b><br>Be the first — <a href="#" style="color:var(--green)" onclick="openPost();return false">post a free ad</a>.</div>`;
 }
-window.onNewListing = renderProps;
 renderProps();
+fetchPortalListings("society=" + s.id).then(r => { portalHere = r; renderProps(); });
+api("orders?banners=1&society=" + s.id).then(d => { $("banners").innerHTML = d.banners.map(bannerHTML).join("") + (d.banners.length ? "" : `<div class="sponsor" style="background:#fff;border-style:dashed"><div style="flex:1"><b>Advertise on ${esc(s.n)}</b><p>Put your sponsored banner here — seen by every buyer researching this society.</p></div><a class="btn btn-gold btn-sm" href="dashboard.html#promote">Book this spot</a></div>`) }).catch(() => {});
 const so = document.querySelector('#postForm [name=society]'); if (so) so.value = s.n;
 
 /* nearby */

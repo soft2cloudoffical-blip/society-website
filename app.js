@@ -96,27 +96,29 @@ function pkr(n) {
   return n.toLocaleString("en-PK");
 }
 let userListings = store.get("ps_user", []);
-let favs = new Set(store.get("ps_favs", []));
-const LISTINGS = [...userListings, ...seedListings()];
+let favs = new Set(store.get("ps_favs", []).map(String));
+const LISTINGS = seedListings();
 
 function propertyCard(l) {
-  const badge = l.purpose === "rent" ? '<span class="badge rent">For Rent</span>' : l.featured ? '<span class="badge gold">★ Featured</span>' : l.type === "File" ? '<span class="badge">File</span>' : '<span class="badge">For Sale</span>';
-  return `<div class="card" onclick="openDetail(${l.id})">
+  const badge = (l.featured ? '<span class="badge gold">★ Featured</span>' : l.purpose === "rent" ? '<span class="badge rent">For Rent</span>' : l.type === "File" ? '<span class="badge">File</span>' : '<span class="badge">For Sale</span>') + (l.portal ? '' : '<span class="badge sample">Sample</span>');
+  return `<div class="card" onclick="openDetail('${l.id}')">
     <div class="img"><img src="${l.img}" alt="${esc(l.title)}" loading="lazy" onerror="this.style.display='none'">${badge}
-      <button class="fav ${favs.has(l.id) ? "on" : ""}" onclick="event.stopPropagation();toggleFav(${l.id},this)" aria-label="Save">${favs.has(l.id) ? "♥" : "♡"}</button></div>
+      <button class="fav ${favs.has(String(l.id)) ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${l.id}',this)" aria-label="Save">${favs.has(String(l.id)) ? "♥" : "♡"}</button></div>
     <div class="body"><div class="price"><small>PKR</small> ${pkr(l.price)}${l.purpose === "rent" ? ' <small>/ month</small>' : ""}</div>
       <h4>${esc(l.title)}</h4><div class="loc">📍 ${esc(l.area)}, Lahore</div>
       <div class="meta"><span>📐 ${sizeTxt(l.marla)}</span>${l.beds ? `<span>🛏 ${l.beds}</span><span>🛁 ${l.baths}</span>` : `<span>🏷 ${l.type}</span>`}<span style="margin-left:auto">${l.days === 0 ? "Today" : l.days + "d ago"}</span></div>
     </div></div>`;
 }
 function toggleFav(id, btn) {
+  id = String(id);
   favs.has(id) ? favs.delete(id) : favs.add(id); store.set("ps_favs", [...favs]);
   btn.classList.toggle("on"); btn.textContent = favs.has(id) ? "♥" : "♡";
   toast(favs.has(id) ? "Saved to favourites" : "Removed from favourites");
   if (window.onFavChange) onFavChange();
 }
 function openDetail(id) {
-  const l = LISTINGS.find(x => x.id === id); const a = AGENTS[l.agent] || AGENTS[0];
+  if (String(id).startsWith("p")) { location.href = "property.html?id=" + String(id).slice(1); return; }
+  const l = LISTINGS.find(x => String(x.id) === String(id)); const a = AGENTS[l.agent] || AGENTS[0];
   const phone = l.phone ? l.phone.replace(/^0/, "92").replace(/\D/g, "") : a.p;
   const msg = encodeURIComponent(`Hi, I'm interested in "${l.title}" in ${l.area}, Lahore (PKR ${pkr(l.price)}) listed on ${CONFIG.name}.`);
   const who = l.owner || a.n;
@@ -138,13 +140,13 @@ function openDetail(id) {
 
 /* ---------- shared layout ---------- */
 function layout(active) {
-  const nav = [["index.html","Home"],["index.html#listings","Properties"],["societies.html","LDA Societies"],["rates.html","Plot Rates"],["index.html#tools","Tools"],["index.html#contact","Contact"]];
+  const nav = [["index.html","Home"],["index.html#listings","Properties"],["societies.html","LDA Societies"],["rates.html","Plot Rates"],["dashboard.html","Dealers"],["index.html#contact","Contact"]];
   document.body.insertAdjacentHTML("afterbegin", `
   <div class="topbar"><div class="wrap"><span>📞 <a href="${telHref(CONFIG.phone)}">${CONFIG.phone}</a> &nbsp;|&nbsp; ✉ ${CONFIG.email}</span><span>Mon – Sat: 9:00 AM – 7:00 PM</span></div></div>
   <header><div class="wrap">
     <a href="index.html" class="logo"><div class="logo-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>Prime<span>Society</span></a>
     <nav id="nav"><ul>${nav.map(([h, t]) => `<li><a href="${h}" class="${t === active ? "active" : ""}">${t}</a></li>`).join("")}</ul></nav>
-    <button class="btn btn-primary header-cta" onclick="openPost()">+ Post Property</button>
+    <div class="header-cta hdr-btns"><a class="btn btn-outline" id="acctBtn" href="login.html">Dealer Login</a><button class="btn btn-primary" onclick="openPost()">+ Post Ad</button></div>
     <button class="menu-btn" onclick="$('nav').classList.toggle('show')" aria-label="Menu">☰</button>
   </div></header>`);
   const wa = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi, I found you on " + CONFIG.name)}`;
@@ -179,7 +181,7 @@ function layout(active) {
   document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open") }));
   document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")) });
 }
-function openPost() { $("post").classList.add("open") }
+function openPost() { location.href = "dashboard.html#post" }
 function closeModal(id) { $(id).classList.remove("open") }
 function submitPost(e) {
   e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
@@ -192,3 +194,9 @@ function submitPost(e) {
   if (window.onNewListing) onNewListing(l); else location.href = "index.html#listings";
 }
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2200) }
+
+/* account button state */
+fetch("/api/auth?action=me", {credentials: "same-origin"}).then(r => r.ok ? r.json() : null).then(d => {
+  const b = document.getElementById("acctBtn"); if (!b || !d || !d.user) return;
+  b.textContent = d.user.role === "admin" ? "Admin Panel" : "My Account"; b.href = d.user.role === "admin" ? "admin.html" : "dashboard.html";
+}).catch(() => {});

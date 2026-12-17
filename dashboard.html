@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dealer Dashboard – PrimeSociety</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap"><div class="dash">
+  <nav class="side-nav" id="sideNav">
+    <a data-p="ads" class="on">📋 My Ads</a>
+    <a data-p="post">➕ Post New Ad</a>
+    <a data-p="promote">⭐ Promote / Paid Ads</a>
+    <a data-p="orders">🧾 My Payments</a>
+    <a id="logout">↩ Log out</a>
+  </nav>
+  <div>
+    <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><div class="kicker">Dealer dashboard</div><h2 id="hello">Welcome</h2></div>
+      <div style="display:flex;gap:20px" id="stats"></div>
+    </div>
+
+    <div class="tab-pane on" id="p-ads"><div class="panel"><h3>My Ads</h3><div id="myAds"></div></div></div>
+
+    <div class="tab-pane" id="p-post"><div class="panel">
+      <h3>Post a New Ad <small style="font-weight:500;color:var(--muted);font-size:13px">Free — goes live after a quick review</small></h3>
+      <form class="form-grid" style="padding:0" id="adForm">
+        <div class="field"><label>Purpose</label><select name="purpose"><option value="buy">For Sale</option><option value="rent">For Rent</option></select></div>
+        <div class="field"><label>Property type</label><select name="type" id="aType"></select></div>
+        <div class="field full"><label>Society (LDA approved list)</label><input name="society_name" list="socList" required placeholder="Start typing society name…" id="aSoc"></div>
+        <div class="field full"><label>Ad title</label><input name="title" required maxlength="120" placeholder="e.g. 10 Marla corner plot, Block C, near park"></div>
+        <div class="field"><label>Size (Marla) — 1 Kanal = 20 Marla</label><input name="marla" type="number" step="0.25" min="0.5" required></div>
+        <div class="field"><label>Price (PKR)</label><input name="price" type="number" min="1000" required id="aPrice"><small id="pricePreview" style="color:var(--green-d);font-weight:700"></small></div>
+        <div class="field"><label>Bedrooms</label><input name="beds" type="number" min="0" value="0"></div>
+        <div class="field"><label>Bathrooms</label><input name="baths" type="number" min="0" value="0"></div>
+        <div class="field"><label>Contact phone / WhatsApp</label><input name="phone" id="aPhone" required></div>
+        <div class="field"><label>Photos (up to 8)</label><input type="file" accept="image/*" multiple id="aPhotos"><div class="thumbs" id="thumbs"></div></div>
+        <div class="field full"><label>Description</label><textarea name="description" maxlength="3000" placeholder="Block, plot number range, possession, dues, road width, facing…"></textarea></div>
+        <div class="full err" id="adErr"></div>
+        <div class="full"><button class="btn btn-primary" type="submit" id="adBtn">Publish Ad</button></div>
+      </form>
+    </div></div>
+
+    <div class="tab-pane" id="p-promote"><div class="panel">
+      <h3>Promote with Paid Ads</h3>
+      <div class="plans" id="plans"></div>
+      <form class="form-grid" style="padding:0" id="payForm">
+        <div class="field full" id="selListing"><label>Which ad to feature?</label><select name="listing_id" id="pListing"></select></div>
+        <div class="field full banner-f" style="display:none"><label>Society for the banner</label><input id="bSoc" list="socList" placeholder="Start typing society name…"></div>
+        <div class="field full banner-f" style="display:none"><label>Banner headline</label><input name="banner_title" maxlength="80" placeholder="e.g. Booking open — 5 Marla on 3-year installments"></div>
+        <div class="field full banner-f" style="display:none"><label>Banner text (optional)</label><input name="banner_text" maxlength="240"></div>
+        <div class="field full banner-f" style="display:none"><label>Website link (optional)</label><input name="banner_link" placeholder="https://"></div>
+        <div class="full paybox" id="payInfo"></div>
+        <div class="field"><label>Paid with</label><select name="method"><option>JazzCash</option><option>Easypaisa</option><option>Bank Transfer</option></select></div>
+        <div class="field"><label>Transaction ID / reference</label><input name="txn_ref" required minlength="4" placeholder="From your payment SMS / receipt"></div>
+        <div class="full err" id="payErr"></div>
+        <div class="full"><button class="btn btn-gold" type="submit">Submit Payment for Approval</button></div>
+      </form>
+    </div></div>
+
+    <div class="tab-pane" id="p-orders"><div class="panel"><h3>My Payments</h3><div id="myOrders"></div></div></div>
+  </div>
+</div></div>
+
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="portal.js"></script>
+<script>
+layout("Dealers");
+let myAds = [], plan = "featured_7", photos = [];
+const statusChip = s => `<span class="st ${s}">${{pending: "Under review", active: "Live", rejected: "Rejected", sold: "Sold", approved: "Approved"}[s] || s}</span>`;
+function show(p) {
+  document.querySelectorAll(".side-nav a[data-p]").forEach(a => a.classList.toggle("on", a.dataset.p === p));
+  document.querySelectorAll(".tab-pane").forEach(x => x.classList.toggle("on", x.id === "p-" + p));
+  history.replaceState(null, "", "#" + p);
+}
+document.querySelectorAll(".side-nav a[data-p]").forEach(a => a.onclick = () => show(a.dataset.p));
+$("logout").onclick = async () => { await api("auth?action=logout", {method: "POST"}); location.href = "index.html" };
+
+$("aType").innerHTML = TYPES.map(t => `<option>${t}</option>`).join("");
+$("aPrice").oninput = () => $("pricePreview").textContent = +$("aPrice").value ? "PKR " + pkr(+$("aPrice").value) : "";
+$("aPhotos").onchange = async e => {
+  photos = [];
+  for (const f of [...e.target.files].slice(0, 8)) { try { photos.push(await resizeImage(f)) } catch (x) {} }
+  $("thumbs").innerHTML = photos.map(p => `<img src="${p}">`).join("");
+};
+
+$("adForm").onsubmit = async e => {
+  e.preventDefault(); $("adErr").textContent = ""; const btn = $("adBtn"); btn.disabled = true; btn.textContent = "Publishing…";
+  try {
+    const b = Object.fromEntries(new FormData(e.target));
+    const soc = SOCIETIES.find(s => s.n.toLowerCase() === b.society_name.trim().toLowerCase());
+    if (!soc) throw new Error("Please choose the society from the list (start typing its name).");
+    b.society_id = soc.id; b.society_name = soc.n;
+    const r = await api("listings", {method: "POST", body: b});
+    for (let i = 0; i < photos.length; i++) { btn.textContent = `Uploading photo ${i + 1}/${photos.length}…`; await api("img", {method: "POST", body: {listing_id: r.id, data: photos[i]}}) }
+    e.target.reset(); photos = []; $("thumbs").innerHTML = ""; $("aPhone").value = ME.phone;
+    toast(r.status === "active" ? "✔ Ad is live!" : "✔ Ad submitted — it goes live after review");
+    await loadAds(); show("ads");
+  } catch (x) { $("adErr").textContent = x.message }
+  btn.disabled = false; btn.textContent = "Publish Ad";
+};
+
+function renderPlans() {
+  $("plans").innerHTML = Object.entries(PLANS).map(([k, p]) => `<div class="plan ${k === plan ? "on" : ""}" onclick="plan='${k}';renderPlans()"><b>${p.label}</b><big>PKR ${p.amount.toLocaleString()}</big><p>${p.desc}</p></div>`).join("");
+  const banner = PLANS[plan].kind === "banner";
+  $("selListing").style.display = banner ? "none" : ""; document.querySelectorAll(".banner-f").forEach(x => x.style.display = banner ? "" : "none");
+  $("payInfo").innerHTML = `<b>Step 1:</b> Send <b>PKR ${PLANS[plan].amount.toLocaleString()}</b> to any of these accounts:<br>
+    📱 JazzCash: <b>${PAYMENT.jazzcash.number}</b> (${PAYMENT.jazzcash.title})<br>📱 Easypaisa: <b>${PAYMENT.easypaisa.number}</b> (${PAYMENT.easypaisa.title})<br>
+    🏦 ${PAYMENT.bank.bank}: <b>${PAYMENT.bank.iban}</b> (${PAYMENT.bank.title})<br><b>Step 2:</b> Enter the transaction ID below. Your ad is upgraded as soon as we confirm the payment.`;
+}
+$("payForm").onsubmit = async e => {
+  e.preventDefault(); $("payErr").textContent = "";
+  try {
+    const b = Object.fromEntries(new FormData(e.target)); b.plan = plan;
+    if (PLANS[plan].kind === "banner") { const s = SOCIETIES.find(x => x.n.toLowerCase() === $("bSoc").value.trim().toLowerCase()); if (!s) throw new Error("Choose the society from the list."); b.society_id = s.id }
+    await api("orders", {method: "POST", body: b}); e.target.reset(); toast("✔ Payment submitted for approval"); await loadOrders(); show("orders");
+  } catch (x) { $("payErr").textContent = x.message }
+};
+
+async function loadAds() {
+  myAds = (await api("listings?mine=1")).listings;
+  $("myAds").innerHTML = myAds.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Ad</th><th>Price</th><th>Status</th><th>Views</th><th></th></tr></thead><tbody>${myAds.map(l => `<tr>
+    <td><a href="property.html?id=${l.id}" style="font-weight:600">${esc(l.title)}</a><br><small style="color:var(--muted)">${esc(l.society_name)} · ${sizeTxt(+l.marla)} · ${l.images ? l.images.length : 0} photos</small></td>
+    <td><b>${pkr(+l.price)}</b></td><td>${statusChip(l.status)}${l.featured ? `<br><span class="st approved" style="margin-top:4px">★ Featured till ${fmtDate(l.featured_until)}</span>` : ""}</td><td>${l.views}</td>
+    <td style="white-space:nowrap">${l.status === "active" ? `<button class="btn btn-outline btn-sm" onclick="markSold(${l.id})">Mark sold</button> ` : ""}<button class="btn btn-sm" style="background:#fde2e2;color:#991b1b" onclick="delAd(${l.id})">Delete</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">You have no ads yet. <a href="#" onclick="show('post');return false" style="color:var(--green);font-weight:600">Post your first ad →</a></div>`;
+  $("pListing").innerHTML = myAds.filter(l => l.status !== "rejected" && l.status !== "sold").map(l => `<option value="${l.id}">${esc(l.title)} — ${esc(l.society_name)}</option>`).join("") || `<option value="">Post an ad first</option>`;
+  $("stats").innerHTML = [["Ads", myAds.length], ["Live", myAds.filter(l => l.status === "active").length], ["Views", myAds.reduce((n, l) => n + l.views, 0)]].map(([k, v]) => `<div style="text-align:center"><b style="font-size:24px">${v}</b><br><small style="color:var(--muted)">${k}</small></div>`).join("");
+}
+async function loadOrders() {
+  const o = (await api("orders")).orders;
+  $("myOrders").innerHTML = o.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Plan</th><th>For</th><th>Amount</th><th>Txn ID</th><th>Status</th></tr></thead><tbody>${o.map(x => `<tr>
+    <td>${esc((PLANS[x.plan] || {}).label || x.plan)}<br><small style="color:var(--muted)">${fmtDate(x.created_at)}</small></td><td>${esc(x.listing_title || (socById(x.society_id) || {}).n || "")}</td>
+    <td><b>PKR ${(+x.amount).toLocaleString()}</b></td><td>${esc(x.method)}: ${esc(x.txn_ref)}</td><td>${statusChip(x.status)}${x.ends_at ? `<br><small>till ${fmtDate(x.ends_at)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">No payments yet.</div>`;
+}
+async function markSold(id) { await api("listings", {method: "PATCH", body: {id, sold: true}}); loadAds() }
+async function delAd(id) { if (!confirm("Delete this ad permanently?")) return; await api("listings?id=" + id, {method: "DELETE"}); loadAds() }
+
+loadMe().then(async u => {
+  if (!u) { location.href = "login.html?next=" + encodeURIComponent("dashboard.html" + location.hash); return; }
+  $("hello").textContent = "Welcome, " + u.name; $("aPhone").value = u.phone;
+  renderPlans(); await Promise.all([loadAds(), loadOrders()]);
+  const h = location.hash.slice(1); if (["ads", "post", "promote", "orders"].includes(h)) show(h);
+});
+</script>
+</body>
+</html>
