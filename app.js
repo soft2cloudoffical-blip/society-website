@@ -44,7 +44,7 @@ function societyCard(s) {
     </div></a>`;
 }
 
-/* ---------- property listings (sample data, linked to real societies) ---------- */
+/* ---------- price-guide listings (estimated from area rates, linked to real societies) ---------- */
 const IMG = {
   house: ["1600596542815-ffad4c1539a9","1600585154340-be6161a56a0c","1512917774080-9991f1c4c750","1570129477492-45c003edd2be","1564013799919-ab600027ffc6","1613490493576-7fde63acd811","1600566753190-17f0baa2a6c3","1600047509807-ba8f99d2cdde","1605276374104-dee2a0ed3cd6","1580587771525-78b9dba3b914","1568605114967-8130f3a36994","1576941089067-2de3c901e126","1598228723793-52759bba239c","1583608205776-bfd35f0d9f83","1599809275671-b5942cabc7a2","1592595896551-12b371d546d5","1625602812206-5ec545ca1231","1602343168117-bb8ffe3e2e9f","1605146769289-440113cc3d00","1572120360610-d971b9d7767c","1549517045-bc93de075e53","1494526585095-c41746248156","1558036117-15d82a90b9b1","1416331108676-a22ccb276e35","1430285561322-7808604715df","1600563438938-a9a27216b4f5","1628624747186-a941c476b7ef","1595877244574-e90ce41ce089","1523217582562-09d0def993a6"],
   interior: ["1600607687939-ce8a6c25118c","1600573472550-8090b5e0745e","1600585154084-4e5fe7c39198","1600566752355-35792bedcfea","1502672260266-1c1ef2d93688","1522708323590-d24dbb6b0267","1560448204-e02f11c3d0e2","1484154218962-a197022b5858","1493809842364-78817add7ffb","1554995207-c18c203602cb","1586023492125-27b2c045efd7","1600210492486-724fe5c67fb0","1600121848594-d8644e57abab","1617806118233-18e1de247200","1615874959474-d609969a20ed","1616594039964-ae9021a400a0","1600566753086-00f18fb6b3ea","1505693416388-ac5ce068fe85","1631049307264-da0ec9d70304","1560185007-cde436f6a4d0","1560184897-ae75f418493e","1625244724120-1fd1d34d00f6"],
@@ -59,19 +59,19 @@ const img = (k, i) => unsplash(IMG[k][((i % IMG[k].length) + IMG[k].length) % IM
 const TYPES = ["Plot","House","Flat","Commercial","File","Farm House"];
 const TYPE_IMG = {Plot:"plot",House:"house",Flat:"flat",Commercial:"com",File:"plot","Farm House":"house"};
 const AGENTS = [
-  {n:"Ahmed Raza",a:"Raza Estate & Builders",r:"Raiwind Road specialist"},
-  {n:"Sana Malik",a:"Malik Associates",r:"Bahria & Lake City"},
-  {n:"Usman Tariq",a:"Tariq Property Hub",r:"Ferozepur & Defence Road"},
-  {n:"Hira Khan",a:"Khan Realtors",r:"Commercial & rentals"},
-  {n:"Bilal Chaudhry",a:"Chaudhry Land Advisors",r:"Plots & files"},
-  {n:"Ayesha Siddiqui",a:"Crescent Real Estate",r:"Houses & apartments"},
-  {n:"Faisal Butt",a:"Butt Brothers Estate",r:"GT Road & Shalimar"},
-  {n:"Zainab Akhtar",a:"Akhtar Property Consultants",r:"Johar Town & Model Town"}
+  {n:"Advisory Desk — Raiwind Road",a:CONFIG.name+" Advisory",r:"Raiwind Road & Lake City"},
+  {n:"Advisory Desk — Bahria & Lake City",a:CONFIG.name+" Advisory",r:"Bahria Town & Lake City"},
+  {n:"Advisory Desk — Ferozepur Road",a:CONFIG.name+" Advisory",r:"Ferozepur & Defence Road"},
+  {n:"Advisory Desk — Commercial",a:CONFIG.name+" Advisory",r:"Commercial & rentals"},
+  {n:"Advisory Desk — Plots & Files",a:CONFIG.name+" Advisory",r:"Plots & files"},
+  {n:"Advisory Desk — Homes",a:CONFIG.name+" Advisory",r:"Houses & apartments"},
+  {n:"Advisory Desk — GT Road",a:CONFIG.name+" Advisory",r:"GT Road & Shalimar"},
+  {n:"Advisory Desk — Johar Town",a:CONFIG.name+" Advisory",r:"Johar Town & Model Town"}
 ].map(x => ({...x, p: CONFIG.whatsapp}));
 const FEATURED_NAMES = ["Bahria Town Sector A, B, C","Lake City Bella Vista Housing Scheme (revised)","Etihad Town Housing Scheme","Central Park Phase-II Housing Scheme","Valencia Town Ph-I-IV","Izmir Town PH-I","Eden Abad Housing Scheme","Al-Kabir Town","Punjab University Town Phase-I","Formanites Housing Phase-I & II","Bahria Orchards Phase-I","Eden Garden Housing scheme"];
 const featuredSocieties = () => FEATURED_NAMES.map(n => SOCIETIES.find(s => s.n === n)).filter(Boolean).sort((a, b) => !!b.k - !!a.k);
 
-// deterministic random so every visitor sees the same sample ads
+// deterministic random so every visitor sees the same price guides
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const AREA_RATE = {"Raiwind Road": 1.0e6, "Ferozepur Road": 0.9e6, "Defence Road / Bedian Road": 0.85e6, "Multan Road": 0.7e6, "GT Road / Shalimar / Manawan": 0.55e6, "Johar Town / Model Town": 2.2e6, "Canal Road": 1.3e6, "Wagah / Burki Road": 0.45e6, "Central Lahore": 2.5e6};
@@ -143,7 +143,7 @@ function seedListings() {
           (type === "Farm House" ? "Big lawn, boundary wall and separate staff quarters — perfect for weekends and events. " : "") +
           `All dues clear, transfer can be arranged immediately. LDA status: ${soc.s}.`;
       out.push({id: "s" + id++, sample: true, purpose, type, soc: soc.id, area: soc.n, region: soc.a, block, marla, price, beds, baths,
-        title: `${titleBase} – ${extra}`, img: uniq[0], gallery: uniq, featured: r() < 0.07, days: Math.floor(r() * 28), desc, features, agent: AGENTS.indexOf(ag), phone: "0" + CONFIG.whatsapp.slice(2), owner: ag.a, dealer: ag.n});
+        title: `${titleBase} – ${extra}`, img: uniq[0], gallery: uniq, featured: false, days: Math.floor(r() * 28), desc, features, agent: AGENTS.indexOf(ag), phone: "0" + CONFIG.whatsapp.slice(2), owner: ag.a, dealer: ag.n});
     }
   });
   return out;
@@ -174,7 +174,7 @@ function seedApartments() {
     const plan = ready ? null : {down: pick(r, [20, 25, 30]), years: pick(r, [2, 3, 4]), handover: 2027 + Math.floor(r() * 3)};
     out.push({id: "a" + id++, sample: true, highrise: true, purpose, type: "Flat", soc: soc.id, area: soc.n, region: soc.a, block: pick(r, BLOCKS.slice(0, 12)), marla: +(sqft / 225).toFixed(2), sqft, floor, floors, ready, plan, price, beds, baths: Math.max(1, beds + (r() < 0.5 ? 1 : 0)),
       title: `${label} ${ready ? "Ready" : "Under-Construction"} Apartment – ${floor}${["th","st","nd","rd"][(floor % 10 > 3 || [11,12,13].includes(floor % 100)) ? 0 : floor % 10]} Floor, ${view}`,
-      img: g[0], gallery: [...new Set(g)], featured: r() < 0.08, days: Math.floor(r() * 25),
+      img: g[0], gallery: [...new Set(g)], featured: false, days: Math.floor(r() * 25),
       desc: `${label} ${sqft.toLocaleString()} sq ft apartment on floor ${floor} of a ${floors}-storey high-rise in ${soc.n}, Lahore — ${view}. ${ready ? "Ready to move with possession." : `Booking on installments: ${plan.down}% down payment, balance over ${plan.years} years, expected handover ${plan.handover}.`} Amenities: ${amen.join(", ")}. Ask for the building plan approval and NOC before booking.`,
       features: [`${sqft.toLocaleString()} sq ft`, `Floor ${floor} of ${floors}`, ready ? "Ready / possession" : "Under construction", view[0].toUpperCase() + view.slice(1), ...amen], agent: AGENTS.indexOf(ag), phone: "0" + CONFIG.whatsapp.slice(2), owner: ag.a, dealer: ag.n});
   } });
@@ -183,13 +183,13 @@ function seedApartments() {
 const LISTINGS = [...seedListings(), ...seedApartments()];
 
 function propertyCard(l) {
-  const badge = (l.featured ? '<span class="badge gold">★ Featured</span>' : l.purpose === "rent" ? '<span class="badge rent">For Rent</span>' : l.type === "File" ? '<span class="badge">File</span>' : '<span class="badge">For Sale</span>') + (l.portal ? '' : '<span class="badge sample">Sample</span>');
+  const badge = (l.featured ? '<span class="badge gold">★ Featured</span>' : l.purpose === "rent" ? '<span class="badge rent">For Rent</span>' : l.type === "File" ? '<span class="badge">File</span>' : '<span class="badge">For Sale</span>') + (l.portal ? '' : '<span class="badge sample">Price guide</span>');
   return `<div class="card" onclick="openDetail('${l.id}')">
     <div class="img"><img src="${l.img}" alt="${esc(l.title)}" loading="lazy" onerror="this.style.display='none'">${badge}
       <button class="fav ${favs.has(String(l.id)) ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${l.id}',this)" aria-label="Save">${favs.has(String(l.id)) ? "♥" : "♡"}</button></div>
     <div class="body"><div class="price"><small>PKR</small> ${pkr(l.price)}${l.purpose === "rent" ? ' <small>/ month</small>' : ""}${fxTag(l.price)}</div>
       <h4>${esc(l.title)}</h4><div class="loc">📍 ${esc(l.area)}, Lahore</div>
-      <div class="meta"><span>📐 ${l.sqft ? l.sqft.toLocaleString() + " sq ft" : sizeTxt(l.marla)}</span>${l.beds ? `<span>🛏 ${l.beds}</span><span>🛁 ${l.baths}</span>` : `<span>🏷 ${l.type}</span>`}<span style="margin-left:auto">${l.days === 0 ? "Today" : l.days + "d ago"}</span></div>
+      <div class="meta"><span>📐 ${l.sqft ? l.sqft.toLocaleString() + " sq ft" : sizeTxt(l.marla)}</span>${l.beds ? `<span>🛏 ${l.beds}</span><span>🛁 ${l.baths}</span>` : `<span>🏷 ${l.type}</span>`}<span style="margin-left:auto">${l.portal ? (l.days === 0 ? "Today" : l.days + "d ago") : "Rate-based"}</span></div>
     </div></div>`;
 }
 function toggleFav(id, btn) {
@@ -223,8 +223,8 @@ function openDetail(id) {
 
 /* ---------- shared layout ---------- */
 function layout(active) {
-  const nav = [["index.html","Home"],["properties.html","Properties"],["apartments.html","Apartments"],["societies.html","Societies"],["map.html","Map"],["rates.html","Plot Rates"],["overseas.html","Overseas"],["design.html","House Designer"]];
-  const more = [["tools.html","Tools"],["guide.html","Buyer Guide"],["contact.html","Contact"],["dashboard.html","Dealers"],["login.html#register","Dealer Sign Up"]];
+  const nav = [["index.html","Home"],["properties.html","Properties"],["developments.html","Societies"],["category.html?c=projects","Projects"],["countries.html","Countries"],["explore.html","World Map"],["category.html?c=investment","Investment"],["overseas.html","Overseas"]];
+  const more = [["apartments.html","Apartments"],["societies.html","Lahore Societies (LDA)"],["map.html","Lahore Map"],["rates.html","Plot Rates"],["design.html","House Designer"],["tools.html","Tools"],["guide.html","Buyer Guide"],["contact.html","Contact"],["dashboard.html","Dealers"],["login.html#register","Dealer Sign Up"]];
   document.body.insertAdjacentHTML("afterbegin", `
   <div class="topbar"><div class="wrap"><span>📞 <a href="${telHref(CONFIG.phone)}">${CONFIG.phone}</a> &nbsp;|&nbsp; ✉ ${CONFIG.email}</span>
     <span class="top-tools notranslate"><select id="langSel" aria-label="Language" title="Language">${LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join("")}</select>
@@ -243,10 +243,10 @@ function layout(active) {
     <div><a href="index.html" class="logo" style="color:#fff;margin-bottom:12px"><div class="logo-mark">⌂</div>Prime<span>Society</span></a>
       <p style="font-size:14px;max-width:320px">${CONFIG.tagline}. Search all ${SOCIETIES.length} LDA approved housing schemes, see their maps and approved layout plans, and find plots, houses and files.</p></div>
     <div><h5>Areas</h5><ul>${AREAS.slice(0, 6).map(a => `<li><a href="societies.html?area=${encodeURIComponent(a)}">${a}</a></li>`).join("")}</ul></div>
-    <div><h5>Explore</h5><ul><li><a href="properties.html">All Properties</a></li><li><a href="societies.html">LDA Societies</a></li><li><a href="rates.html">Plot Rates</a></li><li><a href="tools.html">Property Tools</a></li><li><a href="guide.html">Buyer Guide</a></li><li><a href="login.html#register">Dealer Sign Up</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div><h5>Explore</h5><ul><li><a href="countries.html">Countries</a></li><li><a href="developments.html">Societies &amp; Developments</a></li><li><a href="explore.html">World Map</a></li><li><a href="properties.html">All Properties</a></li><li><a href="societies.html">LDA Societies</a></li><li><a href="rates.html">Plot Rates</a></li><li><a href="tools.html">Property Tools</a></li><li><a href="guide.html">Buyer Guide</a></li><li><a href="login.html#register">Dealer Sign Up</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     <div><h5>Contact</h5><ul><li>📍 ${CONFIG.address}</li><li>📞 ${CONFIG.phone}</li><li>✉ ${CONFIG.email}</li></ul></div>
   </div>
-  <div class="copy">© ${new Date().getFullYear()} ${CONFIG.name}. Society list and layout plans: Lahore Development Authority (lda.gop.pk). Always verify a scheme's status with LDA before buying.</div></div></footer>
+  <div class="copy">© ${new Date().getFullYear()} ${CONFIG.name}. Sources: Lahore Development Authority (lda.gop.pk), CDA, RDA, FDA, SBCA. Always verify a scheme's status with the authority before buying. Geographic data: <a href="https://github.com/dr5hn/countries-states-cities-database" target="_blank" rel="noopener">Countries States Cities Database</a> (ODbL), <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0), Natural Earth; map data © OpenStreetMap contributors.</div></div></footer>
   <a class="wa-float" href="${wa}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
   <div class="modal" id="detail"><div class="modal-box"><button class="close" onclick="closeModal('detail')">×</button><div id="detailBody"></div></div></div>
   <div class="modal" id="post"><div class="modal-box" style="max-width:680px"><button class="close" onclick="closeModal('post')">×</button>
@@ -438,6 +438,11 @@ function initGlobal() {
 function startBgFx() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cv = document.createElement("canvas"); cv.id = "bgfx"; document.body.prepend(cv);
+  skylineFx(cv);
+}
+/* Skyline engine: used for the site background and (with its own palette) the global hero */
+function skylineFx(cv, o = {}) {
+  const host = o.host || null, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 1.5);
   const CW = 1150; // width of one city section
   // Cities in order; landmarks drawn procedurally (silhouettes only)
@@ -454,19 +459,19 @@ function startBgFx() {
     {n: "Kuala Lumpur", cur: ["MYR", "SGD"], lm: [["petronas", 560]]},
   ];
   const cur = (typeof CUR !== "undefined" && CUR) || "PKR";
-  let startIdx = Math.max(0, CITIES.findIndex(c => c.cur.includes(cur)));
+  let startIdx = o.start != null ? o.start : Math.max(0, CITIES.findIndex(c => c.cur.includes(cur)));
   let W, H, HH, near, far, lights = [], theme;
   const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
   function bake() {
     const dark = document.documentElement.dataset.theme === "dark"; theme = dark;
-    W = innerWidth; H = innerHeight; HH = Math.round(Math.min(420, Math.max(220, H * 0.46)));
+    W = host ? host.clientWidth : innerWidth; H = host ? host.clientHeight : innerHeight; HH = o.hh ? Math.round(o.hh(W, H)) : Math.round(Math.min(420, Math.max(220, H * 0.46)));
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const C = dark
-      ? {fill: "rgba(52,211,153,.075)", line: "rgba(127,224,176,.30)", win: "rgba(255,215,122,.22)", gold: "rgba(255,215,122,.45)", farF: "rgba(52,211,153,.04)", farL: "rgba(127,224,176,.13)", text: "rgba(255,215,122,.5)"}
-      : {fill: "rgba(10,122,79,.055)", line: "rgba(10,122,79,.24)", win: "rgba(10,122,79,.12)", gold: "rgba(201,154,46,.45)", farF: "rgba(10,122,79,.03)", farL: "rgba(10,122,79,.11)", text: "rgba(10,122,79,.42)"};
+    const C = o.pal ? o.pal(dark) : dark
+      ? {fill: "rgba(91,157,255,.075)", line: "rgba(156,194,255,.30)", win: "rgba(255,215,122,.22)", gold: "rgba(255,215,122,.45)", farF: "rgba(91,157,255,.04)", farL: "rgba(156,194,255,.13)", text: "rgba(255,215,122,.5)"}
+      : {fill: "rgba(22,64,122,.055)", line: "rgba(22,64,122,.24)", win: "rgba(22,64,122,.12)", gold: "rgba(201,154,46,.45)", farF: "rgba(22,64,122,.03)", farL: "rgba(22,64,122,.11)", text: "rgba(22,64,122,.42)"};
     const k = HH / 470; // scale factor for landmark sizes
-    const BG = getComputedStyle(document.body).backgroundColor || (dark ? "#0b1411" : "#f5f7f6");
+    const BG = o.bg || getComputedStyle(document.body).backgroundColor || (dark ? "#0b1411" : "#f5f7f6");
     // ---------- far layer: generic towers ----------
     far = document.createElement("canvas"); far.width = 1600 * dpr; far.height = HH * dpr;
     let g = far.getContext("2d"); g.scale(dpr, dpr); g.lineWidth = 1;
@@ -526,10 +531,11 @@ function startBgFx() {
   bake();
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(bake, 200); });
   const t0 = performance.now(); let last = 0;
-  const total = CW * CITIES.length, SPEED = 14, startOff = startIdx * CW - 120;
+  const total = CW * CITIES.length, SPEED = o.speed || 14, startOff = startIdx * CW - 120;
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden || now - last < 40) return; last = now;
+    if (host && !host.isConnected) return;
     if ((document.documentElement.dataset.theme === "dark") !== theme) bake();
     const t = (now - t0) / 1000, dark = theme;
     ctx.clearRect(0, 0, W, H);
@@ -541,7 +547,7 @@ function startBgFx() {
     const no = (startOff + t * SPEED) % total;
     for (let x = -no; x < W; x += total) ctx.drawImage(near, x, y, total, HH);
     // twinkling windows
-    ctx.fillStyle = dark ? "rgba(255,215,122,.75)" : "rgba(201,154,46,.55)";
+    ctx.fillStyle = o.lit || (dark ? "rgba(255,215,122,.75)" : "rgba(201,154,46,.55)");
     for (let i = 0; i < lights.length; i++) {
       const [lx, ly] = lights[i]; const on = Math.sin(t * 0.9 + i * 2.3) > 0.55; if (!on) continue;
       let sx = lx - no; while (sx < -10) sx += total; if (sx > W) continue; ctx.fillRect(sx, y + ly, 3, 4);

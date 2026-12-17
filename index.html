@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PrimeSociety – LDA Approved Societies Lahore, Plots, Houses & Files</title>
-<meta name="description" content="All 403 LDA approved housing societies in Lahore with maps, approved layout plans (naksha), contact numbers and plots, houses and files for sale.">
+<title>PrimeSociety – Discover Properties Anywhere in the World | Societies, Projects, Homes & Commercial</title>
+<meta name="description" content="One world, every property, one platform: explore countries, cities, housing societies and real estate developments worldwide, plus 403 LDA approved societies in Lahore with maps and nakshas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css">
@@ -12,6 +12,39 @@
 </head>
 <body>
 
+<section class="ghero" id="ghero"><div class="stars"></div><div id="gglobe"></div><canvas id="gsky"></canvas>
+  <div class="wrap">
+    <div class="ghero-in">
+      <span class="gpill">🌐 One World · Every Property · One Platform</span>
+      <h1>Discover Properties.<br><em>Explore Opportunities.</em><br>Anywhere in the World.</h1>
+      <div class="gtag">One World. Every Property. One Platform.</div>
+    </div>
+    <div class="gsearch" id="gsearch"></div>
+    <div class="gcats" id="gcats"></div>
+  </div>
+</section>
+
+<section class="gsec" style="padding-bottom:10px"><div class="wrap">
+  <div class="ghead"><h2>Featured Properties</h2><a href="properties.html">View All Properties →</a></div>
+  <div class="grid" id="gfeat"></div>
+</div></section>
+
+<section class="gsec" style="padding-top:26px;padding-bottom:20px"><div class="wrap">
+  <div class="gstats" id="gstats"></div>
+</div></section>
+
+<section class="gsec"><div class="wrap">
+  <div class="ghead"><h2>Explore by Country</h2><a href="countries.html">All countries →</a></div>
+  <div class="cgrid" id="gcountries"></div>
+</div></section>
+
+<section class="gsec dark"><div class="wrap">
+  <div class="ghead"><h2>Societies &amp; Developments</h2><a href="developments.html">Open the directory →</a></div>
+  <p style="opacity:.8;margin:-10px 0 18px;max-width:780px">Housing societies, gated communities and master-planned developments from official authority lists (LDA, CDA, RDA, FDA, SBCA) and public developer information. Approval is only shown where an official source lists it.</p>
+  <div class="pgrid" id="gprojects"></div>
+</div></section>
+
+<div class="wrap" style="padding-top:34px"><div class="ghead" style="margin-bottom:0"><h2>Spotlight: Lahore, Pakistan</h2><a href="country.html?c=PK">Pakistan overview →</a></div></div>
 <section class="hero" id="hero"><div id="heroBgs"></div><div class="wrap">
   <div class="pill">✔ Official LDA approved scheme list · Updated Dec 2026 · <a href="#" onclick="askAI();return false" style="color:#ffd77a;text-decoration:underline">✦ Ask Prime AI</a></div>
   <h1>Lahore's <em>LDA approved societies</em>, plots & homes in one place</h1>
@@ -129,8 +162,35 @@
 <script src="portal.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
 <script src="primemap.js"></script>
+<script src="data/directory.js"></script>
+<script src="global.js"></script>
 <script>
 layout("Home");
+/* ---------- global homepage ---------- */
+globalSearch($("gsearch")); catTiles($("gcats"));
+worldGlobe($("gglobe"), {zoom: innerWidth < 900 ? 0.95 : 1.6, center: [48, 24]});
+skylineFx($("gsky"), {host: $("gsky"), start: 0, speed: 10, hh: (w, h) => h, bg: "#0a1c3d", lit: "rgba(255,214,120,.95)",
+  pal: () => ({fill: "rgba(212,165,55,.10)", line: "rgba(255,214,120,.70)", win: "rgba(255,206,110,.45)", gold: "rgba(255,226,150,.9)", farF: "rgba(91,157,255,.07)", farL: "rgba(156,194,255,.28)", text: "rgba(255,215,122,.9)"})});
+(function () {
+  const P = allProjects(), feat = [...LISTINGS.filter(l => l.gallery && l.gallery.length > 2)].sort((a, b) => b.price - a.price);
+  const pick = []; const seen = new Set(); for (const l of feat) { if (!seen.has(l.type)) { seen.add(l.type); pick.push(l); } if (pick.length === 4) break; }
+  $("gfeat").innerHTML = pick.map(propertyCard).join("");
+  typeof fetchPortalListings === "function" && fetchPortalListings().then(list => { const real = list.slice(0, 4); if (real.length) $("gfeat").innerHTML = [...real, ...pick].slice(0, 4).map(propertyCard).join(""); }).catch(() => {});
+  geo("countries.json").then(C => {
+    const nCities = (C || []).reduce((a, c) => a + (c.ct || 0), 0), ccs = new Set(P.map(p => p.cc));
+    $("gstats").innerHTML = `
+      <div><span class="gi">${svgI("societies", 34)}</span><p><b>${(C || []).length}</b><span>Countries &amp; territories</span></p></div>
+      <div><span class="gi">${svgI("apartments", 34)}</span><p><b>${nCities.toLocaleString()}</b><span>Cities searchable</span></p></div>
+      <div><span class="gi">${svgI("projects", 34)}</span><p><b>${P.length.toLocaleString()}</b><span>Societies &amp; projects in directory</span></p></div>
+      <div><span class="gi">${svgI("residential", 34)}</span><p><b>${ccs.size}</b><span>Countries with project data</span></p></div>
+      <div class="ginvest"><p><b>Invest in Global Real Estate</b><span>Projects &amp; investment tools. No promised returns.</span></p><a href="category.html?c=investment">Explore Now →</a></div>`;
+    const by = {}; P.forEach(p => by[p.cc] = (by[p.cc] || 0) + 1);
+    $("gcountries").innerHTML = POPULAR_CC.slice(0, 12).map(cc => C.find(c => c.i2 === cc)).filter(Boolean).map(c => `<a class="ccard" href="country.html?c=${c.i2}"><span class="fl">${c.f}</span><span><b>${esc(c.n)}</b><small>${esc(c.cap || "")} · ${c.cur}</small></span>${by[c.i2] ? `<span class="cnt">${by[c.i2]}</span>` : ""}</a>`).join("");
+  });
+  const show = ["isb-", "ae-", "rwp-", "sa-", "khi-", "fsd-", "qa-", "lhr"].map(k => P.find(p => p.id.startsWith(k) && (p.ok === 1 || p.cc !== "PK"))).filter(Boolean);
+  $("gprojects").innerHTML = show.slice(0, 8).map(projectCard).join("");
+})();
+
 const HERO = [
   [unsplash(IMG.house[0], 1800), "Lahore's <em>LDA approved societies</em>, plots & homes in one place"],
   [unsplash(IMG.house[5], 1800), "Find your <em>dream home</em> in a verified society"],

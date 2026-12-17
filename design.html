@@ -14,10 +14,10 @@
 .plan-tabs{display:flex;gap:6px;flex-wrap:wrap}
 .plan-tabs button{border:1.5px solid var(--line);background:var(--card);border-radius:20px;padding:6px 13px;font-weight:600;font-size:13px;color:var(--ink)}
 .plan-tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
-#planSvg{width:100%;height:560px;background:#fbfdfc;border-radius:12px;border:1px solid var(--line)}
-[data-theme=dark] #planSvg{background:#0f1a15}
+#planSvg{width:100%;height:560px;background:#fbfcfe;border-radius:12px;border:1px solid var(--line)}
+[data-theme=dark] #planSvg{background:#0d1626}
 #view3d{width:100%;height:560px;border-radius:12px;overflow:hidden;background:linear-gradient(#cfe6f5,#eef6f0);position:relative}
-[data-theme=dark] #view3d{background:linear-gradient(#0d1b2a,#13201a)}
+[data-theme=dark] #view3d{background:linear-gradient(#0d1b2a,#0f1b2d)}
 .v3-btns{position:absolute;left:10px;top:10px;display:flex;gap:6px;z-index:2}
 .v3-btns button{border:none;background:rgba(255,255,255,.9);border-radius:8px;padding:6px 10px;font-weight:600;font-size:12.5px}
 .mat td:nth-child(2),.mat td:nth-child(3),.mat td:nth-child(4){text-align:right}
@@ -137,7 +137,7 @@ const ft = v => { const f = Math.floor(v), i = Math.round((v - f) * 12); return 
 function drawPlan() {
   const p = plan, fl = p.floors[cur], pad = 8, S = 10, w = p.W * S, h = p.L * S;
   const svg = $("planSvg"); svg.setAttribute("viewBox", `${-pad * S / 2} ${-pad * S / 2} ${w + pad * S} ${h + pad * S}`);
-  const dark = document.documentElement.dataset.theme === "dark", ink = dark ? "#e4eee8" : "#1d2a23", wall = dark ? "#cfe0d6" : "#24352c";
+  const dark = document.documentElement.dataset.theme === "dark", ink = dark ? "#e6ecf5" : "#1d2a23", wall = dark ? "#cfe0d6" : "#24352c";
   let o = `<defs><pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${dark ? "#173a26" : "#dcefe2"}"/><path d="M2 10 l2-5 M7 11 l1-6" stroke="${dark ? "#2f6b48" : "#9fcfae"}" stroke-width="1.2"/></pattern>
     <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="${dark ? "#1e2a24" : "#f2f2f0"}"/><line x1="0" y1="0" x2="0" y2="10" stroke="${dark ? "#3a4a42" : "#d6d6d2"}" stroke-width="3"/></pattern></defs>`;
   o += `<rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="${ink}" stroke-dasharray="10 6" stroke-width="2"/>`;
@@ -152,7 +152,7 @@ function drawPlan() {
     o += `<rect x="${X}" y="${Y}" width="${RW}" height="${RD}" fill="${dark ? "#1b2a22" : COLORS[r.t] || "#f5f5f5"}" stroke="${wall}" stroke-width="${r.inner ? 2 : 4}"/>`;
     if (r.t === "stairs") for (let i = 1; i < 10; i++) o += `<line x1="${X + 4}" x2="${X + RW - 4}" y1="${Y + RD * i / 10}" y2="${Y + RD * i / 10}" stroke="${wall}" stroke-width="1"/>`;
     // door gap toward the front
-    if (!r.inner && r.t !== "terrace") o += `<line x1="${X + RW * 0.25}" x2="${X + RW * 0.25 + Math.min(32, RW * 0.4)}" y1="${Y}" y2="${Y}" stroke="${dark ? "#0f1a15" : "#fbfdfc"}" stroke-width="6"/>`;
+    if (!r.inner && r.t !== "terrace") o += `<line x1="${X + RW * 0.25}" x2="${X + RW * 0.25 + Math.min(32, RW * 0.4)}" y1="${Y}" y2="${Y}" stroke="${dark ? "#0d1626" : "#fbfcfe"}" stroke-width="6"/>`;
     const fs = Math.max(7, Math.min(15, RW / Math.max(6, r.n.length * 0.62)));
     o += `<text x="${X + RW / 2}" y="${Y + RD / 2 - (r.inner ? 0 : 4)}" class="rl" font-size="${fs}" fill="${ink}">${r.n}</text>`;
     if (!r.inner || RW > 50) o += `<text x="${X + RW / 2}" y="${Y + RD / 2 + fs}" class="rd" font-size="${fs * 0.8}" fill="${ink}">${ft(r.w)} × ${ft(r.d)}</text>`;

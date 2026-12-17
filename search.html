@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search properties & projects worldwide | PrimeSociety</title>
+<meta name="description" content="Search properties, housing societies and developments by country, state, city, category and price.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="ghero-sub" style="padding-bottom:46px"><div class="wrap">
+  <div class="crumbs"><a href="index.html">Home</a> › Search</div>
+  <h1 id="stitle">Search results</h1><p id="ssub"></p>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+  <div class="gsearch" id="gsearch" style="margin:-30px 0 26px"></div>
+  <div id="sbody"></div>
+</div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="portal.js"></script>
+
+<script src="data/directory.js"></script>
+<script src="global.js"></script>
+
+<script>
+layout("Properties");
+
+const q = Object.fromEntries(new URLSearchParams(location.search)); const cc = (q.country || "").toUpperCase();
+globalSearch($("gsearch"), {cc});
+const [ck, sub] = (q.type || "").split("|"); const cat = CATS.find(c => c.k === ck);
+(async function () {
+  const C = await geo("countries.json"), c = (C || []).find(x => x.i2 === cc);
+  const where = [q.city, q.state, c && c.n].filter(Boolean).join(", ") || "worldwide";
+  $("stitle").textContent = (sub || (cat && cat.n) || "Properties & projects") + " in " + where;
+  $("ssub").textContent = [q.purpose === "rent" ? "For rent" : q.purpose === "invest" ? "Investment" : q.purpose === "sale" ? "For sale" : "", q.price ? "Price " + q.price.replace("-", " – ") + " " + CUR : ""].filter(Boolean).join(" · ");
+  if (cc) setTimeout(() => { $("gsC").value = cc; $("gsC").onchange && $("gsC").onchange(); setTimeout(() => { if (q.state) $("gsS").value = q.state; $("gsCity").value = q.city || ""; if (q.type) $("gsT").value = q.type; if (q.purpose) $("gsP").value = q.purpose; if (q.price) $("gsR").value = q.price; }, 400); }, 300);
+  let out = "";
+  // listings (currently published for Pakistan)
+  const city = (q.city || "").toLowerCase();
+  let L = [];
+  if (!cc || cc === "PK") {
+    let real = []; try { real = await fetchPortalListings(); } catch (e) {}
+    L = [...real, ...LISTINGS];
+    if (city && city !== "lahore") L = L.filter(l => (l.area + " " + (l.city || "")).toLowerCase().includes(city));
+    const types = cat && (({"Houses": ["House"], "Apartments": ["Flat"], "Flats": ["Flat"], "Penthouses": ["Flat"], "Residential Plots": ["Plot", "File"], "Farmhouses": ["Farm House"], "Commercial Plots": ["Commercial"]})[sub] || cat.types);
+    if (types) L = L.filter(l => types.includes(l.type));
+    if (q.purpose === "rent") L = L.filter(l => l.purpose === "rent"); else if (q.purpose === "sale" || q.purpose === "invest") L = L.filter(l => l.purpose !== "rent");
+    if (q.price) { const [a, b] = q.price.split("-").map(Number); L = L.filter(l => { const v = CUR === "PKR" ? l.price : fxConv(l.price); return v != null && v >= (a || 0) && (!b || v <= b); }); }
+  }
+  out += `<div class="ghead"><h2>Properties</h2><span style="color:var(--muted)">${L.length.toLocaleString()} found</span></div>` + (L.length ? `<div class="grid">${L.slice(0, 24).map(propertyCard).join("")}</div>${L.length > 24 ? '<div style="text-align:center;margin-top:14px"><a class="btn btn-outline" href="properties.html">See all in Properties →</a></div>' : ""}` : `<div class="empty-g">No property listings match in ${esc(where)} yet.<br><br><button class="btn btn-primary" onclick="openPost()">+ Be the first to list here</button></div>`);
+  // projects
+  let P = allProjects().filter(p => (!cc || p.cc === cc) && (!city || p.city.toLowerCase() === city || (p.loc || "").toLowerCase().includes(city)) && (!q.state || !cc || (p.st8 || "").toLowerCase().includes(q.state.toLowerCase().split(" ")[0])));
+  if (cat && cat.k === "commercial") P = P.filter(p => /commercial|mixed|business/i.test(p.type));
+  out += `<div class="ghead" style="margin-top:34px"><h2>Societies &amp; developments</h2><a href="developments.html?country=${cc}${q.city ? "&city=" + encodeURIComponent(q.city) : ""}">Directory →</a></div>` + (P.length ? `<div class="pgrid">${P.slice(0, 24).map(projectCard).join("")}</div>` : `<div class="empty-g">No societies or developments for ${esc(where)} in the directory yet.</div>`);
+  if (c) out += `<div class="panel" style="margin-top:28px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span style="font-size:44px">${c.f}</span><div style="flex:1"><b style="font-size:18px">${esc(c.n)}</b><div style="color:var(--muted);font-size:14px">Currency ${c.cur} · Units ${c.u.map(u => UNIT_NAMES[u]).join(", ")} · ${(c.ct || 0).toLocaleString()} cities</div></div><a class="btn btn-primary" href="country.html?c=${c.i2}">Country guide →</a></div>`;
+  $("sbody").innerHTML = out;
+})();
+
+</script>
+</body>
+</html>

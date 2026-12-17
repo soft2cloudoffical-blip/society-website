@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project profile | PrimeSociety</title>
+<meta name="description" content="Society and development project profile: developer, approval source, location map and enquiries.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="ghero-sub"><div class="wrap">
+  <div class="crumbs" id="pbc"><a href="index.html">Home</a> › <a href="developments.html">Societies &amp; Developments</a></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px" id="ptags"></div>
+  <h1 id="pname">Project</h1><p id="ploc"></p>
+</div></section>
+<section style="padding-top:24px"><div class="wrap"><div class="detail" style="margin-top:0">
+  <div>
+    <div class="panel"><h3><span>📋 Project overview</span></h3><p id="pdesc" style="margin-bottom:14px"></p><div class="kv" id="pkv"></div></div>
+    <div class="panel"><h3><span>✅ Approval &amp; regulatory information</span></h3><div id="pappr"></div></div>
+    <div class="panel"><h3><span>🧩 Blocks, phases, property types &amp; prices</span></h3><div id="pinfo"></div></div>
+    <div class="panel" style="padding:0;overflow:hidden"><div style="padding:18px 20px 0"><h3><span>📍 Location map</span><small id="pprec" style="color:var(--muted);font-weight:500"></small></h3></div><div id="pmap" style="height:380px;margin-top:10px"></div></div>
+    <div class="panel"><h3><span>🗺 Master plan / layout &amp; media</span></h3><div class="empty-g" id="pmedia"></div></div>
+  </div>
+  <aside>
+    <div class="panel"><h3><span>📞 Contact &amp; enquiries</span></h3><div id="pcontact"></div></div>
+    <div class="panel"><h3><span>🔎 Nearby in the directory</span></h3><div class="reg" id="pnear"></div></div>
+  </aside>
+</div></div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="portal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<script src="data/directory.js"></script>
+<script src="global.js"></script>
+
+<script>
+layout("Societies");
+
+const id = new URLSearchParams(location.search).get("id") || "";
+const P = allProjects(), p = P.find(x => x.id === id);
+if (p && p.url && p.url.startsWith("society.html")) location.replace(p.url);
+if (!p) { $("pname").textContent = "Project not found"; $("pdesc").textContent = "This profile does not exist. Browse the directory instead."; }
+else geo("countries.json").then(C => {
+  const c = (C || []).find(x => x.i2 === p.cc) || {n: p.cc, f: flagOf(p.cc)};
+  document.title = p.n + " – " + p.city + ", " + c.n + " | PrimeSociety";
+  $("pbc").insertAdjacentHTML("beforeend", ` › <a href="country.html?c=${p.cc}">${esc(c.n)}</a> › <a href="developments.html?country=${p.cc}&city=${encodeURIComponent(p.city)}">${esc(p.city)}</a>`);
+  $("ptags").innerHTML = `<span class="gpill">${c.f} ${esc(c.n)}</span><span class="gpill">${esc(p.type)}</span>${statusChip(p)}`;
+  $("pname").textContent = p.n; $("ploc").textContent = [p.loc, p.city, p.st8, c.n].filter(Boolean).join(", ");
+  const resi = /commercial|business|financial/i.test(p.type) ? "Commercial (with residences)" : /mixed/i.test(p.type) ? "Residential & commercial" : "Residential";
+  $("pdesc").textContent = p.desc || `${p.n} is a ${p.type.toLowerCase()} in ${p.city}${p.loc ? " (" + p.loc + ")" : ""}, listed by ${p.auth === "CDA" ? "the Capital Development Authority" : p.auth === "RDA" ? "the Rawalpindi Development Authority" : p.auth === "FDA" ? "the Faisalabad Development Authority" : p.auth === "SBCA" ? "the Sindh Building Control Authority" : p.auth}.`;
+  $("pkv").innerHTML = [["Country", c.f + " " + c.n], ["City", p.city], ["State / province", p.st8], ["Developer", p.dev || "Not published"], ["Project status", p.status], ["Total area", p.area || "Not published"], ["Category", resi], ["Authority", p.auth]].map(([k, v]) => `<div><small>${k}</small><b>${esc(v || "—")}</b></div>`).join("");
+  const verified = ["CDA", "RDA", "FDA", "SBCA", "LDA"].includes(p.auth);
+  $("pappr").innerHTML = `<div class="note" style="margin-bottom:12px">${verified ? `Status as shown in the source below: <b>${esc(p.status)}</b>.` : `<b>Not verified by PrimeSociety.</b> ${esc(p.status)}.`}</div>
+    <div class="reg">${p.src ? `<a href="${p.src}" target="_blank" rel="noopener"><b>Source:</b> ${esc(p.srcN)} ↗</a>` : ""}${p.src2 ? `<a href="${p.src2}" target="_blank" rel="noopener"><b>Published list (news report)</b> ↗</a>` : ""}</div>
+    <p class="src" style="margin-top:10px">Authority lists change. Confirm the current approval, layout plan and NOC directly with the authority before booking or paying.</p>`;
+  $("pinfo").innerHTML = `<div class="kv"><div><small>Blocks &amp; phases</small><b>Not published yet</b></div><div><small>Property types</small><b>${resi === "Residential" ? "Plots, houses" : "Apartments, offices, retail"}</b></div><div><small>Price information</small><b>No verified prices yet</b></div><div><small>Payment plans</small><b>Ask the developer</b></div></div>
+    <p class="src" style="margin-top:10px">We do not publish prices or payment plans until a developer or registered agent provides them. Developers can add blocks, phases, prices and payment plans to this profile.</p>`;
+  $("pmedia").innerHTML = `No approved master plan or official photos have been added for ${esc(p.n)} yet.<br><br><a class="btn btn-outline btn-sm" href="contact.html">Developer? Add your master plan &amp; media</a>`;
+  const wa = `https://wa.me/${CONFIG.whatsapp}?text=` + encodeURIComponent(`Hi, I'm interested in ${p.n}, ${p.city} (${c.n}). Please share available units, prices and approval documents.`);
+  $("pcontact").innerHTML = `${p.dev ? `<div style="margin-bottom:10px"><small style="color:var(--muted)">Developer</small><br><b>${esc(p.dev)}</b></div>` : ""}${p.web ? `<a class="btn btn-outline" style="width:100%;margin-bottom:8px" href="${p.web}" target="_blank" rel="noopener">🌐 Official website ↗</a>` : ""}<a class="btn btn-primary" style="width:100%" href="${wa}" target="_blank" rel="noopener">💬 Enquire on WhatsApp</a><p class="src" style="margin-top:10px">Developer of this project? <a href="contact.html" style="color:var(--green);font-weight:700">Claim this profile</a> to add contact details, blocks, prices and media.</p>`;
+  const near = P.filter(x => x.id !== p.id && x.city === p.city).slice(0, 8);
+  $("pnear").innerHTML = near.map(x => `<a href="${projUrl(x)}"><b>${esc(x.n)}</b><br><small style="color:var(--muted)">${esc(x.status || x.type)}</small></a>`).join("") || "<div>No other projects in this city yet.</div>";
+  $("pprec").textContent = p.g && p.g[2] === 1 ? " · position from OpenStreetMap" : " · approximate (city level)";
+  if (typeof maplibregl !== "undefined" && p.g) { const m = new maplibregl.Map({container: "pmap", style: "https://tiles.openfreemap.org/styles/liberty", center: [p.g[1], p.g[0]], zoom: p.g[2] === 1 ? 13 : 10, attributionControl: {compact: true}}); m.addControl(new maplibregl.NavigationControl());
+    new maplibregl.Marker({color: "#d4a537"}).setLngLat([p.g[1], p.g[0]]).setPopup(new maplibregl.Popup().setHTML(`<b>${esc(p.n)}</b>`)).addTo(m); }
+});
+
+</script>
+</body>
+</html>

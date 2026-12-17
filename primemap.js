@@ -23,7 +23,7 @@ function primeMap(el, {intro = true, onExpand, start = null, padLeft = 0} = {}) 
   let spinning = intro && !start, shown = false;
   map.on("style.load", () => {
     try { map.setProjection({type: "globe"}); } catch (e) {}
-    try { map.setSky({"sky-color": "#0b2a3f", "horizon-color": "#2c8a63", "fog-color": "#0b2a3f", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.4, "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 5, 1, 7, 0]}); } catch (e) {}
+    try { map.setSky({"sky-color": "#0b2a3f", "horizon-color": "#2f5ea8", "fog-color": "#0b2a3f", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.4, "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 5, 1, 7, 0]}); } catch (e) {}
   });
   if (padLeft && !start && innerWidth > 900) map.setPadding({left: padLeft, top: 0, right: 0, bottom: 0});
   if (!start) map.jumpTo({center: [60, 26], zoom: innerWidth > 900 ? 1.75 : 1.2});
@@ -34,13 +34,13 @@ function primeMap(el, {intro = true, onExpand, start = null, padLeft = 0} = {}) 
     map.addLayer({id: "sat", type: "raster", source: "sat", layout: {visibility: "none"}}, map.getStyle().layers.find(l => l.type === "symbol")?.id);
     map.addSource("socs", {type: "geojson", data: socFeatures(), cluster: true, clusterRadius: 42, clusterMaxZoom: 12});
     map.addLayer({id: "clusters", type: "circle", source: "socs", filter: ["has", "point_count"], layout: {visibility: "none"},
-      paint: {"circle-color": ["step", ["get", "point_count"], "#0a7a4f", 15, "#c99a2e", 40, "#065c3b"], "circle-radius": ["step", ["get", "point_count"], 16, 15, 22, 40, 28], "circle-stroke-width": 3, "circle-stroke-color": "#fff"}});
+      paint: {"circle-color": ["step", ["get", "point_count"], "#16407a", 15, "#d4a537", 40, "#0b2447"], "circle-radius": ["step", ["get", "point_count"], 16, 15, 22, 40, 28], "circle-stroke-width": 3, "circle-stroke-color": "#fff"}});
     map.addLayer({id: "cluster-n", type: "symbol", source: "socs", filter: ["has", "point_count"], layout: {visibility: "none", "text-field": ["get", "point_count_abbreviated"], "text-size": 13, "text-font": ["Noto Sans Bold"]}, paint: {"text-color": "#fff"}});
     map.addLayer({id: "pins", type: "circle", source: "socs", filter: ["!", ["has", "point_count"]], layout: {visibility: "none"},
-      paint: {"circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 5, 14, 10], "circle-color": ["match", ["get", "fin"], 1, "#0a7a4f", 2, "#2563eb", "#16a34a"],
+      paint: {"circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 5, 14, 10], "circle-color": ["match", ["get", "fin"], 1, "#16407a", 2, "#2563eb", "#16a34a"],
         "circle-opacity": ["match", ["get", "prec"], 1, 1, 0.55], "circle-stroke-width": ["case", ["==", ["get", "rate"], 1], 3, 1.5], "circle-stroke-color": ["case", ["==", ["get", "rate"], 1], "#ffd77a", "#ffffff"]}});
     map.addLayer({id: "pin-label", type: "symbol", source: "socs", filter: ["!", ["has", "point_count"]], minzoom: 12.5, layout: {visibility: "none", "text-field": ["get", "n"], "text-size": 11.5, "text-offset": [0, 1.3], "text-anchor": "top", "text-font": ["Noto Sans Regular"], "text-max-width": 10},
-      paint: {"text-color": "#13201a", "text-halo-color": "#fff", "text-halo-width": 1.6}});
+      paint: {"text-color": "#0f1b2d", "text-halo-color": "#fff", "text-halo-width": 1.6}});
     map.on("click", "clusters", e => { const f = e.features[0]; map.getSource("socs").getClusterExpansionZoom(f.properties.cluster_id).then(z => map.easeTo({center: f.geometry.coordinates, zoom: z + 0.3})); });
     map.on("click", "pins", e => { const s = socById(e.features[0].properties.id); new maplibregl.Popup({offset: 10, maxWidth: "300px"}).setLngLat(e.features[0].geometry.coordinates).setHTML(socPopup(s)).addTo(map); });
     ["clusters", "pins"].forEach(l => { map.on("mouseenter", l, () => map.getCanvas().style.cursor = "pointer"); map.on("mouseleave", l, () => map.getCanvas().style.cursor = ""); });

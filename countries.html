@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Countries – Global Real Estate Directory | PrimeSociety</title>
+<meta name="description" content="Browse real estate in 250 countries and territories: states, cities, currencies, measurement units, regulators and development projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="ghero-sub"><div class="wrap">
+  <div class="crumbs"><a href="index.html">Home</a> › Countries</div>
+  <h1>Real estate in every country</h1>
+  <p>Pick a country to see its states and cities, local currency and measurement units, who registers property there, and the societies and developments in our directory.</p>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+  <div class="fbar"><input id="cq" placeholder="Search a country, capital or currency…"><select id="creg"><option value="">All regions</option></select><select id="chas"><option value="">All countries</option><option value="1">With project data</option></select></div>
+  <div id="cinfo" style="color:var(--muted);margin-bottom:12px;font-size:14px"></div>
+  <div class="cgrid" id="cgrid"></div>
+</div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="portal.js"></script>
+
+<script src="data/directory.js"></script>
+<script src="global.js"></script>
+
+<script>
+layout("Countries");
+
+const by = {}; allProjects().forEach(p => by[p.cc] = (by[p.cc] || 0) + 1);
+let C = [];
+geo("countries.json").then(d => { C = d || [];
+  [...new Set(C.map(c => c.reg).filter(Boolean))].sort().forEach(r => $("creg").insertAdjacentHTML("beforeend", `<option>${r}</option>`));
+  const q = new URLSearchParams(location.search); if (q.get("region")) $("creg").value = q.get("region"); draw(); });
+function draw() {
+  const q = $("cq").value.toLowerCase().trim(), r = $("creg").value, h = $("chas").value;
+  const L = C.filter(c => (!r || c.reg === r) && (!h || by[c.i2]) && (!q || [c.n, c.cap, c.cur, c.nat, c.i2].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => (by[b.i2] || 0) - (by[a.i2] || 0) || a.n.localeCompare(b.n));
+  $("cinfo").textContent = L.length + " countries & territories";
+  $("cgrid").innerHTML = L.map(c => `<a class="ccard" href="country.html?c=${c.i2}"><span class="fl">${c.f}</span><span><b>${esc(c.n)}</b><small>${esc(c.cap || c.sub || "")} · ${c.cur} · ${(c.ct || 0).toLocaleString()} cities</small></span>${by[c.i2] ? `<span class="cnt">${by[c.i2]}</span>` : ""}</a>`).join("") || '<div class="empty-g">No country matches your search.</div>';
+}
+["cq", "creg", "chas"].forEach(id => $(id).oninput = draw);
+
+</script>
+</body>
+</html>

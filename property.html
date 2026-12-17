@@ -40,7 +40,7 @@ function fromPortal(l) {
   const perM = l.price / l.marla;
   $("root").innerHTML = `
     <div class="crumbs" style="color:var(--muted)"><a href="index.html">Home</a> › <a href="properties.html">Properties</a> › ${soc ? `<a href="society.html?id=${soc.id}">${esc(soc.n)}</a> › ` : ""}${esc(l.type)}</div>
-    ${l.sample ? `<div class="note" style="margin:10px 0">This is a <b>sample ad</b> showing how listings look on ${CONFIG.name}. Photos are illustrative. Real ads are posted by registered dealers.</div>` : ""}
+    ${l.sample ? `<div class="note" style="margin:10px 0"><b>Price guide:</b> this price is estimated from current market rates for this society, block and size. Photos are for illustration. Contact our advisory desk to see units that are actually available now, or browse dealer ads.</div>` : ""}
     ${l.status !== "active" ? `<div class="note" style="margin:10px 0">This ad is <b>${esc(l.status)}</b> and only visible to you.</div>` : ""}
     <div class="pgallery" style="margin-top:12px"><img class="main" id="mainImg" src="${imgs[0]}" alt="${esc(l.title)}" onclick="window.open(this.src)"><div class="side">${imgs.slice(1, 4).map(u => `<img src="${u}" onclick="$('mainImg').src='${u}'" alt="" loading="lazy">`).join("")}</div></div>
     <div class="thumbs">${imgs.map(u => `<img src="${u}" onclick="$('mainImg').src='${u}'" style="cursor:pointer" loading="lazy" alt="">`).join("")}</div>

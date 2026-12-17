@@ -18,7 +18,7 @@
       <input id="mq" list="socList" placeholder="Search society… e.g. Lake City">
       <div class="chips" id="mArea" style="margin-top:10px"></div>
       <div class="ms-tog"><label class="check"><input type="checkbox" id="mRates"> With plot rates</label><label class="check"><input type="checkbox" id="mExact"> Exact locations only</label><label class="check"><input type="checkbox" id="mSat"> Satellite view</label></div>
-      <div class="ms-legend"><span><i style="background:#0a7a4f"></i>Finally approved</span><span><i style="background:#16a34a"></i>Approved</span><span><i style="background:#2563eb"></i>Technically approved</span><span><i style="background:#fff;border:3px solid #ffd77a"></i>Has rates</span><span><i style="opacity:.5;background:#16a34a"></i>Approximate</span></div>
+      <div class="ms-legend"><span><i style="background:#16407a"></i>Finally approved</span><span><i style="background:#16a34a"></i>Approved</span><span><i style="background:#2563eb"></i>Technically approved</span><span><i style="background:#fff;border:3px solid #ffd77a"></i>Has rates</span><span><i style="opacity:.5;background:#16a34a"></i>Approximate</span></div>
     </div>
     <div id="detailPane" class="ms-detail" style="display:none"></div>
     <div class="ms-list" id="mlist"></div>
@@ -36,7 +36,7 @@
 <script src="app.js"></script>
 <script src="primemap.js"></script>
 <script>
-layout("Map");
+layout("Lahore Map");
 const P = new URLSearchParams(location.search), startId = +P.get("id") || 0;
 const pm = primeMap("map", {start: !!startId, onExpand: () => $("cta").classList.add("gone")});
 $("yes").onclick = () => pm.reveal();

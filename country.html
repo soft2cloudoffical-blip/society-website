@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Country – Real Estate | PrimeSociety</title>
+<meta name="description" content="Country real estate overview: currency, units, regulators, states, cities, societies and developments.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="ghero-sub"><div class="wrap">
+  <div class="crumbs"><a href="index.html">Home</a> › <a href="countries.html">Countries</a> › <span id="cbc"></span></div>
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span id="cflag" style="font-size:56px;line-height:1"></span><div><h1 id="cname">Country</h1><p id="csub"></p></div></div>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+  <div class="gsearch" id="gsearch" style="margin:-24px 0 24px"></div>
+  <div class="detail" style="margin-top:0">
+    <div>
+      <div class="panel"><h3><span>📊 Country facts</span></h3><div class="kv" id="ckv"></div></div>
+      <div class="panel"><h3><span>🏘 Societies &amp; developments</span><a class="btn btn-outline btn-sm" id="cdirLink" href="developments.html">Open directory</a></h3>
+        <div class="fbar" style="margin:0 0 14px;box-shadow:none"><select id="pcity"><option value="">All cities</option></select><input id="pq" placeholder="Search projects…"></div>
+        <div class="pgrid" id="cproj"></div><div id="cprojMore" style="text-align:center;margin-top:14px"></div></div>
+      <div class="panel"><h3><span>🏠 Properties for sale &amp; rent</span></h3><div id="clist"></div></div>
+      <div class="panel"><h3><span>🗺 States, provinces &amp; cities</span></h3>
+        <div class="subcats" id="cstates" style="margin-bottom:14px"></div>
+        <input id="cityq" placeholder="Search a city…" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:10px">
+        <div class="subcats" id="ccities"></div></div>
+    </div>
+    <aside>
+      <div class="panel" style="padding:0;overflow:hidden"><div id="cmap" style="height:340px"></div></div>
+      <div class="panel"><h3><span>⚖ Who registers &amp; verifies property</span></h3><div class="reg" id="creg"></div>
+        <p class="src" style="margin-top:10px">Always confirm ownership, approvals and NOCs with the authority before you pay. PrimeSociety shows an approval only when an official source lists it.</p></div>
+      <div class="panel"><h3><span>📣 List here</span></h3><p style="font-size:14px;color:var(--muted);margin-bottom:12px">Are you an owner, agent or developer in this country? Publish your property or project.</p><button class="btn btn-primary" style="width:100%" onclick="openPost()">+ Post a property</button><a class="btn btn-outline" style="width:100%;margin-top:8px" href="contact.html">List a development project</a></div>
+    </aside>
+  </div>
+</div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="portal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<script src="data/directory.js"></script>
+<script src="global.js"></script>
+
+<script>
+layout("Countries");
+
+const cc = (new URLSearchParams(location.search).get("c") || "PK").toUpperCase();
+globalSearch($("gsearch"), {cc});
+Promise.all([geo("countries.json"), geo("states.json"), geo("cities/" + cc + ".json"), geo("world.geojson")]).then(([C, S, CI, W]) => {
+  const c = (C || []).find(x => x.i2 === cc); if (!c) { $("cname").textContent = "Country not found"; return; }
+  document.title = c.n + " Real Estate – Societies, Projects & Property | PrimeSociety";
+  $("cbc").textContent = c.n; $("cflag").textContent = c.f; $("cname").textContent = c.n + " real estate";
+  $("csub").textContent = [c.nat && c.nat !== c.n ? c.nat : "", c.sub || c.reg, "Capital: " + (c.cap || "—")].filter(Boolean).join(" · ");
+  const rate = c.cur === "PKR" ? null : fxConv(1, c.cur);
+  $("ckv").innerHTML = [["Currency", `${c.cur} ${c.cs || ""} — ${c.cn || ""}`], rate ? ["1 PKR =", `${rate.toFixed(4)} ${c.cur}`] : null, ["Area units", c.u.map(u => UNIT_NAMES[u]).join(", ")], ["States / provinces", (S[cc] || []).length], ["Cities", (CI || []).length.toLocaleString()], ["Dialling code", "+" + c.ph], ["Time zone", (c.tz || [])[0] || "—"], ["Population", c.pop ? (+c.pop).toLocaleString() : "—"]].filter(Boolean).map(([k, v]) => `<div><small>${k}</small><b>${esc(String(v))}</b></div>`).join("");
+  const R = REGULATORS[cc];
+  $("creg").innerHTML = R ? R.map(([w, n, u]) => u ? `<a href="${u}" target="_blank" rel="noopener"><b>${esc(n)}</b><br><small style="color:var(--muted)">${esc(w)} ↗</small></a>` : `<div><b>${esc(n)}</b><br><small style="color:var(--muted)">${esc(w)}</small></div>`).join("") : `<div>Property in ${esc(c.n)} is registered with the national or regional <b>land registry</b>. Ask the seller for the title record and verify it with the registry before paying.</div>`;
+  // states and cities
+  const st = S[cc] || []; let selSt = "";
+  $("cstates").innerHTML = st.length ? st.map(s => `<a href="#" data-s="${esc(s[0])}">${esc(s[0])}</a>`).join("") : "<small style='color:var(--muted)'>No state list for this country.</small>";
+  $("cstates").onclick = e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); selSt = selSt === a.dataset.s ? "" : a.dataset.s; [...$("cstates").children].forEach(x => x.classList.toggle("on", x.dataset.s === selSt)); drawCities(); };
+  function drawCities() { const q = $("cityq").value.toLowerCase(); const L = (CI || []).filter(x => (!selSt || x[1] === selSt || selSt.includes(x[1]) || x[1].includes(selSt)) && (!q || x[0].toLowerCase().includes(q)));
+    $("ccities").innerHTML = L.slice(0, 240).map(x => `<a href="search.html?country=${cc}&city=${encodeURIComponent(x[0])}">${esc(x[0])}</a>`).join("") + (L.length > 240 ? `<small style="color:var(--muted);align-self:center">+${(L.length - 240).toLocaleString()} more — search above</small>` : "") || "<small style='color:var(--muted)'>No cities match.</small>"; }
+  $("cityq").oninput = drawCities; drawCities();
+  // projects
+  const P = allProjects().filter(p => p.cc === cc);
+  [...new Set(P.map(p => p.city))].sort().forEach(x => $("pcity").insertAdjacentHTML("beforeend", `<option>${esc(x)}</option>`));
+  $("cdirLink").href = "developments.html?country=" + cc;
+  let lim = 12;
+  function drawP() { const ci = $("pcity").value, q = $("pq").value.toLowerCase(); const L = P.filter(p => (!ci || p.city === ci) && (!q || p.n.toLowerCase().includes(q)));
+    $("cproj").innerHTML = L.slice(0, lim).map(projectCard).join("") || `<div class="empty-g">No societies or developments for ${esc(c.n)} in our directory yet. Developers can <a href="contact.html" style="color:var(--green);font-weight:700">submit a project</a> with official approval documents.</div>`;
+    $("cprojMore").innerHTML = L.length > lim ? `<button class="btn btn-outline" onclick="lim+=24;drawP()">Show more (${L.length - lim} left)</button>` : ""; }
+  window.drawP = drawP; $("pcity").onchange = () => { lim = 12; drawP(); }; $("pq").oninput = drawP; drawP();
+  // listings
+  if (cc === "PK") $("clist").innerHTML = `<div class="grid">${LISTINGS.slice(0, 3).map(propertyCard).join("")}</div><div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="properties.html">Browse Lahore properties →</a><a class="btn btn-outline" href="apartments.html">Apartments</a></div>`;
+  else $("clist").innerHTML = `<div class="empty-g">No property listings in ${esc(c.n)} yet. <br><br><button class="btn btn-primary" onclick="openPost()">Be the first to list</button></div>`;
+  // map
+  const f = W && W.features.find(x => x.properties.iso === cc);
+  let bb = null; if (f) { bb = [180, 90, -180, -90]; JSON.stringify(f.geometry.coordinates).replace(/\[(-?[\d.]+),(-?[\d.]+)\]/g, (m, x, y) => { x = +x; y = +y; bb = [Math.min(bb[0], x), Math.min(bb[1], y), Math.max(bb[2], x), Math.max(bb[3], y)]; }); }
+  if (typeof maplibregl !== "undefined") {
+    const map = new maplibregl.Map({container: "cmap", style: "https://tiles.openfreemap.org/styles/liberty", center: [c.lng, c.lat], zoom: 4, attributionControl: {compact: true}});
+    map.addControl(new maplibregl.NavigationControl({showCompass: false}));
+    map.on("load", () => {
+      if (bb && bb[2] - bb[0] < 120) map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], {padding: 20, duration: 0});
+      if (f) { map.addSource("cf", {type: "geojson", data: f}); map.addLayer({id: "cfl", type: "line", source: "cf", paint: {"line-color": "#d4a537", "line-width": 2}}); }
+      map.addSource("pp", {type: "geojson", cluster: true, clusterRadius: 40, data: {type: "FeatureCollection", features: P.filter(p => p.g).map(p => ({type: "Feature", properties: {n: p.n, u: projUrl(p)}, geometry: {type: "Point", coordinates: [p.g[1], p.g[0]]}}))}});
+      map.addLayer({id: "ppc", type: "circle", source: "pp", filter: ["has", "point_count"], paint: {"circle-color": "#16407a", "circle-radius": ["step", ["get", "point_count"], 11, 20, 15, 100, 20], "circle-stroke-color": "#d4a537", "circle-stroke-width": 2}});
+      map.addLayer({id: "ppn", type: "symbol", source: "pp", filter: ["has", "point_count"], layout: {"text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 11}, paint: {"text-color": "#fff"}});
+      map.addLayer({id: "ppt", type: "circle", source: "pp", filter: ["!", ["has", "point_count"]], paint: {"circle-color": "#d4a537", "circle-radius": 6, "circle-stroke-color": "#fff", "circle-stroke-width": 1.5}});
+      map.on("click", "ppt", e => new maplibregl.Popup().setLngLat(e.features[0].geometry.coordinates).setHTML(`<b>${esc(e.features[0].properties.n)}</b><br><a href="${e.features[0].properties.u}" style="color:#16407a;font-weight:700">View →</a>`).addTo(map));
+      map.on("click", "ppc", e => map.easeTo({center: e.features[0].geometry.coordinates, zoom: map.getZoom() + 2}));
+    });
+  }
+});
+
+</script>
+</body>
+</html>

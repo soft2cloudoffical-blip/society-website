@@ -1,0 +1,4 @@
+Files in this folder are derived databases:
+- countries.json, states.json: from the Countries States Cities Database (https://github.com/dr5hn/countries-states-cities-database), licensed under the Open Database License (ODbL v1.0). These derived files are also made available under the ODbL v1.0.
+- cities/*.json: from the "cities.json" package (GeoNames data, https://www.geonames.org), licensed under CC BY 4.0.
+- world.geojson: country shapes from Natural Earth via world-atlas (public domain).

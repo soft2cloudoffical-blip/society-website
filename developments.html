@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Societies & Developments Directory – Worldwide | PrimeSociety</title>
+<meta name="description" content="Directory of housing societies, gated communities and real estate developments in Pakistan, UAE, Saudi Arabia, Qatar and more, with official approval sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="ghero-sub"><div class="wrap">
+  <div class="crumbs"><a href="index.html">Home</a> › Societies &amp; Developments</div>
+  <h1>Societies &amp; Developments directory</h1>
+  <p>Housing societies, gated communities, townships and master-planned developments worldwide. Approval status is shown only from official authority lists, with the source on every profile.</p>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+  <div class="fbar"><input id="dq" placeholder="Search by name, developer or location…"><select id="dc"><option value="">All countries</option></select><select id="dcity"><option value="">All cities</option></select><select id="dt"><option value="">All types</option></select><select id="ds"><option value="">Any status</option><option value="1">Approved / listed by authority</option><option value="0">Pending / not verified</option><option value="-1">Cancelled</option></select></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap"><div id="dinfo" style="color:var(--muted);font-size:14px"></div><div class="subcats" id="dview"><a href="#" class="on" data-v="grid">▦ List</a><a href="#" data-v="map">🗺 Map</a></div></div>
+  <div id="dmapWrap" style="display:none;height:520px;border-radius:14px;overflow:hidden;margin-bottom:16px"><div id="dmap" style="height:100%"></div></div>
+  <div class="pgrid" id="dgrid"></div><div id="dmore" style="text-align:center;margin:18px 0"></div>
+  <div class="panel" style="margin-top:20px"><h3><span>📚 Sources</span></h3><div class="reg" id="dsrc"></div></div>
+</div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="portal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<script src="data/directory.js"></script>
+<script src="global.js"></script>
+
+<script>
+layout("Societies");
+
+const P = allProjects(); const qs = new URLSearchParams(location.search); let lim = 48, dmap = null;
+geo("countries.json").then(C => { const cs = [...new Set(P.map(p => p.cc))]; cs.map(cc => (C || []).find(c => c.i2 === cc) || {i2: cc, n: cc, f: ""}).sort((a, b) => a.n.localeCompare(b.n)).forEach(c => $("dc").insertAdjacentHTML("beforeend", `<option value="${c.i2}">${c.f} ${esc(c.n)}</option>`)); if (qs.get("country")) $("dc").value = qs.get("country"); fillCity(); if (qs.get("city")) $("dcity").value = qs.get("city"); draw(); });
+[...new Set(P.map(p => p.type))].sort().forEach(t => $("dt").insertAdjacentHTML("beforeend", `<option>${esc(t)}</option>`));
+if (qs.get("q")) $("dq").value = qs.get("q"); if (qs.get("type")) $("dt").value = qs.get("type");
+function fillCity() { const cc = $("dc").value; $("dcity").innerHTML = '<option value="">All cities</option>' + [...new Set(P.filter(p => !cc || p.cc === cc).map(p => p.city))].sort().map(c => `<option>${esc(c)}</option>`).join(""); }
+function list() { const q = $("dq").value.toLowerCase().trim(), cc = $("dc").value, ci = $("dcity").value, t = $("dt").value, s = $("ds").value;
+  return P.filter(p => (!cc || p.cc === cc) && (!ci || p.city === ci) && (!t || p.type === t) && (s === "" || String(p.ok) === s) && (!q || [p.n, p.dev, p.loc, p.city].join(" ").toLowerCase().includes(q))); }
+function draw() { const L = list(); $("dinfo").textContent = L.length.toLocaleString() + " societies & developments";
+  $("dgrid").innerHTML = L.slice(0, lim).map(projectCard).join("") || '<div class="empty-g">Nothing matches these filters.</div>';
+  $("dmore").innerHTML = L.length > lim ? `<button class="btn btn-outline" onclick="lim+=96;draw()">Show more (${(L.length - lim).toLocaleString()} left)</button>` : "";
+  if (dmap && dmap.getSource("pp")) setMapData(L); }
+function setMapData(L) { dmap.getSource("pp").setData({type: "FeatureCollection", features: L.filter(p => p.g).map(p => ({type: "Feature", properties: {n: p.n, u: projUrl(p), c: p.city}, geometry: {type: "Point", coordinates: [p.g[1], p.g[0]]}}))}); }
+$("dc").onchange = () => { fillCity(); lim = 48; draw(); }; ["dcity", "dt", "ds"].forEach(id => $(id).onchange = () => { lim = 48; draw(); }); $("dq").oninput = () => { lim = 48; draw(); };
+$("dview").onclick = e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); [...$("dview").children].forEach(x => x.classList.toggle("on", x === a)); const m = a.dataset.v === "map"; $("dmapWrap").style.display = m ? "block" : "none";
+  if (m && !dmap) { dmap = new maplibregl.Map({container: "dmap", style: "https://tiles.openfreemap.org/styles/liberty", center: [60, 27], zoom: 3, attributionControl: {compact: true}}); dmap.addControl(new maplibregl.NavigationControl());
+    dmap.on("load", () => { dmap.addSource("pp", {type: "geojson", cluster: true, clusterRadius: 42, data: {type: "FeatureCollection", features: []}});
+      dmap.addLayer({id: "c", type: "circle", source: "pp", filter: ["has", "point_count"], paint: {"circle-color": "#16407a", "circle-radius": ["step", ["get", "point_count"], 12, 25, 16, 100, 22], "circle-stroke-color": "#d4a537", "circle-stroke-width": 2}});
+      dmap.addLayer({id: "n", type: "symbol", source: "pp", filter: ["has", "point_count"], layout: {"text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 11}, paint: {"text-color": "#fff"}});
+      dmap.addLayer({id: "p", type: "circle", source: "pp", filter: ["!", ["has", "point_count"]], paint: {"circle-color": "#d4a537", "circle-radius": 6, "circle-stroke-color": "#fff", "circle-stroke-width": 1.5}});
+      dmap.on("click", "p", e => new maplibregl.Popup().setLngLat(e.features[0].geometry.coordinates).setHTML(`<b>${esc(e.features[0].properties.n)}</b><br><small>${esc(e.features[0].properties.c)}</small><br><a href="${e.features[0].properties.u}" style="color:#16407a;font-weight:700">View profile →</a>`).addTo(dmap));
+      dmap.on("click", "c", e => dmap.easeTo({center: e.features[0].geometry.coordinates, zoom: dmap.getZoom() + 2})); setMapData(list()); }); } };
+const SRC = {}; P.forEach(p => { const k = p.auth + "|" + p.srcN; if (!SRC[k]) SRC[k] = {a: p.auth, n: p.srcN, u: p.src, c: 0}; SRC[k].c++; });
+$("dsrc").innerHTML = Object.values(SRC).filter(s => s.a !== "DLD / RERA" && s.a !== "REGA" && s.a !== "MoJ" && s.a !== "Local land department").map(s => `<a href="${s.u}" target="_blank" rel="noopener"><b>${esc(s.a)}</b> — ${esc(s.n)} <small style="color:var(--muted)">(${s.c} entries) ↗</small></a>`).join("") + `<div><b>UAE, Saudi Arabia, Qatar</b> — names and developers from public developer information. These entries are <b>not verified</b> by PrimeSociety; check the regulator listed on each profile.</div>`;
+
+</script>
+</body>
+</html>

@@ -38,7 +38,7 @@ const TOOLS = [
       status: { type: "string", enum: ["Finally Approved", "Approved", "Technically Approved", "Approved (TMA)"] }, has_naksha: { type: "boolean" }, has_phone: { type: "boolean" }, limit: { type: "integer" } } } } },
   { type: "function", function: { name: "get_plot_rates", description: "Get researched market plot rates (5 Marla, 10 Marla, 1 Kanal, commercial) for a society, or list all societies with rates (optionally for one size, sorted cheapest first).",
     parameters: { type: "object", properties: { society: { type: "string", description: "Society name. Omit to list all." }, size: { type: "string", enum: ["5 Marla", "10 Marla", "1 Kanal"] }, max_budget_pkr: { type: "number" } } } } },
-  { type: "function", function: { name: "search_dealer_ads", description: "Search REAL property ads posted by registered dealers on the portal (not sample ads).",
+  { type: "function", function: { name: "search_dealer_ads", description: "Search REAL property ads posted by registered dealers on the portal (not price-guide listings).",
     parameters: { type: "object", properties: { society: { type: "string" }, type: { type: "string", enum: ["Plot", "House", "Flat", "Commercial", "File", "Farm House"] }, purpose: { type: "string", enum: ["buy", "rent"] }, max_price_pkr: { type: "number" }, min_marla: { type: "number" } } } } },
   { type: "function", function: { name: "calculate", description: "Property calculations: area conversion, installment plan, home loan EMI, construction cost, rental yield.",
     parameters: { type: "object", properties: { kind: { type: "string", enum: ["area", "installments", "loan", "construction", "rental_yield"] },
@@ -53,7 +53,9 @@ async function runTool(name, a) {
     if (a.area) list = list.filter(s => s.a === a.area);
     if (a.status) list = list.filter(s => a.status === "Approved" ? s.s === "Approved" : s.s.includes(a.status));
     if (a.has_naksha) list = list.filter(s => s.k); if (a.has_phone) list = list.filter(s => s.p);
-    return { total_matches: list.length, societies: list.slice(0, Math.min(a.limit || 8, 15)).map(socOut), list_page: `${SITE}/societies.html` + (a.area ? "?area=" + encodeURIComponent(a.area) : "") };
+    const qw = String(a.query || "").toLowerCase().split(/\s+/).filter(w => w.length > 2);
+    const dir = qw.length ? (KB.directory || []).filter(d => qw.every(w => (d.n + " " + d.city).toLowerCase().includes(w))).slice(0, 8).map(d => ({...d, page: `${SITE}/project.html?id=${d.id}`})) : [];
+    return { other_cities_and_countries: dir, total_matches: list.length, societies: list.slice(0, Math.min(a.limit || 8, 15)).map(socOut), list_page: `${SITE}/societies.html` + (a.area ? "?area=" + encodeURIComponent(a.area) : "") };
   }
   if (name === "get_plot_rates") {
     if (a.society) {
@@ -93,9 +95,11 @@ const SYSTEM = `You are "Prime AI", the property advisor of PrimeSociety (${SITE
 Language: reply in the user's language and script — Roman Urdu, Urdu (اردو) or English. Be warm, professional and concise (short paragraphs or bullets, max ~180 words unless asked for detail). Use PKR with Lakh/Crore.
 
 What the site has:
+- GLOBAL: Countries (${SITE}/countries.html, 250 countries with states, cities, currency, units, regulators), World Map (${SITE}/explore.html), Societies & Developments directory (${SITE}/developments.html) with Islamabad (CDA register), Rawalpindi (RDA list), Karachi (SBCA list), Faisalabad (FDA list), plus UAE/Saudi/Qatar developments from public developer info marked "not verified". Categories: residential, commercial, apartments, projects, land, hotels & resorts, investment (${SITE}/category.html?c=...). Never invent approvals or prices for these.
+- Lahore listings are price guides estimated from area rates, plus dealer ads.
 - LDA Societies directory (${SITE}/societies.html): 403 schemes across 9 areas (Raiwind Road 206, Ferozepur Road 64, Defence/Bedian Road 46, GT Road/Shalimar 28, Multan Road 25, Johar/Model Town 24, Canal Road 7, Wagah/Burki 2, Central Lahore 1). Each has a page with Google map + satellite, LDA status & approval date, approved naksha (329 schemes), phone/website if known, rates and ads.
 - Plot Rates (${SITE}/rates.html): researched averages for 20 society groups (46 schemes) from Zameen.com price index and developer plans, Dec 2026.
-- Properties (${SITE}/properties.html): dealer ads plus clearly-labelled SAMPLE ads (illustrations — never present sample ads as real offers).
+- Properties (${SITE}/properties.html): dealer ads plus "Price guide" listings (prices estimated from area rates, illustrative photos — never present them as real offers; for real availability point to dealer ads or the advisory desk).
 - Tools (${SITE}/tools.html): area converter, plot size from feet, installments, home loan, construction cost, transfer cost, rental yield, price per marla, budget finder, investment growth.
 - Apartments (${SITE}/apartments.html): high-rise flats (studio–4 bed), ready and under-construction on installments, plus a high-rise buyer checklist (building plan approval/NOC, completion certificate, maintenance).
 - Overseas (${SITE}/overseas.html): prices in 24 currencies, buying from abroad via Roshan Digital Account / Roshan Apna Ghar, Special Power of Attorney attested at the Pakistan embassy and verified by MOFA (digital POA also available), NICOP/POC holders can get the filer tax rate under FBR rules; foreign nationals generally need prior government approval — advise a lawyer.

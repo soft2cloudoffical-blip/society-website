@@ -39,9 +39,9 @@
     </div>
 
     <div class="panel">
-      <h3><span>📷 Sample Photos</span></h3>
+      <h3><span>📷 Property Photos</span></h3>
       <div class="gallery" id="gallery"></div>
-      <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Sample photos of plots, houses, apartments and commercial property for illustration — not actual photos of this society.</p>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Illustrative photos of plots, houses, apartments and commercial property for illustration — not actual photos of this society.</p>
     </div>
 
     <div class="panel">
@@ -83,7 +83,7 @@ const s = socById(new URLSearchParams(location.search).get("id")) || SOCIETIES[0
 { const r = rng(s.id * 17 + 3), rgB = rateGroup(s);
   const sl = [{img: img("house", Math.floor(r() * 99)), kicker: esc(s.s.replace(" (status not listed)", "")) + " · " + esc(s.a), title: esc(s.n), text: "📍 " + esc(s.l) + (rgB ? " · 💰 " + esc(rateSummary(rgB)) : ""), cta: [["View properties", "#props"], ["Location map", "#map"]]}];
   if (s.k) sl.push({img: "naksha/" + s.k, kicker: "🗺 Approved naksha", title: "Approved layout plan of " + esc(s.n), text: "Zoom into the official LDA layout plan below.", cta: [["Open naksha", "naksha/" + s.k]]});
-  sl.push({img: img("interior", Math.floor(r() * 99)), kicker: "🏡 Homes & plots", title: "Buy, sell or rent in " + esc(s.n), text: "Sample photo. Post your ad free or feature it at the top.", cta: [["Post an ad", "dashboard.html#post"], ["Promote", "dashboard.html#promote"]]});
+  sl.push({img: img("interior", Math.floor(r() * 99)), kicker: "🏡 Homes & plots", title: "Buy, sell or rent in " + esc(s.n), text: "Illustrative photo. Post your ad free or feature it at the top.", cta: [["Post an ad", "dashboard.html#post"], ["Promote", "dashboard.html#promote"]]});
   slider("banner", sl, {height: 300});
   if (s.k) document.querySelectorAll("#banner .slide")[1].style.backgroundSize = "contain";
 }
@@ -137,7 +137,7 @@ if (s.g) $("gmLink").insertAdjacentHTML("afterend", ` · <a href="map.html?id=${
 
 /* sample gallery */
 const gal = [["house", 0, "Modern house"], ["plot", 0, "Residential plot"], ["flat", 0, "Apartment interior"], ["com", 0, "Commercial building"], ["house", 3, "Family home"], ["house", 1, "Luxury villa"], ["flat", 2, "Living room"], ["com", 2, "Shops & market"]];
-$("gallery").innerHTML = gal.map(([k, i, c]) => `<figure><img src="${img(k, i)}" alt="${c} (sample photo)" loading="lazy" onerror="this.style.display='none'"><figcaption>${c} · sample</figcaption></figure>`).join("");
+$("gallery").innerHTML = gal.map(([k, i, c]) => `<figure><img src="${img(k, i)}" alt="${c} (illustrative photo)" loading="lazy" onerror="this.style.display='none'"><figcaption>${c} · sample</figcaption></figure>`).join("");
 
 /* naksha viewer with pan + zoom */
 if (s.k) {
