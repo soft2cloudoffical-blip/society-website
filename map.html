@@ -24,8 +24,8 @@
     <div class="ms-list" id="mlist"></div>
   </aside>
   <div class="mapmain"><div id="map"></div>
-    <div class="globe-cta" id="cta"><div class="kicker" style="color:#ffd77a">Free interactive map</div><h2>Lahore ki 403 LDA approved societies map par dekhein?</h2><p>Globe se seedha Lahore — har society ka pin, status, rates aur block-wise prices.</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-gold" id="yes">✔ Haan, dikhayein</button><a class="btn btn-ghost" href="societies.html">List dekhein</a></div></div>
+    <div class="globe-cta" id="cta"><div class="kicker" style="color:#ffd77a">Free interactive map</div><h2>View all 403 LDA-approved societies of Lahore on the map?</h2><p>Fly from the globe straight into Lahore: every society's location, status, rates and block-wise prices.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-gold" id="yes">✔ Yes, show me</button><a class="btn btn-ghost" href="societies.html">View list</a></div></div>
     <button class="btn btn-primary ms-toggle" id="sideBtn">☰ Societies</button>
   </div>
 </div>
@@ -64,7 +64,7 @@ window.primeMapOpen = id => {
     ${s.g && s.g[2] > 1 ? `<p class="mp-note">Pin shows an approximate location.</p>` : ""}
     ${rg ? `<h4>💰 Plot rates</h4><table class="rtable sm">${rg.r.slice(0, 6).map(r => `<tr><td>${esc(r.s)}</td><td><b>${pkr(r.p)}</b>${fxTag(r.p)}</td><td>${esc(r.d)}</td></tr>`).join("")}</table>` : `<p class="src">Rates for this scheme are not published online. <a href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Rates please: " + s.n)}" target="_blank">Ask on WhatsApp</a></p>`}
     ${br ? `<h4>🧱 Block-wise average plot price</h4><table class="rtable sm">${br.blocks.map(([b, p]) => `<tr><td>${esc(b)}</td><td><b>${pkr(p)}</b>${fxTag(p)}</td></tr>`).join("")}</table><p class="src">Average of all plot sizes listed in each block · <a href="${br.src}" target="_blank" rel="noopener">source</a></p>` : ""}
-    <div class="mp-btns" style="margin-top:10px"><a class="btn btn-primary btn-sm" href="society.html?id=${s.id}">Full details & naksha</a>${s.p ? `<a class="btn btn-outline btn-sm" href="${telHref(s.p)}">📞 Call</a>` : ""}<button class="btn btn-outline btn-sm" onclick="askAI('${esc(s.n).replace(/'/g, "")} ke rates aur blocks batao')">✦ Ask AI</button></div>`;
+    <div class="mp-btns" style="margin-top:10px"><a class="btn btn-primary btn-sm" href="society.html?id=${s.id}">Full details & site plan</a>${s.p ? `<a class="btn btn-outline btn-sm" href="${telHref(s.p)}">📞 Call</a>` : ""}<button class="btn btn-outline btn-sm" onclick="askAI('${esc(s.n).replace(/'/g, "")} — tell me the rates and blocks')">✦ Ask AI</button></div>`;
   $("side").classList.add("open");
 };
 ["mq"].forEach(i => $(i).addEventListener("input", () => { apply(); const ex = SOCIETIES.find(s => s.n.toLowerCase() === $("mq").value.trim().toLowerCase()); if (ex) primeMapOpen(ex.id); }));

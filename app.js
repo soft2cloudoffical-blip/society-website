@@ -320,7 +320,7 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
     .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, (m, p, u) => `${p}<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, "").replace(/^primesociety-lahore\.vercel\.app\/?/, "🔗 ").slice(0, 48)}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/^#{1,4}\s*(.+)$/gm, "<b>$1</b>")
     .replace(/^\s*[-•*]\s+(.+)$/gm, "<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`).replace(/\n/g, "<br>").replace(/<\/li><br>/g, "</li>").replace(/<ul><br>/g, "<ul>");
-  const SUGG = ["Lake City ka 5 Marla rate kya hai?", "Is Etihad Town LDA approved?", "Raiwind Road par naksha wali societies", "1 crore mein 5 marla kahan milega?", "10 Marla ghar banane ka kharcha?", "How do I post my ad?"];
+  const SUGG = ["What is the 5 Marla rate in Lake City?", "Is Etihad Town LDA approved?", "Societies on Raiwind Road with site plans", "Where can I get 5 Marla for 1 crore?", "Cost to build a 10 Marla house?", "How do I post my ad?"];
   document.body.insertAdjacentHTML("beforeend", `
     <button class="ai-fab" id="aiFab" aria-label="Ask Prime AI"><span>✦</span><b>Ask Prime AI</b></button>
     <div class="ai-box" id="aiBox" role="dialog" aria-label="Prime AI assistant">
@@ -382,7 +382,7 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
     speechSynthesis.cancel();
     const t = cleanForSpeech(text).slice(0, 1200), urdu = /[\u0600-\u06FF]/.test(t);
     const v = pickVoice(urdu);
-    if (urdu && !v) { vmsg("Is phone par Urdu awaaz install nahi — English/Roman mein poochein"); return; }
+    if (urdu && !v) { vmsg("No Urdu voice is installed on this device — please ask in English"); return; }
     t.split(/(?<=[.!?۔])\s+/).reduce((chunks, s) => { const last = chunks[chunks.length - 1]; if (last && last.length + s.length < 220) chunks[chunks.length - 1] = last + " " + s; else chunks.push(s); return chunks; }, [])
       .forEach(c => { const u = new SpeechSynthesisUtterance(c); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = urdu ? "ur-PK" : "en-IN"; u.rate = 1; speechSynthesis.speak(u); });
   }
@@ -392,16 +392,16 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
   let rec = null, listening = false;
   if (!SR) { $("aiMic").title = "Voice input is not supported in this browser — use Chrome"; }
   $("aiMic").onclick = () => {
-    if (!SR) { vmsg("Is browser mein mic support nahi — Chrome use karein"); return; }
+    if (!SR) { vmsg("This browser does not support the microphone — please use Chrome"); return; }
     if (listening) { rec.stop(); return; }
     speechSynthesis && speechSynthesis.cancel();
     rec = new SR(); rec.lang = vLang; rec.interimResults = true; rec.maxAlternatives = 1;
     let finalText = "";
     rec.onstart = () => { listening = true; $("aiMic").classList.add("rec"); vmsg(vLang === "ur-PK" ? "Bolein… sun raha hoon" : "Listening…"); };
     rec.onresult = e => { let t = ""; for (const r of e.results) { t += r[0].transcript; if (r.isFinal) finalText = t; } $("aiText").value = t; };
-    rec.onerror = e => { vmsg(e.error === "not-allowed" ? "Mic ki ijazat dein (browser settings)" : e.error === "no-speech" ? "Awaaz nahi aayi, dobara try karein" : "Mic error: " + e.error); };
+    rec.onerror = e => { vmsg(e.error === "not-allowed" ? "Please allow microphone access in your browser settings" : e.error === "no-speech" ? "No speech detected — please try again" : "Mic error: " + e.error); };
     rec.onend = () => { listening = false; $("aiMic").classList.remove("rec"); const t = ($("aiText").value || finalText).trim(); if (t) { vmsg(""); $("aiText").value = ""; viaVoice = true; ask(t); } };
-    try { rec.start(); } catch (e) { vmsg("Mic start nahi hua"); }
+    try { rec.start(); } catch (e) { vmsg("Could not start the microphone"); }
   };
 })();
 

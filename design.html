@@ -42,7 +42,7 @@
     <label class="check"><input type="checkbox" id="dStore" checked> Store room</label>
     <label class="check"><input type="checkbox" id="dGuest"> Guest bedroom on ground floor</label>
     <div class="field" style="margin-top:6px"><label>Finishing level</label><select id="dFin"><option value="2600">Standard</option><option value="3400" selected>Good</option><option value="4800">Luxury</option></select></div>
-    <p class="src">Typical layout for planning only. Your final naqsha must be drawn by an architect and approved by the society / LDA under its building bylaws (setbacks, coverage, height).</p>
+    <p class="src">Typical layout for planning only. Your final floor plan must be drawn by an architect and approved by the society / LDA under its building bylaws (setbacks, coverage, height).</p>
   </aside>
 
   <div>
@@ -50,7 +50,7 @@
       <h3><span>📐 2D Naqsha (floor plan)</span><span class="plan-tabs" id="floorTabs"></span></h3>
       <svg id="planSvg" viewBox="0 0 100 100"></svg>
       <div class="room-list" id="roomList" style="margin-top:10px"></div>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn btn-outline btn-sm" onclick="downloadSvg()">⬇ Download naqsha (SVG)</button><button class="btn btn-outline btn-sm" onclick="window.print()">🖨 Print</button><button class="btn btn-outline btn-sm" onclick="askAI('Mere ' + $('dW').value + 'x' + $('dL').value + ' plot par ' + $('dF').selectedOptions[0].text + ' ghar ' + $('dB').value + ' bedrooms ke saath — kya mashwara hai?')">✦ Ask AI about my plan</button></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn btn-outline btn-sm" onclick="downloadSvg()">⬇ Download floor plan (SVG)</button><button class="btn btn-outline btn-sm" onclick="window.print()">🖨 Print</button><button class="btn btn-outline btn-sm" onclick="askAI('Mere ' + $('dW').value + 'x' + $('dL').value + ' plot: ' + $('dF').selectedOptions[0].text + ' house with ' + $('dB').value + ' bedrooms — what do you advise?')">✦ Ask AI about my plan</button></div>
     </div>
 
     <div class="panel">
@@ -74,7 +74,7 @@
 <script>
 layout("House Designer");
 slider("banner", [
-  {img: unsplash(IMG.build[0], 1800), kicker: "🏠 House Designer", title: "Apne plot ka naqsha aur 3D ghar — usi waqt", text: "Plot size aur zaroorat daalein: har floor ka 2D plan, 3D model, material aur kharcha.", cta: [["Start designing", "#planSvg"], ["Cost & materials", "#cost"]]},
+  {img: unsplash(IMG.build[0], 1800), kicker: "🏠 House Designer", title: "Your plot's floor plan and 3D house — instantly", text: "Enter your plot size and requirements to get a 2D plan for every floor, a 3D model, materials and costs.", cta: [["Start designing", "#planSvg"], ["Cost & materials", "#cost"]]},
   {img: unsplash(IMG.house[7], 1800), kicker: "🧊 3D model", title: "Rotate, zoom and see every floor", cta: [["View 3D", "#view3d"]]},
   {img: unsplash(IMG.build[1], 1800), kicker: "🧱 Bricks · cement · steel", title: "Know your material quantities before you build", cta: [["Material list", "#cost"]]}
 ], {height: 300});
@@ -162,7 +162,7 @@ function drawPlan() {
   svg.innerHTML = `<style>.rl{font:600 13px Inter,sans-serif;text-anchor:middle}.rd{font:500 11px Inter,sans-serif;text-anchor:middle;opacity:.75}</style>` + o;
   $("roomList").innerHTML = fl.rooms.filter(r => !r.inner || r.t === "bath").map(r => `<span>${r.n} · ${ft(r.w)}×${ft(r.d)}</span>`).join("");
 }
-function downloadSvg() { const b = new Blob([$("planSvg").outerHTML.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"')], {type: "image/svg+xml"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `naqsha-${plan.W}x${plan.L}-${plan.floors[cur].name.replace(/\W+/g, "-")}.svg`; a.click(); }
+function downloadSvg() { const b = new Blob([$("planSvg").outerHTML.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"')], {type: "image/svg+xml"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `floor-plan-${plan.W}x${plan.L}-${plan.floors[cur].name.replace(/\W+/g, "-")}.svg`; a.click(); }
 
 /* ---------- materials & cost ---------- */
 const MAT = [
