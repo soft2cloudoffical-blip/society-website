@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lahore Societies Map – All LDA Approved Housing Schemes on One Map | PrimeSociety</title>
+<meta name="description" content="Free interactive map of Lahore with all LDA approved housing societies. Search a society, see its location, LDA status, plot rates and block-wise prices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="mapbody">
+<div class="mapwrap">
+  <aside class="mapside" id="side">
+    <div class="ms-head">
+      <h1>🗺 Lahore Societies Map</h1>
+      <p id="mcount">Loading…</p>
+      <input id="mq" list="socList" placeholder="Search society… e.g. Lake City">
+      <div class="chips" id="mArea" style="margin-top:10px"></div>
+      <div class="ms-tog"><label class="check"><input type="checkbox" id="mRates"> With plot rates</label><label class="check"><input type="checkbox" id="mExact"> Exact locations only</label><label class="check"><input type="checkbox" id="mSat"> Satellite view</label></div>
+      <div class="ms-legend"><span><i style="background:#0a7a4f"></i>Finally approved</span><span><i style="background:#16a34a"></i>Approved</span><span><i style="background:#2563eb"></i>Technically approved</span><span><i style="background:#fff;border:3px solid #ffd77a"></i>Has rates</span><span><i style="opacity:.5;background:#16a34a"></i>Approximate</span></div>
+    </div>
+    <div id="detailPane" class="ms-detail" style="display:none"></div>
+    <div class="ms-list" id="mlist"></div>
+  </aside>
+  <div class="mapmain"><div id="map"></div>
+    <div class="globe-cta" id="cta"><div class="kicker" style="color:#ffd77a">Free interactive map</div><h2>Lahore ki 403 LDA approved societies map par dekhein?</h2><p>Globe se seedha Lahore — har society ka pin, status, rates aur block-wise prices.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-gold" id="yes">✔ Haan, dikhayein</button><a class="btn btn-ghost" href="societies.html">List dekhein</a></div></div>
+    <button class="btn btn-primary ms-toggle" id="sideBtn">☰ Societies</button>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="blocks.js"></script>
+<script src="app.js"></script>
+<script src="primemap.js"></script>
+<script>
+layout("Map");
+const P = new URLSearchParams(location.search), startId = +P.get("id") || 0;
+const pm = primeMap("map", {start: !!startId, onExpand: () => $("cta").classList.add("gone")});
+$("yes").onclick = () => pm.reveal();
+if (startId) $("cta").classList.add("gone");
+let area = "";
+$("mArea").innerHTML = [["", "All"], ...AREAS.map(a => [a, a.split(" / ")[0]])].map(([v, t]) => `<button class="chip ${v ? "" : "on"}" data-v="${esc(v)}">${esc(t)}</button>`).join("");
+$("mArea").querySelectorAll(".chip").forEach(c => c.onclick = () => { area = c.dataset.v; $("mArea").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c)); apply(); });
+function current() {
+  const q = $("mq").value.trim().toLowerCase();
+  return SOCIETIES.filter(s => (!area || s.a === area) && (!$("mRates").checked || rateGroup(s)) && (!$("mExact").checked || (s.g && s.g[2] === 1)) && (!q || s.n.toLowerCase().includes(q)));
+}
+function apply() {
+  const list = current(), ids = new Set(list.map(s => s.id));
+  const n = pm.filter(s => ids.has(s.id));
+  $("mcount").textContent = `${list.length} societies · ${n} on the map (${SOCIETIES.filter(s => s.g && s.g[2] === 1).length} exact pins)`;
+  $("mlist").innerHTML = list.slice(0, 150).map(s => `<a data-id="${s.id}"><div><b>${esc(s.n)}</b><small>${esc(s.a)} · ${esc(s.s.replace(" (status not listed)", ""))}${rateGroup(s) ? " · 💰" : ""}${BLOCK_RATES[s.id] ? " · 🧱" : ""}</small></div><span>›</span></a>`).join("") + (list.length > 150 ? `<p class="src" style="padding:10px">Showing 150 of ${list.length}. Search to narrow down.</p>` : "");
+  $("mlist").querySelectorAll("a").forEach(a => a.onclick = () => primeMapOpen(+a.dataset.id));
+}
+window.primeMapOpen = id => {
+  const s = socById(id), rg = rateGroup(s), br = BLOCK_RATES[s.id];
+  pm.flyToSoc(s);
+  $("detailPane").style.display = "";
+  $("detailPane").innerHTML = `<button class="ms-close" onclick="$('detailPane').style.display='none'">×</button>
+    <h3>${esc(s.n)}</h3><div class="mp-sub">${statusTag(s.s)} ${s.d ? "· " + esc(s.d) : ""}</div><p class="loc" style="margin:6px 0">📍 ${esc(s.l)}</p>
+    ${s.g && s.g[2] > 1 ? `<p class="mp-note">Pin shows an approximate location.</p>` : ""}
+    ${rg ? `<h4>💰 Plot rates</h4><table class="rtable sm">${rg.r.slice(0, 6).map(r => `<tr><td>${esc(r.s)}</td><td><b>${pkr(r.p)}</b></td><td>${esc(r.d)}</td></tr>`).join("")}</table>` : `<p class="src">Rates for this scheme are not published online. <a href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Rates please: " + s.n)}" target="_blank">Ask on WhatsApp</a></p>`}
+    ${br ? `<h4>🧱 Block-wise average plot price</h4><table class="rtable sm">${br.blocks.map(([b, p]) => `<tr><td>${esc(b)}</td><td><b>${pkr(p)}</b></td></tr>`).join("")}</table><p class="src">Average of all plot sizes listed in each block · <a href="${br.src}" target="_blank" rel="noopener">source</a></p>` : ""}
+    <div class="mp-btns" style="margin-top:10px"><a class="btn btn-primary btn-sm" href="society.html?id=${s.id}">Full details & naksha</a>${s.p ? `<a class="btn btn-outline btn-sm" href="${telHref(s.p)}">📞 Call</a>` : ""}<button class="btn btn-outline btn-sm" onclick="askAI('${esc(s.n).replace(/'/g, "")} ke rates aur blocks batao')">✦ Ask AI</button></div>`;
+  $("side").classList.add("open");
+};
+["mq"].forEach(i => $(i).addEventListener("input", () => { apply(); const ex = SOCIETIES.find(s => s.n.toLowerCase() === $("mq").value.trim().toLowerCase()); if (ex) primeMapOpen(ex.id); }));
+["mRates", "mExact"].forEach(i => $(i).addEventListener("change", apply));
+$("mSat").onchange = () => pm.satellite($("mSat").checked);
+$("sideBtn").onclick = () => $("side").classList.toggle("open");
+pm.map.on("load", () => { apply(); if (startId) setTimeout(() => primeMapOpen(startId), 600); });
+</script>
+</body>
+</html>

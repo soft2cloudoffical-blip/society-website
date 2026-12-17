@@ -199,7 +199,7 @@ function openDetail(id) {
 
 /* ---------- shared layout ---------- */
 function layout(active) {
-  const nav = [["index.html","Home"],["properties.html","Properties"],["societies.html","Societies"],["rates.html","Plot Rates"],["tools.html","Tools"],["guide.html","Buyer Guide"],["dashboard.html","Dealers"],["contact.html","Contact"]];
+  const nav = [["index.html","Home"],["properties.html","Properties"],["societies.html","Societies"],["map.html","Map"],["rates.html","Plot Rates"],["tools.html","Tools"],["guide.html","Buyer Guide"],["dashboard.html","Dealers"],["contact.html","Contact"]];
   document.body.insertAdjacentHTML("afterbegin", `
   <div class="topbar"><div class="wrap"><span>📞 <a href="${telHref(CONFIG.phone)}">${CONFIG.phone}</a> &nbsp;|&nbsp; ✉ ${CONFIG.email}</span><span>Mon – Sat: 9:00 AM – 7:00 PM</span></div></div>
   <header><div class="wrap">

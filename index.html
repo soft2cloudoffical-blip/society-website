@@ -7,6 +7,7 @@
 <meta name="description" content="All 403 LDA approved housing societies in Lahore with maps, approved layout plans (naksha), contact numbers and plots, houses and files for sale.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -38,6 +39,15 @@
 </div></section>
 
 <div class="wrap"><div class="areas" id="areas"></div></div>
+
+<section style="padding-bottom:20px"><div class="wrap">
+  <div class="sec-head"><div><div class="kicker">Interactive map</div><h2>All Lahore societies on one map</h2></div><a class="btn btn-outline" href="map.html">Open full map →</a></div>
+  <div class="home-globe" id="homeGlobe"><div id="hmap" style="position:absolute;inset:0"></div>
+    <a class="btn btn-primary btn-sm full-btn" href="map.html">⛶ Full screen map</a>
+    <div class="globe-cta" id="hcta"><h2>Lahore ki societies map par dekhein?</h2><p>Globe ghoom raha hai — "Haan" dabayein aur seedha Lahore pahunchein, har society ka pin ke saath.</p>
+      <div style="display:flex;gap:10px;justify-content:center"><button class="btn btn-gold" id="hyes">✔ Haan, dikhayein</button><a class="btn btn-ghost" href="map.html">Full map</a></div></div>
+  </div>
+</div></section>
 
 <section><div class="wrap">
   <div class="sec-head"><div><div class="kicker">Popular projects</div><h2>Featured LDA Approved Societies</h2></div><a class="btn btn-outline" href="societies.html">View all 403 societies →</a></div>
@@ -109,8 +119,11 @@
 
 <script src="data.js"></script>
 <script src="rates.js"></script>
+<script src="blocks.js"></script>
 <script src="app.js"></script>
 <script src="portal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<script src="primemap.js"></script>
 <script>
 layout("Home");
 const HERO = [
@@ -173,6 +186,11 @@ function renderList() {
 }
 window.onNewListing = l => { lp = {purpose: l.purpose, type: "", sort: "new"}; syncChips(); renderList(); $("stList").textContent = LISTINGS.length; $("listings").scrollIntoView({behavior: "smooth"}) };
 renderList();
+if (window.maplibregl) {
+  const hm = primeMap("hmap", {onExpand: () => { $("homeGlobe").classList.add("big"); $("hcta").classList.add("gone"); }});
+  $("hyes").onclick = () => hm.reveal();
+  window.primeMapOpen = id => location.href = "map.html?id=" + id;
+}
 fetchPortalListings("limit=120").then(r => { if (r.length) { LISTINGS.unshift(...r); $("stList").textContent = LISTINGS.length; renderList(); } });
 api("orders?banners=1").then(d => { $("banners").innerHTML = d.banners.slice(0, 3).map(bannerHTML).join("") }).catch(() => {});
 
