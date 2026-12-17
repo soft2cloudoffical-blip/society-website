@@ -452,8 +452,8 @@ function startBgFx() {
     const ox = (t * 9) % blockW, oy = (t * 5) % blockH;
     ctx.clearRect(0, 0, W, H);
     ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.38); ctx.translate(-W, -H);
-    const line = dark ? "rgba(127,224,176,.13)" : "rgba(10,122,79,.10)", fill = dark ? "rgba(127,224,176,.06)" : "rgba(10,122,79,.045)", gold = dark ? "rgba(255,215,122,.16)" : "rgba(201,154,46,.13)";
-    ctx.lineWidth = 1;
+    const line = dark ? "rgba(127,224,176,.22)" : "rgba(10,122,79,.17)", fill = dark ? "rgba(52,211,153,.10)" : "rgba(10,122,79,.075)", gold = dark ? "rgba(255,215,122,.24)" : "rgba(201,154,46,.20)";
+    ctx.lineWidth = 1.3;
     const cols = Math.ceil(2 * W / blockW) + 3, rows = Math.ceil(2 * H / blockH) + 3;
     for (let bx = -1; bx < cols; bx++) for (let by = -1; by < rows; by++) {
       const gx = bx + Math.floor(t * 9 / blockW), gy = by + Math.floor(t * 5 / blockH);

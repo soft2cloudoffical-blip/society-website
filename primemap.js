@@ -16,12 +16,19 @@ function socPopup(s) {
     <div class="mp-btns"><a class="btn btn-primary btn-sm" href="society.html?id=${s.id}">Details</a><button class="btn btn-outline btn-sm" onclick="window.primeMapOpen && primeMapOpen(${s.id})">Rates & blocks</button>
     <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.g[0]},${s.g[1]}">Directions</a></div></div>`;
 }
-function primeMap(el, {intro = true, onExpand, start = null} = {}) {
+function primeMap(el, {intro = true, onExpand, start = null, padLeft = 0} = {}) {
   const map = new maplibregl.Map({container: el, style: "https://tiles.openfreemap.org/styles/liberty", center: start ? LAHORE : [40, 22], zoom: start ? 10 : 1.4, attributionControl: {compact: true}});
   map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), "top-right");
   map.addControl(new maplibregl.GeolocateControl({positionOptions: {enableHighAccuracy: true}}), "top-right");
   let spinning = intro && !start, shown = false;
-  map.on("style.load", () => { try { map.setProjection({type: "globe"}); } catch (e) {} });
+  map.on("style.load", () => {
+    try { map.setProjection({type: "globe"}); } catch (e) {}
+    try { map.setSky({"sky-color": "#0b2a3f", "horizon-color": "#2c8a63", "fog-color": "#0b2a3f", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.4, "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 5, 1, 7, 0]}); } catch (e) {}
+  });
+  if (padLeft && !start && innerWidth > 900) map.setPadding({left: padLeft, top: 0, right: 0, bottom: 0});
+  if (!start) map.jumpTo({center: [60, 26], zoom: innerWidth > 900 ? 1.75 : 1.2});
+  const pulse = document.createElement("div"); pulse.className = "lhr-pulse"; pulse.innerHTML = "<i></i><span>Lahore</span>";
+  new maplibregl.Marker({element: pulse, anchor: "center"}).setLngLat(LAHORE).addTo(map);
   map.on("load", () => {
     map.addSource("sat", {type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, attribution: "Imagery © Esri"});
     map.addLayer({id: "sat", type: "raster", source: "sat", layout: {visibility: "none"}}, map.getStyle().layers.find(l => l.type === "symbol")?.id);
@@ -39,7 +46,7 @@ function primeMap(el, {intro = true, onExpand, start = null} = {}) {
     ["clusters", "pins"].forEach(l => { map.on("mouseenter", l, () => map.getCanvas().style.cursor = "pointer"); map.on("mouseleave", l, () => map.getCanvas().style.cursor = ""); });
     if (start) reveal(false);
   });
-  function spin() { if (!spinning) return; const c = map.getCenter(); c.lng += 0.35; map.easeTo({center: c, duration: 60, easing: t => t}); }
+  function spin() { if (!spinning) return; const c = map.getCenter(); c.lng += 0.22; map.easeTo({center: c, duration: 60, easing: t => t}); }
   map.on("moveend", () => spinning && spin());
   map.on("load", () => spinning && spin());
   ["mousedown", "touchstart", "wheel"].forEach(ev => map.on(ev, () => { if (!shown) spinning = false; }));
@@ -49,7 +56,8 @@ function primeMap(el, {intro = true, onExpand, start = null} = {}) {
     if (onExpand) onExpand();
     [350, 800, 1300].forEach(t => setTimeout(() => map.resize(), t));
     el = typeof el === 'string' ? document.getElementById(el) : el; const box = el.closest('.home-globe'); if (box) box.addEventListener('transitionend', () => map.resize(), {once: true});
-    if (fly) map.flyTo({center: LAHORE, zoom: 10.3, speed: 0.55, curve: 1.6, essential: true});
+    if (fly) map.flyTo({center: LAHORE, zoom: 10.3, speed: 0.55, curve: 1.6, essential: true, padding: {left: 0, top: 0, right: 0, bottom: 0}});
+    setTimeout(() => pulse.classList.add("small"), 1500);
     map.once("moveend", () => setPins(true)); if (!fly) setPins(true);
   }
   return {map, reveal, setPins,
