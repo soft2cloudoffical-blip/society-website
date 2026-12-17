@@ -115,6 +115,7 @@ if (s.p) {
         <a class="btn btn-primary" href="${telHref(CONFIG.phone)}">📞 Call ${CONFIG.name}</a>`;
 if (s.w) c += `<a class="btn btn-outline" href="${esc(s.w)}" target="_blank" rel="noopener">🌐 ${esc(s.w.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>`;
 $("contact").innerHTML = c;
+$("advisorWa").insertAdjacentHTML("afterend", `<button class="btn btn-outline" style="width:100%;margin-top:10px" onclick="askAI('${esc(s.n).replace(/'/g, "")} ke baare mein batao: LDA status, rates aur kya dekhna chahiye')">✦ Ask Prime AI about this society</button>`);
 $("advisorWa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi, I want to buy property in " + s.n + ", Lahore.")}`;
 
 /* plot rates */

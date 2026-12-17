@@ -278,3 +278,49 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
   let sx = null; el.addEventListener("touchstart", e => sx = e.touches[0].clientX, {passive: true}); el.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); sx = null });
   restart();
 }
+
+/* ---------- Prime AI assistant widget ---------- */
+(function () {
+  const KEY = "ps_chat";
+  const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || [] } catch (e) { return [] } };
+  const save = m => { try { sessionStorage.setItem(KEY, JSON.stringify(m.slice(-20))) } catch (e) {} };
+  let msgs = load(), busy = false;
+  const md = t => esc(t)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, (m, p, u) => `${p}<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, "").replace(/^primesociety-lahore\.vercel\.app\/?/, "🔗 ").slice(0, 48)}</a>`)
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/^#{1,4}\s*(.+)$/gm, "<b>$1</b>")
+    .replace(/^\s*[-•*]\s+(.+)$/gm, "<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`).replace(/\n/g, "<br>").replace(/<\/li><br>/g, "</li>").replace(/<ul><br>/g, "<ul>");
+  const SUGG = ["Lake City ka 5 Marla rate kya hai?", "Is Etihad Town LDA approved?", "Raiwind Road par naksha wali societies", "1 crore mein 5 marla kahan milega?", "10 Marla ghar banane ka kharcha?", "How do I post my ad?"];
+  document.body.insertAdjacentHTML("beforeend", `
+    <button class="ai-fab" id="aiFab" aria-label="Ask Prime AI"><span>✦</span><b>Ask Prime AI</b></button>
+    <div class="ai-box" id="aiBox" role="dialog" aria-label="Prime AI assistant">
+      <div class="ai-head"><div class="ai-av">✦</div><div><b>Prime AI</b><small>Property advisor · knows all 403 LDA societies</small></div><button id="aiNew" title="New chat">⟲</button><button id="aiX" aria-label="Close">×</button></div>
+      <div class="ai-body" id="aiBody"></div>
+      <div class="ai-sugg" id="aiSugg">${SUGG.map(s => `<button>${esc(s)}</button>`).join("")}</div>
+      <form class="ai-in" id="aiForm"><input id="aiText" placeholder="Urdu, Roman Urdu ya English mein poochein…" maxlength="1000" autocomplete="off"><button aria-label="Send">➤</button></form>
+      <div class="ai-foot">AI can make mistakes — verify with the society office before buying.</div>
+    </div>`);
+  const box = $("aiBox"), bodyEl = $("aiBody");
+  function render() {
+    bodyEl.innerHTML = `<div class="ai-msg bot">Assalam o Alaikum! 👋 I'm <b>Prime AI</b>. Ask me about any LDA approved society in Lahore — status, map, naksha, plot rates, dealer ads, or calculations.</div>` +
+      msgs.map(m => `<div class="ai-msg ${m.role === "user" ? "me" : "bot"}">${m.role === "user" ? esc(m.content) : md(m.content)}</div>`).join("") + (busy ? `<div class="ai-msg bot typing"><i></i><i></i><i></i></div>` : "");
+    $("aiSugg").style.display = msgs.length ? "none" : "";
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+  }
+  async function ask(text) {
+    if (!text.trim() || busy) return;
+    msgs.push({role: "user", content: text.trim()}); busy = true; render(); save(msgs);
+    try {
+      const r = await fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({messages: msgs, page: document.title})});
+      const d = await r.json().catch(() => ({}));
+      msgs.push({role: "assistant", content: d.reply || d.error || "Sorry, something went wrong."});
+    } catch (e) { msgs.push({role: "assistant", content: "Connection problem. Please try again, or WhatsApp us: https://wa.me/" + CONFIG.whatsapp}); }
+    busy = false; save(msgs); render();
+  }
+  $("aiFab").onclick = () => { box.classList.add("open"); $("aiFab").classList.add("hide"); render(); setTimeout(() => $("aiText").focus(), 50); };
+  $("aiX").onclick = () => { box.classList.remove("open"); $("aiFab").classList.remove("hide"); };
+  $("aiNew").onclick = () => { msgs = []; save(msgs); render(); };
+  $("aiForm").onsubmit = e => { e.preventDefault(); const t = $("aiText").value; $("aiText").value = ""; ask(t); };
+  $("aiSugg").querySelectorAll("button").forEach(b => b.onclick = () => ask(b.textContent));
+  window.askAI = q => { $("aiFab").onclick(); if (q) ask(q); };
+})();
