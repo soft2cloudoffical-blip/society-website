@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All LDA Approved Housing Societies in Lahore – PrimeSociety</title>
+<meta name="description" content="Complete list of 403 LDA approved housing schemes in Lahore, area-wise, with approval status, maps, naksha and contact numbers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="page-hero"><div class="wrap">
+  <div class="crumbs"><a href="index.html">Home</a> › LDA Approved Societies</div>
+  <h1 id="title">LDA Approved Societies in Lahore</h1>
+  <p id="sub">Every housing scheme on the Lahore Development Authority's approved list, with location map and approved layout plan.</p>
+</div></div>
+
+<section style="padding-top:34px"><div class="wrap"><div class="layout">
+  <aside class="filters">
+    <h3>Filter societies</h3>
+    <div class="field"><label>Search</label><input id="fq" placeholder="Society name or mouza"></div>
+    <div class="field"><label>Area</label><select id="fArea"></select></div>
+    <div class="field"><label>Approval status</label><select id="fStatus">
+      <option value="">Any status</option><option value="Finally Approved">Finally Approved</option><option value="^Approved$">Approved</option>
+      <option value="Technically Approved">Technically Approved</option><option value="TMA">Approved (TMA)</option><option value="Union">Approved (Union Council)</option></select></div>
+    <label class="check"><input type="checkbox" id="fNaksha"> Has approved naksha</label>
+    <label class="check"><input type="checkbox" id="fPhone"> Has phone number</label>
+    <label class="check"><input type="checkbox" id="fWeb"> Has official website</label>
+    <button class="btn btn-outline" style="width:100%;margin-top:6px" onclick="reset()">Reset filters</button>
+    <p class="note" style="margin-top:16px">Source: LDA approved schemes list (lda.gop.pk). Always confirm a scheme's current status with LDA before you buy.</p>
+  </aside>
+  <div>
+    <div class="toolbar"><b id="count">0 societies</b>
+      <select id="sort"><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="new">Newest approval</option><option value="info">Most information</option></select>
+    </div>
+    <div class="soc-grid" id="grid"></div>
+    <div class="more"><button class="btn btn-outline" id="moreBtn" onclick="shown+=24;render(false)">Load more societies</button></div>
+  </div>
+</div></div></section>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+layout("LDA Societies");
+const P = new URLSearchParams(location.search);
+$("fArea").innerHTML = `<option value="">All areas (${SOCIETIES.length})</option>` + AREAS.map(a => `<option value="${a}">${a} (${SOCIETIES.filter(s => s.a === a).length})</option>`).join("");
+$("fq").value = P.get("q") || ""; $("fArea").value = P.get("area") || "";
+const st = P.get("status"); if (st) $("fStatus").value = st === "Approved" ? "^Approved$" : st;
+$("fNaksha").checked = P.get("naksha") === "1";
+let shown = 24;
+
+const year = d => { const m = (d || "").match(/(19|20)\d{2}|\b\d{2}$/); if (!m) return 0; let y = +m[0]; if (y < 100) y += y > 30 ? 1900 : 2000; return y; };
+function list() {
+  const q = $("fq").value.trim().toLowerCase().split(/\s+/).filter(Boolean), area = $("fArea").value, status = $("fStatus").value;
+  const re = status ? new RegExp(status) : null;
+  let r = SOCIETIES.filter(s => (!area || s.a === area) && (!re || re.test(s.s)) && (!$("fNaksha").checked || s.k) && (!$("fPhone").checked || s.p) && (!$("fWeb").checked || s.w)
+    && q.every(w => (s.n + " " + s.l).toLowerCase().includes(w)));
+  const sort = $("sort").value;
+  const score = s => (s.k ? 2 : 0) + (s.p ? 2 : 0) + (s.w ? 1 : 0);
+  r.sort(sort === "za" ? (a, b) => b.n.localeCompare(a.n) : sort === "new" ? (a, b) => year(b.d) - year(a.d) : sort === "info" ? (a, b) => score(b) - score(a) || a.n.localeCompare(b.n) : (a, b) => a.n.localeCompare(b.n));
+  return r;
+}
+function render(resetCount = true) {
+  if (resetCount) shown = 24;
+  const r = list(), area = $("fArea").value;
+  $("count").textContent = `${r.length} ${r.length === 1 ? "society" : "societies"}${area ? " on " + area : ""}`;
+  $("title").textContent = area ? `LDA Approved Societies – ${area}` : "LDA Approved Societies in Lahore";
+  $("grid").innerHTML = r.length ? r.slice(0, shown).map(societyCard).join("") : `<div class="empty"><b>No society matches these filters.</b><br>Try a shorter name or <a href="#" style="color:var(--green)" onclick="reset();return false">reset filters</a>.</div>`;
+  $("moreBtn").style.display = r.length > shown ? "" : "none";
+  const p = new URLSearchParams(); if ($("fq").value.trim()) p.set("q", $("fq").value.trim()); if (area) p.set("area", area); if ($("fNaksha").checked) p.set("naksha", "1");
+  history.replaceState(null, "", "societies.html" + (p.toString() ? "?" + p : ""));
+}
+function reset() { $("fq").value = ""; $("fArea").value = ""; $("fStatus").value = ""; ["fNaksha", "fPhone", "fWeb"].forEach(i => $(i).checked = false); render() }
+["fq", "fArea", "fStatus", "sort"].forEach(i => $(i).addEventListener("input", () => render()));
+["fNaksha", "fPhone", "fWeb"].forEach(i => $(i).addEventListener("change", () => render()));
+render();
+</script>
+</body>
+</html>

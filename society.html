@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Society Details – PrimeSociety</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="page-hero" style="padding-bottom:70px"><div class="wrap">
+  <div class="crumbs"><a href="index.html">Home</a> › <a href="societies.html">LDA Societies</a> › <a id="crArea" href="#"></a></div>
+  <h1 id="name">Society</h1>
+  <p id="locLine"></p>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap" id="tags"></div>
+</div></div>
+
+<div class="wrap"><div class="detail">
+  <div>
+    <div class="panel">
+      <h3><span>📍 Location Map</span><span class="seg"><button class="on" data-t="m" onclick="setMap('m')">Map</button><button data-t="k" onclick="setMap('k')">Satellite</button></span></h3>
+      <iframe class="map-frame" id="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Society location map"></iframe>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Location is shown as Google Maps finds it for this society's name. <a id="gmLink" target="_blank" rel="noopener" style="color:var(--green);font-weight:600">Open in Google Maps & get directions →</a></p>
+    </div>
+
+    <div class="panel">
+      <h3><span>🗺 Approved Layout Plan (Naksha)</span><a id="nakFull" class="btn btn-outline btn-sm" target="_blank" rel="noopener">Open full size</a></h3>
+      <div id="nakWrap"></div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:10px" id="nakNote">Drag to move, use + / − or mouse wheel to zoom. Layout plan as published by LDA.</p>
+    </div>
+
+    <div class="panel">
+      <h3><span>🏠 Properties in this society</span><button class="btn btn-primary btn-sm" onclick="openPost()">+ Post here</button></h3>
+      <div class="grid" id="props"></div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>Society Details</h3>
+      <div class="info" id="info"></div>
+    </div>
+    <div class="panel contact">
+      <h3>Contact</h3>
+      <div id="contact"></div>
+    </div>
+    <div class="panel">
+      <h3>Need help buying here?</h3>
+      <p style="color:var(--muted);font-size:14px">Our advisors can verify files, check NOC and handle transfer for this society.</p>
+      <a class="btn btn-wa" id="advisorWa" target="_blank" rel="noopener">WhatsApp an Advisor</a>
+    </div>
+    <div class="panel">
+      <h3 id="nearTitle">More in this area</h3>
+      <div class="mini-list" id="near"></div>
+    </div>
+    <p class="note">Society list, status and layout plan: Lahore Development Authority (lda.gop.pk). Phone numbers are from the society's Google Maps listing. Always confirm current status with LDA before buying.</p>
+  </aside>
+</div></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+layout("LDA Societies");
+const s = socById(new URLSearchParams(location.search).get("id")) || SOCIETIES[0];
+document.title = `${s.n} Lahore – LDA Status, Map & Naksha | ${CONFIG.name}`;
+$("name").textContent = s.n;
+$("locLine").textContent = "📍 " + s.l;
+$("crArea").textContent = s.a; $("crArea").href = "societies.html?area=" + encodeURIComponent(s.a);
+$("tags").innerHTML = statusTag(s.s) + `<span class="tag light">${esc(s.a)}</span>` + (s.k ? '<span class="tag gold">Naksha available</span>' : "");
+
+/* map */
+const q = encodeURIComponent(s.n + ", Lahore, Pakistan");
+function setMap(t) {
+  document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  $("map").src = `https://maps.google.com/maps?q=${q}&t=${t}&z=15&output=embed`;
+}
+setMap("m");
+$("gmLink").href = mapsSearch(s);
+
+/* info */
+const rows = [["Approval status", s.s], ["Approved on", s.d || "Not listed"], ["Area", s.a], ["Location", s.l]];
+$("info").innerHTML = rows.map(([k, v]) => `<div>${k}<b>${esc(v)}</b></div>`).join("");
+
+/* contact */
+let c = "";
+if (s.p) {
+  c += `<div style="font-size:13px;color:var(--muted)">Society office</div><b>${esc(s.p)}</b>
+        <a class="btn btn-primary" href="${telHref(s.p)}">📞 Call Society</a>`;
+  const w = waNum(s.p); if (w) c += `<a class="btn btn-wa" href="https://wa.me/${w}" target="_blank" rel="noopener">WhatsApp</a>`;
+} else c += `<p style="color:var(--muted);font-size:14px">No public phone number found for this society. Contact our office for help.</p>
+        <a class="btn btn-primary" href="${telHref(CONFIG.phone)}">📞 Call ${CONFIG.name}</a>`;
+if (s.w) c += `<a class="btn btn-outline" href="${esc(s.w)}" target="_blank" rel="noopener">🌐 ${esc(s.w.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>`;
+$("contact").innerHTML = c;
+$("advisorWa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi, I want to buy property in " + s.n + ", Lahore.")}`;
+
+/* naksha viewer with pan + zoom */
+if (s.k) {
+  $("nakFull").href = "naksha/" + s.k;
+  $("nakWrap").innerHTML = `<div class="naksha-box" id="nbox"><img id="nimg" src="naksha/${s.k}" alt="${esc(s.n)} approved layout plan naksha"><div class="zoom"><button onclick="zoomBy(1.3)">+</button><button onclick="zoomBy(1/1.3)">−</button><button onclick="fit()" style="font-size:14px">⤢</button></div></div>`;
+  const box = $("nbox"), im = $("nimg"); let sc = 1, x = 0, y = 0, min = 1, drag = null;
+  const apply = () => { im.style.transform = `translate(${x}px,${y}px) scale(${sc})` };
+  window.fit = () => { min = Math.min(box.clientWidth / im.naturalWidth, box.clientHeight / im.naturalHeight); sc = min; x = (box.clientWidth - im.naturalWidth * sc) / 2; y = (box.clientHeight - im.naturalHeight * sc) / 2; apply() };
+  window.zoomBy = (f, cx = box.clientWidth / 2, cy = box.clientHeight / 2) => { const n = Math.max(min, Math.min(sc * f, 4)); x = cx - (cx - x) * n / sc; y = cy - (cy - y) * n / sc; sc = n; apply() };
+  im.complete ? fit() : im.onload = fit;
+  im.onerror = () => { $("nakWrap").innerHTML = `<div class="no-naksha">Naksha image could not load.</div>` };
+  box.addEventListener("wheel", e => { e.preventDefault(); const r = box.getBoundingClientRect(); zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top) }, {passive: false});
+  box.addEventListener("pointerdown", e => { if (e.target.closest(".zoom")) return; drag = {px: e.clientX, py: e.clientY, x, y}; box.setPointerCapture(e.pointerId); box.style.cursor = "grabbing" });
+  box.addEventListener("pointermove", e => { if (!drag) return; x = drag.x + e.clientX - drag.px; y = drag.y + e.clientY - drag.py; apply() });
+  box.addEventListener("pointerup", () => { drag = null; box.style.cursor = "grab" });
+  window.addEventListener("resize", () => fit());
+} else {
+  $("nakFull").style.display = "none"; $("nakNote").style.display = "none";
+  $("nakWrap").innerHTML = `<div class="no-naksha">🗺<br><b>No layout plan published by LDA for this scheme.</b><br>Ask the society office or our advisors for the approved map.</div>`;
+}
+
+/* properties */
+function renderProps() {
+  const r = LISTINGS.filter(l => l.soc === s.id);
+  $("props").innerHTML = r.length ? r.map(propertyCard).join("") : `<div class="empty"><b>No properties listed here yet.</b><br>Be the first — <a href="#" style="color:var(--green)" onclick="openPost();return false">post a free ad</a>.</div>`;
+}
+window.onNewListing = renderProps;
+renderProps();
+const so = document.querySelector('#postForm [name=society]'); if (so) so.value = s.n;
+
+/* nearby */
+const near = SOCIETIES.filter(x => x.a === s.a && x.id !== s.id).sort((a, b) => (!!b.k - !!a.k) || Math.abs(a.id - s.id) - Math.abs(b.id - s.id)).slice(0, 6);
+$("nearTitle").textContent = "More on " + s.a;
+$("near").innerHTML = near.length ? near.map(x => `<a href="society.html?id=${x.id}">${x.k ? `<img src="thumbs/${x.k}" alt="" loading="lazy">` : `<div class="ph">${initials(x.n)}</div>`}<div><b>${esc(x.n)}</b><small>${esc(x.s)}</small></div></a>`).join("") : `<p style="color:var(--muted);font-size:14px">No other societies in this area.</p>`;
+</script>
+</body>
+</html>
