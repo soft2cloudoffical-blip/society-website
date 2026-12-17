@@ -2,11 +2,13 @@
 const { sql, PLANS, body, send } = require("./_lib");
 const KB = require("./_kb.json");
 
+// Any OpenAI-compatible provider works: set AI_BASE_URL + AI_API_KEY + AI_MODEL in Vercel env to switch.
 const MODEL = process.env.AI_MODEL || "anthropic/claude-haiku-5.5";
-const GATEWAY = "https://ai-gateway.vercel.sh/v1/chat/completions";
+const GATEWAY = process.env.AI_BASE_URL || "https://ai-gateway.vercel.sh/v1/chat/completions";
 const SITE = "https://primesociety-lahore.vercel.app";
 
 async function gatewayToken(req) {
+  if (process.env.AI_API_KEY) return process.env.AI_API_KEY;
   if (process.env.AI_GATEWAY_API_KEY) return process.env.AI_GATEWAY_API_KEY;
   if (req.headers["x-vercel-oidc-token"]) return req.headers["x-vercel-oidc-token"];
   try { const { getVercelOidcToken } = require("@vercel/oidc"); return await getVercelOidcToken(); } catch (e) { return process.env.VERCEL_OIDC_TOKEN; }
@@ -19,9 +21,10 @@ const pkr = n => n >= 1e7 ? (n / 1e7).toFixed(2).replace(/\.?0+$/, "") + " Crore
 const socOut = s => ({ id: s.id, name: s.n, area: s.a, location: s.l, lda_status: s.s, approved_on: s.d || null, phone: s.p || null, website: s.w || null,
   has_naksha: !!s.k, has_rates: !!rateGroupOf(s.id), page: `${SITE}/society.html?id=${s.id}`, naksha_image: s.k ? `${SITE}/naksha/${s.k}` : null });
 function findSocieties(q, limit = 10) {
-  const words = norm(q).split(" ").filter(w => w.length > 1 && !["housing", "scheme", "society", "town", "lahore", "the", "of", "phase", "ph"].includes(w));
+  const STOP = new Set("housing scheme society societies town lahore the of phase ph is it in at for a an and or to what which how much price prices rate rates plot plots marla kanal approved approval lda status kya hai hain ka ki ke ko mein me main kahan kitna kitne batao bataye chahiye milega mil sakta about tell me info details detail naksha map near ghar house kharcha cost buy sell rent sale crore lakh lac budget".split(" "));
+  const words = norm(q).split(" ").filter(w => w.length > 1 && !STOP.has(w) && !/^\d+$/.test(w));
   if (!words.length) return [];
-  return KB.societies.map(s => { const h = norm(s.n + " " + s.l); let sc = 0; words.forEach(w => { if (h.includes(w)) sc += w.length; }); if (norm(s.n).startsWith(words[0])) sc += 3; return { s, sc }; })
+  return KB.societies.map(s => { const n = norm(s.n), l = norm(s.l); let sc = 0; words.forEach(w => { if (n.includes(w)) sc += w.length * 2; else if (l.includes(w)) sc += w.length; }); if (n.startsWith(words[0])) sc += 3; if (/revised|phase i\b|ph i\b|sector a/.test(n)) sc += 1; if (s.k) sc += 0.5; return { s, sc }; })
     .filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, limit).map(x => x.s);
 }
 
@@ -103,6 +106,38 @@ Rules:
 - Encourage safety: verify at society office, check naksha, never pay token to unknown accounts.
 - Format links as plain URLs or markdown [text](url). Use **bold** sparingly.`;
 
+/* ---------- built-in answers when the AI model is unavailable ---------- */
+async function fallback(text) {
+  const t = norm(text), ur = /\b(kya|hai|ka|ki|ke|mein|kahan|batao|kitna|kitne|chahiye|hain)\b/.test(t);
+  const L = (en, ru) => ur ? ru : en;
+  const size = /1 ?kanal|20 ?marla/.test(t) ? "1 Kanal" : /10 ?marla/.test(t) ? "10 Marla" : /5 ?marla/.test(t) ? "5 Marla" : null;
+  const budgetM = t.match(/(\d+(?:\.\d+)?) ?(crore|cr|lakh|lac)/); const budget = budgetM ? +budgetM[1] * (/cr/.test(budgetM[2]) ? 1e7 : 1e5) : null;
+  if (/post|ad lagan|ad dal|dealer|sign ?up|account|register|featured|banner|paid/.test(t))
+    return L(`**Posting an ad is free.** Create a dealer account at ${SITE}/login.html#register, then post from ${SITE}/dashboard.html with up to 8 photos. Ads go live after a quick review.\n\nPaid plans: ${Object.values(PLANS).map(p => `${p.label} — PKR ${p.amount.toLocaleString()}`).join("; ")}. Pay via JazzCash/Easypaisa/bank and enter the transaction ID.`,
+      `**Ad lagana free hai.** Pehle dealer account banayein: ${SITE}/login.html#register, phir ${SITE}/dashboard.html se 8 photos ke saath ad daalein. Review ke baad ad live ho jata hai.\n\nPaid plans: ${Object.values(PLANS).map(p => `${p.label} — PKR ${p.amount.toLocaleString()}`).join("; ")}. Payment JazzCash/Easypaisa/bank se, phir Transaction ID daalein.`);
+  if (budget && !findSocieties(text, 1).length) {
+    const r = await runTool("get_plot_rates", { size: size || "5 Marla", max_budget_pkr: budget });
+    if (!r.rates.length) return L(`No society in our rates list has an average ${size || "5 Marla"} plot under PKR ${pkr(budget)}. Try a smaller size — see ${SITE}/rates.html`, `Hamari rates list mein PKR ${pkr(budget)} ke andar ${size || "5 Marla"} ka average plot kisi society mein nahi mila. Chhota size try karein: ${SITE}/rates.html`);
+    return L(`Societies with an average **${size || "5 Marla"}** plot within PKR ${pkr(budget)}:`, `PKR ${pkr(budget)} ke andar **${size || "5 Marla"}** plot (average rate) in societies mein:`) + "\n" + r.rates.slice(-8).reverse().map(x => `- [${x.society}](${x.page}) — ${x.price_text} (${x.as_of})`).join("\n") + "\n\n" + L("Rates are averages and change monthly.", "Rates average hain aur har mahine badalte hain.");
+  }
+  if (/construction|banane|build|tameer/.test(t)) {
+    const m = +(t.match(/(\d+) ?marla/) || [0, 10])[1]; const c = await runTool("calculate", { kind: "construction", marla: m, storeys: 2 });
+    return L(`Rough cost to build a double-storey house on ${m} Marla: **${c.total}** (grey ${c.grey} + finishing ${c.finishing}, ~${c.covered_sqft} sq ft). Adjust rates in ${SITE}/tools.html#t5`, `${m} Marla par double storey ghar ka andaza: **${c.total}** (grey ${c.grey} + finishing ${c.finishing}, ~${c.covered_sqft} sq ft). Apne rates daal kar dekhein: ${SITE}/tools.html#t5`);
+  }
+  const socs = findSocieties(text, 4);
+  if (socs.length) {
+    const s = socs[0], g = rateGroupOf(s.id);
+    let out = `**${s.n}** — ${s.a}\n- ${L("LDA status", "LDA status")}: **${s.s}**${s.d ? ` (${s.d})` : ""}\n- 📍 ${s.l}\n` + (s.p ? `- 📞 ${s.p}\n` : "") + (s.w ? `- 🌐 ${s.w}\n` : "") + (s.k ? `- 🗺 ${L("Approved naksha available", "Approved naksha mojood hai")}\n` : "");
+    if (g) out += "\n" + L("**Average plot rates:**", "**Average plot rates:**") + "\n" + g.r.slice(0, 5).map(r => `- ${r.s} (${r.t}): PKR ${pkr(r.p)} — ${r.d}`).join("\n") + "\n";
+    else out += "\n" + L("Rates for this scheme aren't published online — ask our advisor on WhatsApp.", "Is society ke rates online publish nahi hain — WhatsApp par advisor se poochein.") + "\n";
+    out += `\n${SITE}/society.html?id=${s.id}`;
+    if (socs.length > 1) out += "\n\n" + L("Did you mean: ", "Kya aap yeh dhoond rahe the: ") + socs.slice(1).map(x => `[${x.n}](${SITE}/society.html?id=${x.id})`).join(", ");
+    return out;
+  }
+  return L(`I can help with LDA approved societies, plot rates, dealer ads and calculations. Try: "Lake City 5 marla rate", "Is Etihad Town approved?", "1 crore budget 5 marla". Browse: ${SITE}/societies.html · ${SITE}/rates.html · ${SITE}/tools.html`,
+    `Main LDA approved societies, plot rates, ads aur calculations mein madad kar sakta hoon. Aise poochein: "Lake City 5 marla rate", "Etihad Town approved hai?", "1 crore mein 5 marla". Dekhein: ${SITE}/societies.html · ${SITE}/rates.html · ${SITE}/tools.html`);
+}
+
 const hits = new Map();
 module.exports = async (req, res) => {
   if (req.method !== "POST") return send(res, 405, { error: "POST only" });
@@ -118,11 +153,12 @@ module.exports = async (req, res) => {
     const page = typeof b.page === "string" ? b.page.slice(0, 200) : "";
     const messages = [{ role: "system", content: SYSTEM + (page ? `\n\nThe user is currently on: ${page}` : "") }, ...history];
     const token = await gatewayToken(req);
-    if (!token) return send(res, 500, { error: "Assistant is not configured yet." });
+    const lastUser = history[history.length - 1].content;
+    if (!token) return send(res, 200, { reply: await fallback(lastUser), mode: "basic" });
     for (let step = 0; step < 5; step++) {
-      const r = await fetch(GATEWAY, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ model: MODEL, messages, tools: TOOLS, max_tokens: 900, temperature: 0.3 }) });
-      if (!r.ok) { console.error("gateway", r.status, (await r.text()).slice(0, 300)); return send(res, 502, { error: "The assistant is busy right now. Please try again in a moment." }); }
+      let r; try { r = await fetch(GATEWAY, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ model: MODEL, messages, tools: TOOLS, max_tokens: 900, temperature: 0.3 }) }); } catch (e) { console.error("gateway fetch", e.message); return send(res, 200, { reply: await fallback(lastUser), mode: "basic" }); }
+      if (!r.ok) { console.error("gateway", r.status, (await r.text()).slice(0, 300)); return send(res, 200, { reply: await fallback(lastUser), mode: "basic" }); }
       const d = await r.json(), msg = d.choices && d.choices[0] && d.choices[0].message;
       if (!msg) return send(res, 502, { error: "No reply" });
       if (msg.tool_calls && msg.tool_calls.length) {
