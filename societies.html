@@ -11,7 +11,8 @@
 </head>
 <body>
 
-<div class="page-hero"><div class="wrap">
+<div id="banner"></div>
+<div class="page-hero" style="padding:26px 0"><div class="wrap">
   <div class="crumbs"><a href="index.html">Home</a> › LDA Approved Societies</div>
   <h1 id="title">LDA Approved Societies in Lahore</h1>
   <p id="sub">Every housing scheme on the Lahore Development Authority's approved list, with location map and approved layout plan.</p>
@@ -45,7 +46,12 @@
 <script src="rates.js"></script>
 <script src="app.js"></script>
 <script>
-layout("LDA Societies");
+layout("Societies");
+slider("banner", [
+  {img: unsplash(IMG.city[1], 1800), kicker: "🏙 403 LDA approved schemes", title: "Every LDA approved housing society in Lahore", text: "Approval status, location map, approved naksha and contact details — area by area.", cta: [["Raiwind Road (206)", "societies.html?area=Raiwind%20Road"], ["Ferozepur Road (64)", "societies.html?area=Ferozepur%20Road"]]},
+  {img: unsplash(IMG.plot[3], 1800), kicker: "🗺 329 nakshas", title: "See the approved layout plan before you buy", text: "Zoom into each society's official naksha to check your block and plot.", cta: [["Societies with naksha", "societies.html?naksha=1"]]},
+  {img: unsplash(IMG.house[8], 1800), kicker: "💰 Market rates", title: "Know the price per marla in each society", cta: [["Societies with rates", "societies.html?rates=1"], ["Compare rates", "rates.html"]]}
+], {height: 320});
 const P = new URLSearchParams(location.search);
 $("fArea").innerHTML = `<option value="">All areas (${SOCIETIES.length})</option>` + AREAS.map(a => `<option value="${a}">${a} (${SOCIETIES.filter(s => s.a === a).length})</option>`).join("");
 $("fq").value = P.get("q") || ""; $("fArea").value = P.get("area") || "";

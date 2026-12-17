@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plots, Houses, Flats & Files for Sale and Rent in Lahore – PrimeSociety</title>
+<meta name="description" content="Browse plots, houses, apartments, commercial property and plot files in LDA approved societies of Lahore. Filter by society, size, price and bedrooms.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="banner"></div>
+<section style="padding-top:34px"><div class="wrap"><div class="layout">
+  <aside class="filters">
+    <h3>Find property</h3>
+    <div class="field"><label>Purpose</label><div class="chips" id="fPurpose"><button class="chip on" data-v="buy">For Sale</button><button class="chip" data-v="rent">For Rent</button></div></div>
+    <div class="field"><label>Society or location</label><input id="fq" list="socList" placeholder="e.g. Lake City"></div>
+    <div class="field"><label>Area</label><select id="fArea"></select></div>
+    <div class="field"><label>Type</label><select id="fType"></select></div>
+    <div class="field"><label>Size</label><select id="fSize"><option value="">Any size</option><option value="0-5">Up to 5 Marla</option><option value="5-10">5 – 10 Marla</option><option value="10-20">10 Marla – 1 Kanal</option><option value="20-9999">1 Kanal +</option></select></div>
+    <div class="field"><label>Price (PKR)</label><div style="display:flex;gap:8px"><input id="fMin" type="number" placeholder="Min"><input id="fMax" type="number" placeholder="Max"></div></div>
+    <div class="field"><label>Bedrooms</label><div class="chips" id="fBeds"><button class="chip on" data-v="">Any</button><button class="chip" data-v="2">2+</button><button class="chip" data-v="3">3+</button><button class="chip" data-v="4">4+</button><button class="chip" data-v="5">5+</button></div></div>
+    <label class="check"><input type="checkbox" id="fFeat"> Featured only</label>
+    <label class="check"><input type="checkbox" id="fReal"> Dealer ads only (hide samples)</label>
+    <label class="check"><input type="checkbox" id="fFav"> Saved ♥ only</label>
+    <button class="btn btn-outline" style="width:100%;margin-top:6px" onclick="resetF()">Reset filters</button>
+  </aside>
+  <div>
+    <div class="toolbar"><b id="count"></b><select id="sort"><option value="new">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="size">Largest size</option><option value="pm">Cheapest per marla</option></select></div>
+    <div class="grid" id="grid"></div>
+    <div class="more"><button class="btn btn-outline" id="moreBtn" onclick="shown+=18;render(false)">Show more</button></div>
+  </div>
+</div></div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="portal.js"></script>
+<script>
+layout("Properties");
+slider("banner", [
+  {img: unsplash(IMG.house[0], 1800), kicker: "🏡 Houses", title: "Ready-to-move houses in Lahore's best societies", text: "From 3 Marla starter homes to 2 Kanal villas — with map, naksha and society rates on every ad.", cta: [["Show houses", "#"], ["Post your ad", "dashboard.html#post"]]},
+  {img: unsplash(IMG.plot[0], 1800), kicker: "📐 Plots & Files", title: "Residential plots and files at real market rates", text: "Compare every ad with the society's average price per marla before you buy.", cta: [["Show plots", "#"], ["Plot rates", "rates.html"]]},
+  {img: unsplash(IMG.com[0], 1800), kicker: "🏢 Commercial", title: "Shops, offices and commercial plots", text: "Rent or buy commercial property on main boulevards and markets.", cta: [["Show commercial", "#"], ["Contact us", "contact.html"]]},
+  {img: unsplash(IMG.interior[4], 1800), kicker: "🛋 Apartments", title: "Modern apartments for rent and sale", text: "Lift, backup power and parking — family flats in gated communities.", cta: [["Show flats", "#"], ["Tools", "tools.html"]]}
+], {height: 340});
+const slideType = ["House", "Plot", "Commercial", "Flat"];
+document.querySelectorAll("#banner .slide").forEach((s, i) => s.querySelector(".btn-gold").onclick = e => { e.preventDefault(); $("fType").value = slideType[i]; render(); $("grid").scrollIntoView({behavior: "smooth"}) });
+
+const P = new URLSearchParams(location.search);
+let all = [...LISTINGS], st = {purpose: P.get("purpose") || "buy", beds: ""}, shown = 18;
+$("fArea").innerHTML = `<option value="">All areas</option>` + AREAS.map(a => `<option>${a}</option>`).join("");
+$("fType").innerHTML = `<option value="">All types</option>` + TYPES.map(t => `<option>${t}</option>`).join("");
+$("fq").value = P.get("q") || ""; $("fType").value = P.get("type") || ""; $("fArea").value = P.get("area") || "";
+function chips(id, key) { $(id).querySelectorAll(".chip").forEach(c => { c.classList.toggle("on", c.dataset.v === st[key]); c.onclick = () => { st[key] = c.dataset.v; chips(id, key); render() } }) }
+chips("fPurpose", "purpose"); chips("fBeds", "beds");
+function resetF() { ["fq", "fMin", "fMax", "fSize", "fArea", "fType"].forEach(i => $(i).value = ""); ["fFeat", "fReal", "fFav"].forEach(i => $(i).checked = false); st.beds = ""; chips("fBeds", "beds"); render() }
+function render(reset = true) {
+  if (reset) shown = 18;
+  const q = $("fq").value.trim().toLowerCase().split(/\s+/).filter(Boolean), [a, b] = ($("fSize").value || "0-99999").split("-").map(Number);
+  const r = all.filter(l => l.purpose === st.purpose && (!$("fType").value || l.type === $("fType").value) && (!$("fArea").value || l.region === $("fArea").value || (socById(l.soc) || {}).a === $("fArea").value)
+    && (!$("fSize").value || (l.marla > a || (a === 0 && l.marla >= 0)) && l.marla <= b) && (!$("fMin").value || l.price >= +$("fMin").value) && (!$("fMax").value || l.price <= +$("fMax").value)
+    && (!st.beds || l.beds >= +st.beds) && (!$("fFeat").checked || l.featured) && (!$("fReal").checked || l.portal) && (!$("fFav").checked || favs.has(String(l.id)))
+    && q.every(w => (l.area + " " + l.title + " " + (l.block || "")).toLowerCase().includes(w)));
+  const s = {new: (x, y) => x.days - y.days, low: (x, y) => x.price - y.price, high: (x, y) => y.price - x.price, size: (x, y) => y.marla - x.marla, pm: (x, y) => x.price / x.marla - y.price / y.marla}[$("sort").value];
+  r.sort((x, y) => (!!y.portal - !!x.portal) || (y.featured - x.featured) || s(x, y));
+  $("count").textContent = `${r.length} properties ${st.purpose === "rent" ? "for rent" : "for sale"}`;
+  $("grid").innerHTML = r.length ? r.slice(0, shown).map(propertyCard).join("") : `<div class="empty"><b>No property matches these filters.</b><br><a href="#" style="color:var(--green)" onclick="resetF();return false">Reset filters</a></div>`;
+  $("moreBtn").style.display = r.length > shown ? "" : "none";
+}
+["fq", "fMin", "fMax", "fSize", "fArea", "fType", "sort"].forEach(i => $(i).addEventListener("input", () => render()));
+["fFeat", "fReal", "fFav"].forEach(i => $(i).addEventListener("change", () => render()));
+window.onFavChange = () => $("fFav").checked && render();
+render();
+fetchPortalListings("limit=200").then(r => { if (r.length) { all = [...r, ...LISTINGS]; render(); } });
+</script>
+</body>
+</html>

@@ -46,45 +46,104 @@ function societyCard(s) {
 
 /* ---------- property listings (sample data, linked to real societies) ---------- */
 const IMG = {
-  house: ["photo-1600596542815-ffad4c1539a9","photo-1600585154340-be6161a56a0c","photo-1512917774080-9991f1c4c750","photo-1570129477492-45c003edd2be","photo-1564013799919-ab600027ffc6","photo-1613490493576-7fde63acd811"],
-  flat: ["photo-1502672260266-1c1ef2d93688","photo-1545324418-cc1a3fa10c00","photo-1522708323590-d24dbb6b0267"],
-  plot: ["photo-1500382017468-9049fed747ef","photo-1500076656116-558758c991c1"],
-  com: ["photo-1486406146926-c627a92ad1ab","photo-1497366216548-37526070297c","photo-1441986300917-64674bd600d8"]
+  house: ["1600596542815-ffad4c1539a9","1600585154340-be6161a56a0c","1512917774080-9991f1c4c750","1570129477492-45c003edd2be","1564013799919-ab600027ffc6","1613490493576-7fde63acd811","1600566753190-17f0baa2a6c3","1600047509807-ba8f99d2cdde","1605276374104-dee2a0ed3cd6","1580587771525-78b9dba3b914","1568605114967-8130f3a36994","1576941089067-2de3c901e126","1598228723793-52759bba239c","1583608205776-bfd35f0d9f83","1599809275671-b5942cabc7a2","1592595896551-12b371d546d5","1625602812206-5ec545ca1231","1602343168117-bb8ffe3e2e9f","1605146769289-440113cc3d00","1572120360610-d971b9d7767c","1549517045-bc93de075e53","1494526585095-c41746248156","1558036117-15d82a90b9b1","1416331108676-a22ccb276e35","1430285561322-7808604715df","1600563438938-a9a27216b4f5","1628624747186-a941c476b7ef","1595877244574-e90ce41ce089","1523217582562-09d0def993a6"],
+  interior: ["1600607687939-ce8a6c25118c","1600573472550-8090b5e0745e","1600585154084-4e5fe7c39198","1600566752355-35792bedcfea","1502672260266-1c1ef2d93688","1522708323590-d24dbb6b0267","1560448204-e02f11c3d0e2","1484154218962-a197022b5858","1493809842364-78817add7ffb","1554995207-c18c203602cb","1586023492125-27b2c045efd7","1600210492486-724fe5c67fb0","1600121848594-d8644e57abab","1617806118233-18e1de247200","1615874959474-d609969a20ed","1616594039964-ae9021a400a0","1600566753086-00f18fb6b3ea","1505693416388-ac5ce068fe85","1631049307264-da0ec9d70304","1560185007-cde436f6a4d0","1560184897-ae75f418493e","1625244724120-1fd1d34d00f6"],
+  flat: ["1545324418-cc1a3fa10c00","1600585154526-990dced4db0d"],
+  plot: ["1500382017468-9049fed747ef","1500076656116-558758c991c1","1517089596392-fb9a9033e05b","1541888946425-d81bb19240f5"],
+  build: ["1503387762-592deb58ef4e","1504307651254-35680f356dfd","1541888946425-d81bb19240f5"],
+  com: ["1486406146926-c627a92ad1ab","1497366216548-37526070297c","1441986300917-64674bd600d8","1497366811353-6870744d04b2","1554469384-e58fac16e23a","1449824913935-59a10b8d2000","1555396273-367ea4eb4db5","1604719312566-8912e9227c6a","1534723452862-4c874018d66d","1519501025264-65ba15a82390","1497215728101-856f4ea42174"],
+  city: ["1480714378408-67cf0d13bc1b","1449157291145-7efd050a4d0e","1514565131-fce0801e5785","1444723121867-7a241cacace9","1477959858617-67f85cf4f1df"]
 };
-const img = (k, i) => `https://images.unsplash.com/${IMG[k][i % IMG[k].length]}?w=800&q=65`;
+const unsplash = (id, w = 900) => `https://images.unsplash.com/photo-${id}?w=${w}&q=65&auto=format&fit=crop`;
+const img = (k, i) => unsplash(IMG[k][((i % IMG[k].length) + IMG[k].length) % IMG[k].length]);
 const TYPES = ["Plot","House","Flat","Commercial","File","Farm House"];
 const TYPE_IMG = {Plot:"plot",House:"house",Flat:"flat",Commercial:"com",File:"plot","Farm House":"house"};
 const AGENTS = [
-  {n:"Ahmed Raza",r:"Senior Consultant – Raiwind Road",p:CONFIG.whatsapp},
-  {n:"Sana Malik",r:"Bahria & Lake City Specialist",p:CONFIG.whatsapp},
-  {n:"Usman Tariq",r:"Ferozepur & Defence Road",p:CONFIG.whatsapp},
-  {n:"Hira Khan",r:"Commercial & Rentals",p:CONFIG.whatsapp}
-];
+  {n:"Ahmed Raza",a:"Raza Estate & Builders",r:"Raiwind Road specialist"},
+  {n:"Sana Malik",a:"Malik Associates",r:"Bahria & Lake City"},
+  {n:"Usman Tariq",a:"Tariq Property Hub",r:"Ferozepur & Defence Road"},
+  {n:"Hira Khan",a:"Khan Realtors",r:"Commercial & rentals"},
+  {n:"Bilal Chaudhry",a:"Chaudhry Land Advisors",r:"Plots & files"},
+  {n:"Ayesha Siddiqui",a:"Crescent Real Estate",r:"Houses & apartments"},
+  {n:"Faisal Butt",a:"Butt Brothers Estate",r:"GT Road & Shalimar"},
+  {n:"Zainab Akhtar",a:"Akhtar Property Consultants",r:"Johar Town & Model Town"}
+].map(x => ({...x, p: CONFIG.whatsapp}));
 const FEATURED_NAMES = ["Bahria Town Sector A, B, C","Lake City Bella Vista Housing Scheme (revised)","Etihad Town Housing Scheme","Central Park Phase-II Housing Scheme","Valencia Town Ph-I-IV","Izmir Town PH-I","Eden Abad Housing Scheme","Al-Kabir Town","Punjab University Town Phase-I","Formanites Housing Phase-I & II","Bahria Orchards Phase-I","Eden Garden Housing scheme"];
 const featuredSocieties = () => FEATURED_NAMES.map(n => SOCIETIES.find(s => s.n === n)).filter(Boolean).sort((a, b) => !!b.k - !!a.k);
 
+// deterministic random so every visitor sees the same sample ads
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const pick = (r, a) => a[Math.floor(r() * a.length)];
+const AREA_RATE = {"Raiwind Road": 1.0e6, "Ferozepur Road": 0.9e6, "Defence Road / Bedian Road": 0.85e6, "Multan Road": 0.7e6, "GT Road / Shalimar / Manawan": 0.55e6, "Johar Town / Model Town": 2.2e6, "Canal Road": 1.3e6, "Wagah / Burki Road": 0.45e6, "Central Lahore": 2.5e6};
+function perMarla(soc) {
+  const g = typeof RATE_BY_ID !== "undefined" && RATE_BY_ID[soc.id] !== undefined ? RATES[RATE_BY_ID[soc.id]] : null;
+  if (g) {
+    const r = g.r.find(x => x.t === "Residential plot" && /^(\d+) Marla$|^1 Kanal$/.test(x.s));
+    if (r) { const m = r.s === "1 Kanal" ? 20 : parseFloat(r.s); return r.p / m; }
+  }
+  return AREA_RATE[soc.a] || 0.8e6;
+}
+const BLOCKS = ["Block A","Block B","Block C","Block D","Block E","Block F","Block G","Block H","Overseas Block","Executive Block","Tulip Block","Jasmine Block","Rose Block","Iqbal Block","Jinnah Block","Sector M-2","Sector M-7","Phase 1","Phase 2","Commercial Zone"];
+const FACING = ["East open","West open","North facing","South facing","Park facing","Main boulevard","Corner","Near mosque","Near school","Near commercial"];
 function seedListings() {
-  const pool = [...featuredSocieties(), ...SOCIETIES.filter(s => s.k).filter((s, i) => i % 9 === 0)];
-  const sizes = [3,5,5,7,8,10,10,12,20,40];
+  const pool = [...featuredSocieties(), ...SOCIETIES.filter(s => (typeof RATE_BY_ID !== "undefined" && RATE_BY_ID[s.id] !== undefined)), ...SOCIETIES.filter(s => s.k).filter((s, i) => i % 5 === 0)];
+  const seen = new Set(), socs = pool.filter(s => !seen.has(s.id) && seen.add(s.id));
   const out = []; let id = 1;
-  pool.forEach((soc, si) => {
-    for (let k = 0; k < 2; k++) {
-      const seed = si * 7 + k * 5 + soc.id;
-      const type = TYPES[seed % TYPES.length];
-      const marla = type === "Flat" ? [2,3,4][seed % 3] : type === "Farm House" ? 40 : sizes[seed % sizes.length];
-      const purpose = (type !== "Plot" && type !== "File" && seed % 4 === 0) ? "rent" : "buy";
-      const tier = si < 12 ? 2.4 : 1.3;
-      const base = marla * tier * (type === "House" ? 2.6 : type === "Commercial" ? 4 : type === "Flat" ? 3.2 : type === "File" ? 0.45 : type === "Farm House" ? 1.6 : 1) * 1e6 * (0.85 + (seed % 5) * 0.07);
-      const price = purpose === "rent" ? Math.round(base / 260 / 1000) * 1000 : Math.round(base / 100000) * 100000;
-      const beds = (type === "House" || type === "Farm House") ? Math.min(2 + Math.floor(marla / 5), 7) : type === "Flat" ? 1 + marla % 3 : 0;
+  const TYPE_W = ["Plot","Plot","Plot","House","House","House","Flat","Commercial","File","Plot","House","Farm House"];
+  socs.forEach((soc, si) => {
+    const n = si < 12 ? 4 : 2;
+    for (let k = 0; k < n; k++) {
+      const r = rng(soc.id * 131 + k * 977 + 7);
+      let type = TYPE_W[Math.floor(r() * TYPE_W.length)];
+      if (type === "Farm House" && !/Farm|Orchard|Garden|Green/i.test(soc.n)) type = "House";
+      const purpose = (type === "House" || type === "Flat" || type === "Commercial") && r() < 0.3 ? "rent" : "buy";
+      const marla = type === "Flat" ? pick(r, [3, 4, 5, 6]) : type === "Farm House" ? pick(r, [40, 60, 80]) : type === "Commercial" ? pick(r, [2, 4, 5, 8]) : pick(r, [3, 5, 5, 5, 7, 8, 10, 10, 10, 12, 20, 20, 40]);
+      const pm = perMarla(soc) * (0.85 + r() * 0.35);
+      const corner = r() < 0.25, park = !corner && r() < 0.25;
+      let price = marla * pm * (corner ? 1.1 : park ? 1.07 : 1);
+      const beds = type === "House" ? Math.min(2 + Math.round(marla / 4), 7) : type === "Flat" ? Math.max(1, Math.min(3, Math.round(marla / 2))) : type === "Farm House" ? 5 : 0;
+      const baths = beds ? beds + (r() < 0.5 ? 1 : 0) : 0;
+      const built = type === "House" || type === "Farm House" ? 2014 + Math.floor(r() * 12) : type === "Flat" ? 2019 + Math.floor(r() * 7) : null;
+      if (type === "House") price += marla * 225 * 1.7 * (5200 + r() * 2600) * (1 - (2026 - built) * 0.02);
+      if (type === "Farm House") price = price * 0.7 + 4.5e7 * (0.8 + r() * 0.6);
+      if (type === "Flat") price = marla * 225 * 0.9 * (11000 + r() * 7000);
+      if (type === "Commercial") price *= 3.4 + r() * 1.5;
+      if (type === "File") price *= 0.4 + r() * 0.15;
+      if (purpose === "rent") price = type === "Commercial" ? price * 0.004 : price * (0.0028 + r() * 0.0008);
+      price = purpose === "rent" ? Math.round(price / 5000) * 5000 : Math.round(price / 100000) * 100000;
+      const block = pick(r, BLOCKS), road = pick(r, [30, 35, 40, 50, 60, 80]), facing = pick(r, FACING);
       const st = sizeTxt(marla);
-      const titles = {Plot:`${st} Residential Plot`,House:`${st} Modern House`,Flat:`${beds} Bed Apartment`,Commercial:`${st} Commercial Plot`,File:`${st} Plot File`,"Farm House":`${st} Farm House`};
-      out.push({id: id++, purpose, type, soc: soc.id, area: soc.n, region: soc.a, marla, price, beds,
-        baths: beds ? Math.max(1, beds - (seed % 2)) : 0,
-        title: titles[type] + (seed % 3 === 0 ? " – Corner" : seed % 3 === 1 ? " – Near Park" : ""),
-        img: img(TYPE_IMG[type], seed), featured: seed % 6 === 0, days: (seed * 3) % 30,
-        desc: `${titles[type]} in ${soc.n} (${soc.a}, Lahore). ${type === "File" ? "Allocation file with easy installment plan." : "All dues clear, wide road access, possession available."} LDA status: ${soc.s}.`,
-        agent: seed % 4});
+      const furnished = (type === "Flat" || type === "House") && r() < 0.35;
+      const titleBase = {Plot: `${st} Residential Plot`, House: `${st} ${pick(r, ["Brand New", "Modern", "Double Storey", "Designer", "Spanish Style", "Well Maintained"])} House`, Flat: `${beds} Bed ${pick(r, ["Luxury", "Furnished", "Family", "Corner", "Modern"])} Apartment`,
+        Commercial: `${st} ${pick(r, ["Commercial Plot", "Shop", "Commercial Building", "Office Floor"])}`, File: `${st} Plot File`, "Farm House": `${st} Farm House with Lawn`}[type];
+      const extra = corner ? "Corner" : park ? "Park Facing" : type === "File" ? pick(r, ["Easy Installments", "Allocation Letter", "Balloting Soon"]) : pick(r, [block, `${road} ft Road`, "Possession Available", "Prime Location", "Investor Rate"]);
+      const features = [];
+      if (type === "Plot" || type === "Commercial") features.push(r() < 0.7 ? "Possession" : "Non-possession", "Electricity", r() < 0.7 ? "Sui gas" : "Gas applied", "Water supply", "Sewerage", `${road} ft road`);
+      if (type === "House" || type === "Farm House") features.push(`Built ${built}`, `${pick(r, [1, 2, 2, 2, 3])} kitchen(s)`, r() < 0.6 ? "Servant quarter" : "Store room", `${pick(r, [1, 2, 2, 3])} car parking`, r() < 0.5 ? "Solar system" : "Gas & electricity", furnished ? "Furnished" : "Unfurnished", "Drawing & dining", "TV lounge");
+      if (type === "Flat") features.push(`Built ${built}`, `Floor ${pick(r, [1, 2, 3, 4, 5, 7, 9])}`, "Lift", "Backup generator", "Parking", furnished ? "Furnished" : "Unfurnished", "Security");
+      if (type === "File") features.push("Registered file", "Installment plan", "Transferable", "Balloting expected");
+      if (corner) features.push("Corner"); if (park) features.push("Park facing");
+      features.push(facing);
+      // gallery: 4 different photos per ad
+      const g = [];
+      if (type === "House" || type === "Farm House") { g.push(img("house", Math.floor(r() * 99))); for (let i = 0; i < 3; i++) g.push(img("interior", Math.floor(r() * 99) + i * 7)); }
+      else if (type === "Flat") { g.push(img(r() < 0.5 ? "flat" : "interior", Math.floor(r() * 99))); for (let i = 0; i < 3; i++) g.push(img("interior", Math.floor(r() * 99) + i * 5)); }
+      else if (type === "Commercial") { for (let i = 0; i < 4; i++) g.push(img("com", Math.floor(r() * 99) + i * 3)); }
+      else { g.push(img("plot", Math.floor(r() * 99))); if (soc.k) g.push("naksha/" + soc.k); g.push(img("build", Math.floor(r() * 99))); g.push(img("house", Math.floor(r() * 99))); }
+      const uniq = [...new Set(g)], cat = {House: "interior", "Farm House": "house", Flat: "interior", Commercial: "com"}[type] || "house";
+      for (let j = 1; uniq.length < 4 && j < 40; j++) { const u = img(cat, Math.floor(r() * 99) + j); if (!uniq.includes(u)) uniq.push(u); }
+      const ag = AGENTS[Math.floor(r() * AGENTS.length)];
+      const desc = type === "File"
+        ? `${st} registered plot file in ${soc.n}, ${soc.a}, Lahore. ${pick(r, ["Booking and confirmation paid.", "Down payment cleared, remaining on easy installments.", "Half payment cleared."])} Balloting expected soon. Original documents available for verification at the society office. LDA status: ${soc.s}.`
+        : `${titleBase} for ${purpose === "rent" ? "rent" : "sale"} in ${block}, ${soc.n} (${soc.a}, Lahore). ${corner ? "Corner plot with extra land. " : park ? "Faces a green park. " : ""}${road} ft road, ${facing.toLowerCase()}. ` +
+          (type === "Plot" ? `${features[0]} available, all utilities in the block. Ideal for building your home or investment. ` : "") +
+          (type === "House" ? `${beds} bedrooms with attached baths, ${features.filter(f => /kitchen|parking|quarter|Solar/.test(f)).join(", ").toLowerCase()}. ${furnished ? "Fully furnished." : ""} ` : "") +
+          (type === "Flat" ? `${beds} bedroom apartment on ${features[1].toLowerCase()}, with lift, backup power and parking. ` : "") +
+          (type === "Commercial" ? "Prime commercial location with high footfall, suitable for retail, office or food business. " : "") +
+          (type === "Farm House" ? "Big lawn, boundary wall and separate staff quarters — perfect for weekends and events. " : "") +
+          `All dues clear, transfer can be arranged immediately. LDA status: ${soc.s}.`;
+      out.push({id: "s" + id++, sample: true, purpose, type, soc: soc.id, area: soc.n, region: soc.a, block, marla, price, beds, baths,
+        title: `${titleBase} – ${extra}`, img: uniq[0], gallery: uniq, featured: r() < 0.07, days: Math.floor(r() * 28), desc, features, agent: AGENTS.indexOf(ag), phone: "0" + CONFIG.whatsapp.slice(2), owner: ag.a, dealer: ag.n});
     }
   });
   return out;
@@ -117,7 +176,7 @@ function toggleFav(id, btn) {
   if (window.onFavChange) onFavChange();
 }
 function openDetail(id) {
-  if (String(id).startsWith("p")) { location.href = "property.html?id=" + String(id).slice(1); return; }
+  location.href = "property.html?id=" + (String(id).startsWith("p") ? String(id).slice(1) : id); return;
   const l = LISTINGS.find(x => String(x.id) === String(id)); const a = AGENTS[l.agent] || AGENTS[0];
   const phone = l.phone ? l.phone.replace(/^0/, "92").replace(/\D/g, "") : a.p;
   const msg = encodeURIComponent(`Hi, I'm interested in "${l.title}" in ${l.area}, Lahore (PKR ${pkr(l.price)}) listed on ${CONFIG.name}.`);
@@ -140,7 +199,7 @@ function openDetail(id) {
 
 /* ---------- shared layout ---------- */
 function layout(active) {
-  const nav = [["index.html","Home"],["index.html#listings","Properties"],["societies.html","LDA Societies"],["rates.html","Plot Rates"],["dashboard.html","Dealers"],["index.html#contact","Contact"]];
+  const nav = [["index.html","Home"],["properties.html","Properties"],["societies.html","Societies"],["rates.html","Plot Rates"],["tools.html","Tools"],["guide.html","Buyer Guide"],["dashboard.html","Dealers"],["contact.html","Contact"]];
   document.body.insertAdjacentHTML("afterbegin", `
   <div class="topbar"><div class="wrap"><span>📞 <a href="${telHref(CONFIG.phone)}">${CONFIG.phone}</a> &nbsp;|&nbsp; ✉ ${CONFIG.email}</span><span>Mon – Sat: 9:00 AM – 7:00 PM</span></div></div>
   <header><div class="wrap">
@@ -155,7 +214,7 @@ function layout(active) {
     <div><a href="index.html" class="logo" style="color:#fff;margin-bottom:12px"><div class="logo-mark">⌂</div>Prime<span>Society</span></a>
       <p style="font-size:14px;max-width:320px">${CONFIG.tagline}. Search all ${SOCIETIES.length} LDA approved housing schemes, see their maps and approved layout plans, and find plots, houses and files.</p></div>
     <div><h5>Areas</h5><ul>${AREAS.slice(0, 6).map(a => `<li><a href="societies.html?area=${encodeURIComponent(a)}">${a}</a></li>`).join("")}</ul></div>
-    <div><h5>Explore</h5><ul><li><a href="societies.html">All LDA Societies</a></li><li><a href="societies.html?naksha=1">Societies with Naksha</a></li><li><a href="index.html#listings">Properties</a></li><li><a href="index.html#tools">Calculators</a></li></ul></div>
+    <div><h5>Explore</h5><ul><li><a href="properties.html">All Properties</a></li><li><a href="societies.html">LDA Societies</a></li><li><a href="rates.html">Plot Rates</a></li><li><a href="tools.html">Property Tools</a></li><li><a href="guide.html">Buyer Guide</a></li><li><a href="login.html#register">Dealer Sign Up</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     <div><h5>Contact</h5><ul><li>📍 ${CONFIG.address}</li><li>📞 ${CONFIG.phone}</li><li>✉ ${CONFIG.email}</li></ul></div>
   </div>
   <div class="copy">© ${new Date().getFullYear()} ${CONFIG.name}. Society list and layout plans: Lahore Development Authority (lda.gop.pk). Always verify a scheme's status with LDA before buying.</div></div></footer>
@@ -200,3 +259,22 @@ fetch("/api/auth?action=me", {credentials: "same-origin"}).then(r => r.ok ? r.js
   const b = document.getElementById("acctBtn"); if (!b || !d || !d.user) return;
   b.textContent = d.user.role === "admin" ? "Admin Panel" : "My Account"; b.href = d.user.role === "admin" ? "admin.html" : "dashboard.html";
 }).catch(() => {});
+
+/* ---------- banner slider (used on every page) ---------- */
+function slider(el, slides, {height = 380, interval = 5500} = {}) {
+  if (typeof el === "string") el = document.getElementById(el);
+  if (!el || !slides.length) return;
+  el.classList.add("slider"); el.style.height = height + "px";
+  el.innerHTML = slides.map((s, i) => `<div class="slide ${i ? "" : "on"}" style="background-image:url('${s.img}')">
+      <div class="slide-ov"><div class="wrap">${s.kicker ? `<div class="pill">${s.kicker}</div>` : ""}<h2>${s.title}</h2>${s.text ? `<p>${s.text}</p>` : ""}
+      ${s.cta ? `<div class="slide-cta">${s.cta.map(([t, h], j) => `<a class="btn ${j ? "btn-ghost" : "btn-gold"}" href="${h}">${t}</a>`).join("")}</div>` : ""}</div></div></div>`).join("") +
+    (slides.length > 1 ? `<button class="sl-arrow l" aria-label="Previous">‹</button><button class="sl-arrow r" aria-label="Next">›</button><div class="sl-dots">${slides.map((_, i) => `<button class="${i ? "" : "on"}" aria-label="Slide ${i + 1}"></button>`).join("")}</div>` : "");
+  if (slides.length < 2) return;
+  let cur = 0, t;
+  const go = n => { const ss = el.querySelectorAll(".slide"), ds = el.querySelectorAll(".sl-dots button"); ss[cur].classList.remove("on"); ds[cur].classList.remove("on"); cur = (n + ss.length) % ss.length; ss[cur].classList.add("on"); ds[cur].classList.add("on"); restart() };
+  const restart = () => { clearInterval(t); t = setInterval(() => go(cur + 1), interval) };
+  el.querySelector(".sl-arrow.l").onclick = () => go(cur - 1); el.querySelector(".sl-arrow.r").onclick = () => go(cur + 1);
+  el.querySelectorAll(".sl-dots button").forEach((d, i) => d.onclick = () => go(i));
+  let sx = null; el.addEventListener("touchstart", e => sx = e.touches[0].clientX, {passive: true}); el.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); sx = null });
+  restart();
+}

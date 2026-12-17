@@ -9,44 +9,79 @@
 </head>
 <body>
 <div class="wrap" style="margin-top:26px" id="root"><div class="empty">Loading…</div></div>
+<div class="wrap" id="similarWrap" style="display:none"><div class="sec-head" style="margin-top:40px"><div><div class="kicker">You may also like</div><h2>Similar properties</h2></div></div><div class="grid" id="similar"></div></div>
 <script src="data.js"></script>
 <script src="rates.js"></script>
 <script src="app.js"></script>
 <script src="portal.js"></script>
 <script>
 layout("Properties");
+function fromSample(s) {
+  const ag = AGENTS[s.agent] || AGENTS[0];
+  return {sample: true, id: s.id, title: s.title, type: s.type, purpose: s.purpose, society_id: s.soc, society_name: s.area, block: s.block, price: s.price, marla: s.marla, beds: s.beds, baths: s.baths,
+    description: s.desc, features: s.features, gallery: s.gallery, phone: s.phone, dealer: ag.n, agency: ag.a, posted: new Date(Date.now() - s.days * 864e5), views: 40 + (parseInt(s.id.slice(1)) * 37) % 400, featured: s.featured, status: "active"};
+}
+function fromPortal(l) {
+  return {sample: false, id: l.id, title: l.title, type: l.type, purpose: l.purpose, society_id: l.society_id, society_name: l.society_name, price: +l.price, marla: +l.marla, beds: l.beds, baths: l.baths,
+    description: l.description, features: [], gallery: (l.images || []).map(imgUrl), phone: l.phone, dealer: l.dealer, agency: l.agency, posted: new Date(l.created_at), views: l.views + 1, featured: l.featured, status: l.status};
+}
 (async () => {
-  const id = new URLSearchParams(location.search).get("id");
-  let l; try { l = (await api("listings?id=" + encodeURIComponent(id))).listing } catch (e) { $("root").innerHTML = `<div class="empty"><b>This ad is not available.</b><br>It may be sold or removed. <a href="index.html#listings" style="color:var(--green)">See other properties</a></div>`; return; }
+  const id = new URLSearchParams(location.search).get("id") || "";
+  let l;
+  if (id.startsWith("s")) { const s = LISTINGS.find(x => x.id === id); if (s) l = fromSample(s); }
+  else { try { l = fromPortal((await api("listings?id=" + encodeURIComponent(id))).listing) } catch (e) {} }
+  if (!l) { $("root").innerHTML = `<div class="empty"><b>This ad is not available.</b><br>It may be sold or removed. <a href="properties.html" style="color:var(--green)">See other properties</a></div>`; return; }
   document.title = `${l.title} – ${l.society_name} | ${CONFIG.name}`;
-  const soc = socById(l.society_id), imgs = (l.images || []).map(imgUrl);
-  const ph = l.phone.replace(/\D/g, "").replace(/^0/, "92");
-  const msg = encodeURIComponent(`Hi, I saw your ad "${l.title}" (PKR ${pkr(+l.price)}) on ${CONFIG.name}: ${location.href}`);
+  const soc = socById(l.society_id);
+  let imgs = l.gallery.length ? l.gallery : [img(TYPE_IMG[l.type] || "plot", 1), img("interior", 2), img("city", 3)];
+  const ph = String(l.phone).replace(/\D/g, "").replace(/^0/, "92");
+  const msg = encodeURIComponent(`Hi, I saw "${l.title}" (PKR ${pkr(l.price)}) on ${CONFIG.name}: ${location.href}`);
   const rg = soc && rateGroup(soc);
+  const perM = l.price / l.marla;
   $("root").innerHTML = `
-    <div class="crumbs" style="color:var(--muted)"><a href="index.html">Home</a> › ${soc ? `<a href="society.html?id=${soc.id}">${esc(soc.n)}</a> › ` : ""}${esc(l.type)}</div>
+    <div class="crumbs" style="color:var(--muted)"><a href="index.html">Home</a> › <a href="properties.html">Properties</a> › ${soc ? `<a href="society.html?id=${soc.id}">${esc(soc.n)}</a> › ` : ""}${esc(l.type)}</div>
+    ${l.sample ? `<div class="note" style="margin:10px 0">This is a <b>sample ad</b> showing how listings look on ${CONFIG.name}. Photos are illustrative. Real ads are posted by registered dealers.</div>` : ""}
     ${l.status !== "active" ? `<div class="note" style="margin:10px 0">This ad is <b>${esc(l.status)}</b> and only visible to you.</div>` : ""}
-    ${imgs.length ? `<div class="pgallery" style="margin-top:12px"><img class="main" id="mainImg" src="${imgs[0]}" alt="${esc(l.title)}" onclick="window.open(this.src)"><div class="side">${imgs.slice(1, 4).map(u => `<img src="${u}" onclick="$('mainImg').src='${u}'" alt="">`).join("")}</div></div>
-      ${imgs.length > 4 ? `<div class="thumbs">${imgs.map(u => `<img src="${u}" onclick="$('mainImg').src='${u}'" style="cursor:pointer">`).join("")}</div>` : ""}` : `<div class="d-img" style="border-radius:16px;overflow:hidden;margin-top:12px"><img src="${img(TYPE_IMG[l.type] || "plot", l.id)}" alt=""></div><small style="color:var(--muted)">Sample photo — dealer has not uploaded photos</small>`}
+    <div class="pgallery" style="margin-top:12px"><img class="main" id="mainImg" src="${imgs[0]}" alt="${esc(l.title)}" onclick="window.open(this.src)"><div class="side">${imgs.slice(1, 4).map(u => `<img src="${u}" onclick="$('mainImg').src='${u}'" alt="" loading="lazy">`).join("")}</div></div>
+    <div class="thumbs">${imgs.map(u => `<img src="${u}" onclick="$('mainImg').src='${u}'" style="cursor:pointer" loading="lazy" alt="">`).join("")}</div>
     <div class="detail" style="margin-top:22px">
       <div><div class="panel">
         <div class="kicker">${esc(l.type)} · ${l.purpose === "rent" ? "For Rent" : "For Sale"} ${l.featured ? '<span class="tag gold">★ Featured</span>' : ""}</div>
         <h1 style="font-size:28px;letter-spacing:-.5px">${esc(l.title)}</h1>
-        <div class="loc">📍 ${esc(l.society_name)}, Lahore</div>
-        <div class="price" style="font-size:30px;margin-top:10px"><small>PKR</small> ${pkr(+l.price)}${l.purpose === "rent" ? " <small>/ month</small>" : ""}</div>
-        <div class="d-feats"><div>Area<b>${sizeTxt(+l.marla)}</b></div><div>Sq. ft<b>${Math.round(l.marla * 225).toLocaleString()}</b></div>${l.beds ? `<div>Bedrooms<b>${l.beds}</b></div>` : ""}${l.baths ? `<div>Bathrooms<b>${l.baths}</b></div>` : ""}<div>Posted<b>${fmtDate(l.created_at)}</b></div><div>Views<b>${l.views + 1}</b></div></div>
+        <div class="loc">📍 ${l.block ? esc(l.block) + ", " : ""}${esc(l.society_name)}, Lahore</div>
+        <div class="price" style="font-size:30px;margin-top:10px"><small>PKR</small> ${pkr(l.price)}${l.purpose === "rent" ? " <small>/ month</small>" : ""}</div>
+        <div class="d-feats">
+          <div>Area<b>${sizeTxt(l.marla)}</b></div><div>Covered / plot sq. ft<b>${Math.round(l.marla * 225).toLocaleString()}</b></div>
+          ${l.purpose === "buy" ? `<div>Price per marla<b>PKR ${pkr(Math.round(perM))}</b></div>` : ""}
+          ${l.beds ? `<div>Bedrooms<b>${l.beds}</b></div>` : ""}${l.baths ? `<div>Bathrooms<b>${l.baths}</b></div>` : ""}
+          <div>Purpose<b>${l.purpose === "rent" ? "Rent" : "Sale"}</b></div><div>Posted<b>${fmtDate(l.posted)}</b></div><div>Views<b>${l.views}</b></div>
+          ${soc ? `<div>LDA status<b>${esc(soc.s)}</b></div>` : ""}
+        </div>
+        ${l.features.length ? `<h4>Features & amenities</h4><div class="feat-list">${l.features.map(f => `<span>✔ ${esc(f)}</span>`).join("")}</div>` : ""}
         ${l.description ? `<h4 style="margin-bottom:6px">Description</h4><p style="color:var(--muted);white-space:pre-line">${esc(l.description)}</p>` : ""}
       </div>
-      ${rg ? `<div class="panel"><h3>💰 Market rates in ${esc(rg.g)}</h3><p style="font-size:14px;color:var(--muted)">${esc(rateSummary(rg))} — <a href="society.html?id=${soc.id}" style="color:var(--green);font-weight:600">see all sizes, map & naksha</a></p></div>` : ""}
+      ${soc ? `<div class="panel"><h3><span>📍 Location</span><a class="btn btn-outline btn-sm" href="${mapsSearch(soc)}" target="_blank" rel="noopener">Directions</a></h3>
+        <iframe class="map-frame" style="height:300px" loading="lazy" src="https://maps.google.com/maps?q=${encodeURIComponent(soc.n + ", Lahore, Pakistan")}&z=15&output=embed" title="Map"></iframe></div>` : ""}
+      ${rg ? `<div class="panel"><h3>💰 Market rates in ${esc(rg.g)}</h3><div class="tbl-wrap"><table class="rtable"><thead><tr><th>Size</th><th>Type</th><th>Average price</th><th>As of</th></tr></thead><tbody>${rg.r.slice(0, 5).map(x => `<tr><td>${esc(x.s)}</td><td>${esc(x.t)}</td><td><b>${pkr(x.p)}</b></td><td>${esc(x.d)}</td></tr>`).join("")}</tbody></table></div>
+        <p class="src">Compare this ad's price with the society average before you negotiate. <a href="society.html?id=${soc.id}">See map, naksha & all rates</a></p></div>` : ""}
+      <div class="panel"><h3>💳 Monthly installment estimate</h3>
+        <div class="row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px"><div class="field"><label>Down payment %</label><input id="eDown" type="number" value="30"></div><div class="field"><label>Years</label><input id="eYears" type="number" value="10"></div><div class="field"><label>Bank rate % / year</label><input id="eRate" type="number" value="16"></div></div>
+        <div class="result" id="eOut" style="margin-top:12px"></div><p class="src">Estimate only. Enter the rate your bank offers you.</p></div>
       </div>
       <aside><div class="panel contact-card" style="background:#fff">
         <div style="display:flex;gap:12px;align-items:center"><div class="avatar">${esc((l.agency || l.dealer).split(" ").map(x => x[0]).join("").slice(0, 2))}</div><div><b>${esc(l.agency || l.dealer)}</b><br><small style="color:var(--muted)">${l.agency ? esc(l.dealer) : "Dealer"}</small></div></div>
-        <a class="btn btn-primary" href="tel:+${ph}">📞 Call ${esc(l.phone)}</a>
+        <a class="btn btn-primary" href="tel:+${ph}">📞 Call now</a>
         <a class="btn btn-wa" href="https://wa.me/${ph}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
+        <button class="btn btn-outline" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);toast('Link copied')">Share link</button>
         ${soc ? `<a class="btn btn-outline" href="society.html?id=${soc.id}">Society map & naksha</a>` : ""}
       </div>
-      <p class="note">Never pay a token or advance before visiting the plot and checking the file/transfer documents at the society office.</p></aside>
+      <div class="panel"><h3>Safety tips</h3><ul style="font-size:14px;color:var(--muted);padding-left:18px;line-height:1.8"><li>Visit the plot or house before paying anything.</li><li>Verify the file or registry at the society office.</li><li>Check the society on the LDA approved list.</li><li>Never pay a token to an unknown account.</li></ul><a href="guide.html" style="color:var(--green);font-weight:600;font-size:14px">Read the buyer guide →</a></div></aside>
     </div>`;
+  const emi = () => { const P = l.price * (1 - (+$("eDown").value || 0) / 100), n = (+$("eYears").value || 1) * 12, i = (+$("eRate").value || 0) / 1200;
+    const m = i ? P * i / (1 - Math.pow(1 + i, -n)) : P / n; $("eOut").innerHTML = `Loan PKR ${pkr(Math.round(P))}<big>PKR ${Math.round(m).toLocaleString("en-PK")} / month</big>for ${n / 12} years`; };
+  if (l.purpose === "buy") { ["eDown", "eYears", "eRate"].forEach(i => $(i).oninput = emi); emi(); } else $("eOut").closest(".panel").remove();
+  const sim = LISTINGS.filter(x => x.id !== l.id && x.type === l.type && x.purpose === l.purpose && (x.region === (soc || {}).a)).slice(0, 4);
+  if (sim.length) { $("similar").innerHTML = sim.map(propertyCard).join(""); $("similarWrap").style.display = ""; }
 })();
 </script>
 </body>

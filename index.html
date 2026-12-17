@@ -11,7 +11,7 @@
 </head>
 <body>
 
-<section class="hero"><div class="wrap">
+<section class="hero" id="hero"><div id="heroBgs"></div><div class="wrap">
   <div class="pill">✔ Official LDA approved scheme list · Updated Dec 2026</div>
   <h1>Lahore's <em>LDA approved societies</em>, plots & homes in one place</h1>
   <p>Check any society's approval status, see its location map and approved naksha, then find plots, houses and files for sale or rent.</p>
@@ -58,7 +58,7 @@
     <select id="pSort"><option value="new">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="size">Largest size</option></select>
   </div>
   <div class="grid" id="grid"></div>
-  <div class="more"><button class="btn btn-outline" id="moreBtn" onclick="shown+=12;renderList()">Show more properties</button></div>
+  <div class="more" style="gap:12px"><button class="btn btn-outline" id="moreBtn" onclick="shown+=12;renderList()">Show more here</button><a class="btn btn-primary" href="properties.html">Browse all properties with filters →</a></div>
 </div></section>
 
 <section id="tools"><div class="wrap">
@@ -113,6 +113,14 @@
 <script src="portal.js"></script>
 <script>
 layout("Home");
+const HERO = [
+  [unsplash(IMG.house[0], 1800), "Lahore's <em>LDA approved societies</em>, plots & homes in one place"],
+  [unsplash(IMG.house[5], 1800), "Find your <em>dream home</em> in a verified society"],
+  [unsplash(IMG.plot[0], 1800), "Compare <em>plot rates</em> before you invest"],
+  [unsplash(IMG.com[0], 1800), "Shops, offices and <em>commercial plots</em> for every budget"]
+];
+$("heroBgs").innerHTML = HERO.map(([u], i) => `<div class="hero-bg ${i ? "" : "on"}" style="background-image:url('${u}')"></div>`).join("");
+let hi = 0; setInterval(() => { const b = document.querySelectorAll(".hero-bg"); b[hi].classList.remove("on"); hi = (hi + 1) % b.length; b[hi].classList.add("on"); document.querySelector(".hero h1").innerHTML = HERO[hi][1]; }, 5500);
 let tab = "soc", lp = {purpose: "buy", type: "", sort: "new"}, shown = 12;
 $("ctaWa").href = `https://wa.me/${CONFIG.whatsapp}`;
 $("qArea").innerHTML = `<option value="">All areas</option>` + AREAS.map(a => `<option>${a}</option>`).join("");

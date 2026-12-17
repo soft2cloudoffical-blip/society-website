@@ -10,9 +10,10 @@
 </head>
 <body>
 
-<div class="page-hero" style="padding-bottom:70px"><div class="wrap">
+<div id="banner"></div>
+<div class="page-hero" style="padding:24px 0 64px"><div class="wrap">
   <div class="crumbs"><a href="index.html">Home</a> › <a href="societies.html">LDA Societies</a> › <a id="crArea" href="#"></a></div>
-  <h1 id="name">Society</h1>
+  <h1 id="name" style="font-size:22px">Society</h1>
   <p id="locLine"></p>
   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap" id="tags"></div>
 </div></div>
@@ -76,8 +77,15 @@
 <script src="app.js"></script>
 <script src="portal.js"></script>
 <script>
-layout("LDA Societies");
+layout("Societies");
 const s = socById(new URLSearchParams(location.search).get("id")) || SOCIETIES[0];
+{ const r = rng(s.id * 17 + 3), rgB = rateGroup(s);
+  const sl = [{img: img("house", Math.floor(r() * 99)), kicker: esc(s.s.replace(" (status not listed)", "")) + " · " + esc(s.a), title: esc(s.n), text: "📍 " + esc(s.l) + (rgB ? " · 💰 " + esc(rateSummary(rgB)) : ""), cta: [["View properties", "#props"], ["Location map", "#map"]]}];
+  if (s.k) sl.push({img: "naksha/" + s.k, kicker: "🗺 Approved naksha", title: "Approved layout plan of " + esc(s.n), text: "Zoom into the official LDA layout plan below.", cta: [["Open naksha", "naksha/" + s.k]]});
+  sl.push({img: img("interior", Math.floor(r() * 99)), kicker: "🏡 Homes & plots", title: "Buy, sell or rent in " + esc(s.n), text: "Sample photo. Post your ad free or feature it at the top.", cta: [["Post an ad", "dashboard.html#post"], ["Promote", "dashboard.html#promote"]]});
+  slider("banner", sl, {height: 300});
+  if (s.k) document.querySelectorAll("#banner .slide")[1].style.backgroundSize = "contain";
+}
 document.title = `${s.n} Lahore – LDA Status, Map & Naksha | ${CONFIG.name}`;
 $("name").textContent = s.n;
 $("locLine").textContent = "📍 " + s.l;

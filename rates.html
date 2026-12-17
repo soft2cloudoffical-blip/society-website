@@ -11,7 +11,8 @@
 </head>
 <body>
 
-<div class="page-hero"><div class="wrap">
+<div id="banner"></div>
+<div class="page-hero" style="padding:26px 0"><div class="wrap">
   <div class="crumbs"><a href="index.html">Home</a> › Plot Rates</div>
   <h1>Plot Rates in Lahore's LDA Approved Societies</h1>
   <p>Average market prices for 5 Marla, 10 Marla, 1 Kanal and commercial plots — researched December 2026.</p>
@@ -41,6 +42,11 @@
 <script src="app.js"></script>
 <script>
 layout("Plot Rates");
+slider("banner", [
+  {img: unsplash(IMG.plot[0], 1800), kicker: "📈 Updated Dec 2026", title: "Plot rates in Lahore's top societies", text: "5 Marla, 10 Marla, 1 Kanal and commercial plot prices from the latest market data.", cta: [["Compare now", "#cmp"], ["Budget finder", "tools.html#t9"]]},
+  {img: unsplash(IMG.house[1], 1800), kicker: "🏡 Lake City · Bahria · Etihad", title: "See where your budget goes furthest", cta: [["Price per marla tool", "tools.html#t8"]]},
+  {img: unsplash(IMG.build[1], 1800), kicker: "🏗 Planning to build?", title: "Add construction cost to your plot price", cta: [["Construction calculator", "tools.html#t5"]]}
+], {height: 300});
 const socLinks = g => g.ids.map(socById).filter(Boolean);
 function cmp(size) {
   const rows = RATES.map(g => {

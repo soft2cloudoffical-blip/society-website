@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Calculators & Tools – Marla Converter, Installments, Construction Cost | PrimeSociety</title>
+<meta name="description" content="Free property tools for Pakistan: Marla/Kanal converter, plot size from dimensions, installment plan, home loan, construction cost, transfer cost, rental yield, budget finder and investment growth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="banner"></div>
+<section style="padding-top:34px"><div class="wrap">
+  <div class="tool-nav" id="toolNav"></div>
+  <div class="tools3">
+
+    <div class="tool" id="t1"><h3><span class="num">1</span>Area Unit Converter</h3><p>Marla, Kanal, square feet, square yards, square metres and acres.</p>
+      <div class="row"><div class="field"><label>Value</label><input id="cVal" type="number" value="10"></div><div class="field"><label>From</label><select id="cFrom"></select></div></div>
+      <div class="field" style="margin-bottom:12px"><label>Marla size</label><select id="cMarla"><option value="225">225 sq ft (most Lahore societies, DHA, Bahria)</option><option value="272.25">272.25 sq ft (Revenue / old record)</option><option value="250">250 sq ft</option></select></div>
+      <div class="result" id="cOut"></div></div>
+
+    <div class="tool" id="t2"><h3><span class="num">2</span>Plot Size from Dimensions</h3><p>Enter width × length in feet to get the size in Marla.</p>
+      <div class="row"><div class="field"><label>Width (ft)</label><input id="dW" type="number" value="25"></div><div class="field"><label>Length (ft)</label><input id="dL" type="number" value="45"></div></div>
+      <div class="field" style="margin-bottom:12px"><label>Marla size</label><select id="dM"><option value="225">225 sq ft</option><option value="272.25">272.25 sq ft</option></select></div>
+      <div class="result" id="dOut"></div></div>
+
+    <div class="tool" id="t3"><h3><span class="num">3</span>Plot / File Installment Plan</h3><p>Split the price into down payment and monthly or quarterly installments.</p>
+      <div class="row"><div class="field"><label>Total price (PKR)</label><input id="iPrice" type="number" value="5000000"></div><div class="field"><label>Down payment %</label><input id="iDown" type="number" value="25"></div></div>
+      <div class="row"><div class="field"><label>Possession payment %</label><input id="iPoss" type="number" value="10"></div><div class="field"><label>Duration (years)</label><input id="iYears" type="number" value="3"></div></div>
+      <div class="field" style="margin-bottom:12px"><label>Plan</label><select id="iPlan"><option value="1">Monthly</option><option value="3">Quarterly</option><option value="6">Half-yearly</option></select></div>
+      <div class="result" id="iOut"></div></div>
+
+    <div class="tool" id="t4"><h3><span class="num">4</span>Home Loan (Mortgage) Calculator</h3><p>Monthly payment for a bank home loan. Enter your bank's current rate.</p>
+      <div class="row"><div class="field"><label>Property price (PKR)</label><input id="hP" type="number" value="15000000"></div><div class="field"><label>Down payment %</label><input id="hD" type="number" value="30"></div></div>
+      <div class="row"><div class="field"><label>Interest rate % / year</label><input id="hR" type="number" value="16" step="0.1"></div><div class="field"><label>Years</label><input id="hY" type="number" value="15"></div></div>
+      <div class="result" id="hOut"></div></div>
+
+    <div class="tool" id="t5"><h3><span class="num">5</span>House Construction Cost</h3><p>Estimate the cost to build on your plot. Rates are editable — ask your builder for today's rate.</p>
+      <div class="row"><div class="field"><label>Plot size (Marla)</label><input id="kM" type="number" value="10"></div><div class="field"><label>Storeys</label><select id="kS"><option value="1">Single</option><option value="2" selected>Double</option><option value="3">Triple</option></select></div></div>
+      <div class="row"><div class="field"><label>Grey structure (PKR / sq ft)</label><input id="kG" type="number" value="3800"></div><div class="field"><label>Finishing (PKR / sq ft)</label><input id="kF" type="number" value="3200"></div></div>
+      <div class="field" style="margin-bottom:12px"><label>Covered area per floor</label><select id="kC"><option value="0.8">80% of plot (typical)</option><option value="0.7">70%</option><option value="0.9">90%</option></select></div>
+      <div class="result" id="kOut"></div></div>
+
+    <div class="tool" id="t6"><h3><span class="num">6</span>Transfer & Registry Cost Estimator</h3><p>Add up the usual charges when you buy. Tax rates change every budget — enter the current rates for your case.</p>
+      <div class="row"><div class="field"><label>Property value (PKR)</label><input id="xV" type="number" value="10000000"></div><div class="field"><label>Stamp duty %</label><input id="xS" type="number" value="1" step="0.1"></div></div>
+      <div class="row"><div class="field"><label>Advance tax (buyer) %</label><input id="xA" type="number" value="3" step="0.1"></div><div class="field"><label>Society transfer fee (PKR)</label><input id="xT" type="number" value="50000"></div></div>
+      <div class="row"><div class="field"><label>Other / TMA / CVT %</label><input id="xO" type="number" value="1" step="0.1"></div><div class="field"><label>Dealer commission %</label><input id="xC" type="number" value="1" step="0.1"></div></div>
+      <div class="result" id="xOut"></div><p class="src">Rates differ for filers and non-filers and by property type. Check with FBR, Punjab Board of Revenue and the society office.</p></div>
+
+    <div class="tool" id="t7"><h3><span class="num">7</span>Rental Yield Calculator</h3><p>Is the property worth buying to rent out?</p>
+      <div class="row"><div class="field"><label>Property price (PKR)</label><input id="yP" type="number" value="25000000"></div><div class="field"><label>Monthly rent (PKR)</label><input id="yR" type="number" value="80000"></div></div>
+      <div class="row"><div class="field"><label>Yearly costs (PKR)</label><input id="yC" type="number" value="60000"></div><div class="field"><label>Months vacant / year</label><input id="yV" type="number" value="1"></div></div>
+      <div class="result" id="yOut"></div></div>
+
+    <div class="tool" id="t8"><h3><span class="num">8</span>Price per Marla Comparison</h3><p>Compare two offers of different sizes.</p>
+      <div class="row"><div class="field"><label>Offer A price (PKR)</label><input id="pA" type="number" value="11500000"></div><div class="field"><label>Offer A size (Marla)</label><input id="pAm" type="number" value="5"></div></div>
+      <div class="row"><div class="field"><label>Offer B price (PKR)</label><input id="pB" type="number" value="24000000"></div><div class="field"><label>Offer B size (Marla)</label><input id="pBm" type="number" value="10"></div></div>
+      <div class="result" id="pOut"></div></div>
+
+    <div class="tool" id="t9"><h3><span class="num">9</span>Budget Finder</h3><p>Which societies have a plot in your budget? Based on our researched average rates.</p>
+      <div class="row"><div class="field"><label>Your budget (PKR)</label><input id="bB" type="number" value="8000000"></div><div class="field"><label>Plot size</label><select id="bS"><option>5 Marla</option><option>10 Marla</option><option>1 Kanal</option></select></div></div>
+      <div class="result" id="bOut" style="font-weight:500"></div></div>
+
+    <div class="tool" id="t10"><h3><span class="num">10</span>Investment Growth Calculator</h3><p>What could your plot be worth in a few years?</p>
+      <div class="row"><div class="field"><label>Buying price (PKR)</label><input id="gP" type="number" value="6000000"></div><div class="field"><label>Expected growth % / year</label><input id="gR" type="number" value="10" step="0.5"></div></div>
+      <div class="field" style="margin-bottom:12px"><label>Years</label><input id="gY" type="number" value="5"></div>
+      <div class="result" id="gOut"></div><p class="src">Property prices can also fall. Use past rates on the <a href="rates.html">Plot Rates</a> page as a guide.</p></div>
+
+  </div>
+</div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script>
+layout("Tools");
+slider("banner", [
+  {img: unsplash(IMG.build[0], 1800), kicker: "🧮 10 free tools", title: "Property calculators made for Pakistan", text: "Marla converter, installments, home loan, construction cost and more — all in one place.", cta: [["Start with Marla converter", "#t1"], ["Budget finder", "#t9"]]},
+  {img: unsplash(IMG.build[1], 1800), kicker: "🏗 Construction", title: "How much will it cost to build your house?", text: "Grey structure plus finishing, for single, double or triple storey.", cta: [["Construction cost", "#t5"]]},
+  {img: unsplash(IMG.house[5], 1800), kicker: "🏦 Finance", title: "Plan your payments before you commit", text: "Compare installment plans, bank loans and rental income.", cta: [["Home loan", "#t4"], ["Rental yield", "#t7"]]}
+], {height: 320});
+const nm = ["Area converter", "Plot size from feet", "Installments", "Home loan", "Construction cost", "Transfer cost", "Rental yield", "Price per marla", "Budget finder", "Investment growth"];
+$("toolNav").innerHTML = nm.map((n, i) => `<a href="#t${i + 1}">${i + 1}. ${n}</a>`).join("");
+const v = id => +$(id).value || 0, rs = n => "PKR " + Math.round(n).toLocaleString("en-PK"), on = (ids, fn) => { ids.forEach(i => $(i).addEventListener("input", fn)); fn(); };
+const UNITS = {"Marla": null, "Kanal": null, "Square Feet": 1, "Square Yards": 9, "Square Meters": 10.7639, "Acre": 43560};
+$("cFrom").innerHTML = Object.keys(UNITS).map(u => `<option>${u}</option>`).join("");
+on(["cVal", "cFrom", "cMarla"], () => { const m = v("cMarla"), u = {...UNITS, Marla: m, Kanal: m * 20}, sq = v("cVal") * u[$("cFrom").value];
+  $("cOut").innerHTML = Object.keys(u).filter(k => k !== $("cFrom").value).map(k => `${k}: <b>${(sq / u[k]).toLocaleString(undefined, {maximumFractionDigits: 2})}</b>`).join(" &nbsp;·&nbsp; ") });
+on(["dW", "dL", "dM"], () => { const sq = v("dW") * v("dL"), m = sq / v("dM"); $("dOut").innerHTML = `${sq.toLocaleString()} sq ft<big>${m.toFixed(2)} Marla</big>${m >= 20 ? (m / 20).toFixed(2) + " Kanal · " : ""}${(sq / 9).toFixed(1)} sq yards` });
+on(["iPrice", "iDown", "iPoss", "iYears", "iPlan"], () => { const P = v("iPrice"), d = P * v("iDown") / 100, ps = P * v("iPoss") / 100, n = Math.max(1, Math.round(v("iYears") * 12 / v("iPlan")));
+  $("iOut").innerHTML = `Down payment ${rs(d)} · possession ${rs(ps)}<big>${rs((P - d - ps) / n)} × ${n}</big>${({1: "monthly", 3: "quarterly", 6: "half-yearly"})[v("iPlan")]} installments`; });
+on(["hP", "hD", "hR", "hY"], () => { const L = v("hP") * (1 - v("hD") / 100), n = v("hY") * 12, i = v("hR") / 1200, m = i ? L * i / (1 - Math.pow(1 + i, -n)) : L / n;
+  $("hOut").innerHTML = `Loan ${rs(L)}<big>${rs(m)} / month</big>Total interest ${rs(m * n - L)} over ${v("hY")} years`; });
+on(["kM", "kS", "kG", "kF", "kC"], () => { const area = v("kM") * 225 * v("kC") * v("kS"), g = area * v("kG"), f = area * v("kF");
+  $("kOut").innerHTML = `Covered area ≈ ${Math.round(area).toLocaleString()} sq ft<br>Grey structure ${rs(g)} · finishing ${rs(f)}<big>${rs(g + f)}</big>≈ ${rs((g + f) / area)} per sq ft`; });
+on(["xV", "xS", "xA", "xT", "xO", "xC"], () => { const V = v("xV"), parts = [["Stamp duty", V * v("xS") / 100], ["Advance tax", V * v("xA") / 100], ["Other / CVT", V * v("xO") / 100], ["Commission", V * v("xC") / 100], ["Transfer fee", v("xT")]], t = parts.reduce((s, p) => s + p[1], 0);
+  $("xOut").innerHTML = parts.map(([k, n]) => `${k}: ${rs(n)}`).join(" · ") + `<big>${rs(t)}</big>Total to pay ≈ ${rs(V + t)} (${(t / V * 100).toFixed(1)}% extra)`; });
+on(["yP", "yR", "yC", "yV"], () => { const inc = v("yR") * (12 - v("yV")), net = inc - v("yC"), gy = v("yR") * 12 / v("yP") * 100, ny = net / v("yP") * 100;
+  $("yOut").innerHTML = `Gross yield ${gy.toFixed(2)}% · yearly net income ${rs(net)}<big>${ny.toFixed(2)}% net yield</big>Pays back in about ${net > 0 ? (v("yP") / net).toFixed(1) : "∞"} years`; });
+on(["pA", "pAm", "pB", "pBm"], () => { const a = v("pA") / v("pAm"), b = v("pB") / v("pBm"), c = a < b ? "A" : "B";
+  $("pOut").innerHTML = `A: ${rs(a)} / marla · B: ${rs(b)} / marla<big>Offer ${c} is cheaper</big>by ${(Math.abs(a - b) / Math.max(a, b) * 100).toFixed(1)}% per marla`; });
+on(["bB", "bS"], () => { const sz = $("bS").value, B = v("bB");
+  const fit = RATES.map(g => ({g, r: g.r.find(x => x.s === sz && /Residential plot|Developer|Pre-launch/.test(x.t))})).filter(x => x.r).sort((a, b) => a.r.p - b.r.p);
+  const ok = fit.filter(x => x.r.p <= B);
+  $("bOut").innerHTML = ok.length ? `<b>${ok.length} societies</b> have an average ${sz} plot within PKR ${pkr(B)}:<br>` + ok.map(x => `<a href="society.html?id=${x.g.ids[0]}" style="color:var(--green-d);font-weight:700">${esc(x.g.g)}</a> — ${pkr(x.r.p)}`).join("<br>")
+    : `No society in our rates list has an average ${sz} plot under PKR ${pkr(B)}. Cheapest: ${fit[0] ? esc(fit[0].g.g) + " at " + pkr(fit[0].r.p) : "—"}. Try a smaller size.`; });
+on(["gP", "gR", "gY"], () => { const f = v("gP") * Math.pow(1 + v("gR") / 100, v("gY")); $("gOut").innerHTML = `After ${v("gY")} years<big>PKR ${pkr(Math.round(f))}</big>Gain of PKR ${pkr(Math.round(f - v("gP")))} (${((f / v("gP") - 1) * 100).toFixed(0)}%)`; });
+</script>
+</body>
+</html>
