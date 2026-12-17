@@ -1,7 +1,7 @@
 /* ================== EDIT YOUR BUSINESS DETAILS HERE ================== */
 const CONFIG = {
   name: "PrimeSociety",
-  tagline: "Lahore's LDA Approved Society Directory & Property Portal",
+  tagline: "One World. Every Property. One Platform.",
   phone: "+92 300 1234567",
   whatsapp: "923001234567",          // country code + number, no +
   email: "info@primesociety.pk",
@@ -224,7 +224,7 @@ function openDetail(id) {
 /* ---------- shared layout ---------- */
 function layout(active) {
   const nav = [["index.html","Home"],["properties.html","Properties"],["developments.html","Societies"],["category.html?c=projects","Projects"],["countries.html","Countries"],["explore.html","World Map"],["category.html?c=investment","Investment"],["overseas.html","Overseas"]];
-  const more = [["apartments.html","Apartments"],["societies.html","Lahore Societies (LDA)"],["map.html","Lahore Map"],["rates.html","Plot Rates"],["design.html","House Designer"],["tools.html","Tools"],["guide.html","Buyer Guide"],["contact.html","Contact"],["dashboard.html","Dealers"],["login.html#register","Dealer Sign Up"]];
+  const more = [["lahore.html","Lahore"],["apartments.html","Apartments"],["societies.html","Lahore Societies (LDA)"],["map.html","Lahore Map"],["rates.html","Plot Rates"],["design.html","House Designer"],["tools.html","Tools"],["guide.html","Buyer Guide"],["contact.html","Contact"],["dashboard.html","Dealers"],["login.html#register","Dealer Sign Up"]];
   document.body.insertAdjacentHTML("afterbegin", `
   <div class="topbar"><div class="wrap"><span>📞 <a href="${telHref(CONFIG.phone)}">${CONFIG.phone}</a> &nbsp;|&nbsp; ✉ ${CONFIG.email}</span>
     <span class="top-tools notranslate"><select id="langSel" aria-label="Language" title="Language">${LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join("")}</select>
@@ -241,7 +241,7 @@ function layout(active) {
   document.body.insertAdjacentHTML("beforeend", `
   <footer><div class="wrap"><div class="foot-grid">
     <div><a href="index.html" class="logo" style="color:#fff;margin-bottom:12px"><div class="logo-mark">⌂</div>Prime<span>Society</span></a>
-      <p style="font-size:14px;max-width:320px">${CONFIG.tagline}. Search all ${SOCIETIES.length} LDA approved housing schemes, see their maps and approved layout plans, and find plots, houses and files.</p></div>
+      <p style="font-size:14px;max-width:320px">${CONFIG.tagline} Explore properties, societies and developments in 250 countries — including all ${SOCIETIES.length} LDA approved schemes of Lahore with maps and nakshas.</p></div>
     <div><h5>Areas</h5><ul>${AREAS.slice(0, 6).map(a => `<li><a href="societies.html?area=${encodeURIComponent(a)}">${a}</a></li>`).join("")}</ul></div>
     <div><h5>Explore</h5><ul><li><a href="countries.html">Countries</a></li><li><a href="developments.html">Societies &amp; Developments</a></li><li><a href="explore.html">World Map</a></li><li><a href="properties.html">All Properties</a></li><li><a href="societies.html">LDA Societies</a></li><li><a href="rates.html">Plot Rates</a></li><li><a href="tools.html">Property Tools</a></li><li><a href="guide.html">Buyer Guide</a></li><li><a href="login.html#register">Dealer Sign Up</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     <div><h5>Contact</h5><ul><li>📍 ${CONFIG.address}</li><li>📞 ${CONFIG.phone}</li><li>✉ ${CONFIG.email}</li></ul></div>
