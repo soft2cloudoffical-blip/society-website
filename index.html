@@ -26,6 +26,105 @@
   <div class="fgrid" id="gfeat"></div>
   <div class="gstats" id="gstats"></div>
 </div></section>
+
+<section class="hsec2"><div class="wrap">
+  <div class="ghead"><h2>Explore by Country</h2><a href="countries.html">All countries →</a></div>
+  <div class="cgrid" id="gcountries"></div>
+</div></section>
+
+<section class="hsec2"><div class="wrap">
+  <div class="ghead"><h2>Societies &amp; Developments</h2><a href="developments.html">Open the directory →</a></div>
+  <p class="hlead">Housing societies, gated communities and master-planned developments from official authority lists (LDA, CDA, RDA, FDA, SBCA) and public developer information. Approval is only shown where an official source lists it.</p>
+  <div class="pgrid" id="gprojects"></div>
+</div></section>
+
+<section class="hsec2" style="padding-bottom:0"><div class="wrap">
+  <div class="ghead"><h2>Lahore, Pakistan — 403 LDA Approved Societies</h2><a href="lahore.html">Lahore overview →</a></div>
+</div></section>
+<div class="wrap"><div class="areas" id="areas"></div></div>
+
+<section style="padding-bottom:20px"><div class="wrap">
+  <div class="sec-head"><div><div class="kicker">Interactive map</div><h2>All Lahore societies on one map</h2></div><a class="btn btn-outline" href="map.html">Open full map →</a></div>
+  <div class="home-globe" id="homeGlobe"><div class="stars"></div><div id="hmap" style="position:absolute;inset:0"></div>
+    <a class="btn btn-primary btn-sm full-btn" href="map.html">⛶ Full screen map</a>
+    <div class="globe-cta home" id="hcta">
+      <div class="gc-pill"><span class="live-dot"></span> Live interactive map</div>
+      <h2>Lahore's <em>403 LDA-approved</em> societies on one map</h2>
+      <p>Fly from the globe straight into Lahore. See every society's location, LDA status, plot rates and block-wise prices.</p>
+      <div class="gc-stats"><div><b>403</b><span>Societies</span></div><div><b>329</b><span>Site plans</span></div><div><b>9</b><span>Areas</span></div><div><b>7</b><span>Block rates</span></div></div>
+      <div class="gc-btns"><button class="btn btn-gold" id="hyes">✔ Yes, show me Lahore</button><a class="btn btn-ghost" href="map.html">Full map ↗</a></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-head"><div><div class="kicker">Popular projects</div><h2>Featured LDA Approved Societies</h2></div><a class="btn btn-outline" href="societies.html">View all 403 societies →</a></div>
+  <div id="banners"></div>
+  <div class="soc-grid" id="featured"></div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="sec-head"><div><div class="kicker">Market prices</div><h2>Latest Plot Rates</h2></div><a class="btn btn-outline" href="rates.html">Compare all plot rates →</a></div>
+  <div class="tbl-wrap" ><table class="rtable"><thead><tr><th>Society</th><th>5 Marla</th><th>10 Marla</th><th>1 Kanal</th></tr></thead><tbody id="rateTeaser"></tbody></table></div>
+</div></section>
+
+<section id="listings" ><div class="wrap">
+  <div class="sec-head"><div><div class="kicker">Properties</div><h2>Latest Plots, Houses & Files</h2></div>
+    <div class="chips" id="pPurpose"><button class="chip on" data-v="buy">For Sale</button><button class="chip" data-v="rent">For Rent</button></div></div>
+  <div class="toolbar">
+    <div class="chips" id="pType"></div>
+    <select id="pSort"><option value="new">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="size">Largest size</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="more" style="gap:12px"><button class="btn btn-outline" id="moreBtn" onclick="shown+=12;renderList()">Show more here</button><a class="btn btn-primary" href="properties.html">Browse all properties with filters →</a></div>
+</div></section>
+
+<section id="tools"><div class="wrap">
+  <div class="sec-head"><div><div class="kicker">Free tools</div><h2>Property Calculators</h2></div></div>
+  <div class="tools">
+    <div class="tool">
+      <h3>📐 Area Unit Converter</h3><p>Convert Marla, Kanal, Square Feet, Square Yards and Acres.</p>
+      <div class="row">
+        <div class="field"><label>Value</label><input id="cVal" type="number" value="10"></div>
+        <div class="field"><label>From</label><select id="cFrom"></select></div>
+      </div>
+      <div class="field" style="margin-bottom:12px"><label>Marla size</label><select id="cMarla"><option value="225">225 sq ft (most Lahore societies)</option><option value="272.25">272.25 sq ft (Revenue / Govt)</option><option value="250">250 sq ft</option></select></div>
+      <div class="result" id="cOut"></div>
+    </div>
+    <div class="tool">
+      <h3>💰 Installment Calculator</h3><p>Plan your plot or file payment schedule.</p>
+      <div class="row">
+        <div class="field"><label>Total price (PKR)</label><input id="iPrice" type="number" value="5000000"></div>
+        <div class="field"><label>Down payment %</label><input id="iDown" type="number" value="25"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Duration (years)</label><select id="iYears"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        <div class="field"><label>Plan</label><select id="iPlan"><option value="1">Monthly</option><option value="3">Quarterly</option></select></div>
+      </div>
+      <div class="result" id="iOut"></div>
+    </div>
+  </div>
+</div></section>
+
+<section ><div class="wrap">
+  <div class="sec-head"><div><div class="kicker">Why us</div><h2>Buy safely in an approved society</h2></div></div>
+  <div class="why-grid">
+    <div class="why-item"><div class="ic">✔</div><h4>LDA Verified List</h4><p>Every society comes from LDA's own approved schemes list, with its approval status and date.</p></div>
+    <div class="why-item"><div class="ic">🗺</div><h4>Maps & Naksha</h4><p>See exactly where a society is on Google Maps and view its approved layout plan.</p></div>
+    <div class="why-item"><div class="ic">⚖</div><h4>Transfer Support</h4><p>Documentation, transfer and verification handled by our team.</p></div>
+    <div class="why-item"><div class="ic">☎</div><h4>Direct Contact</h4><p>Society office numbers and websites where available, plus our advisors on WhatsApp.</p></div>
+  </div>
+</div></section>
+
+<div class="wrap" id="contact" style="margin-top:64px"><div class="cta">
+  <div><h2>Want to sell or rent out your property?</h2><p style="opacity:.9;margin-top:6px">List it free and reach serious buyers across Lahore.</p></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <button class="btn btn-gold" onclick="openPost()">+ Post Free Ad</button>
+    <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#fff" href="login.html#register">Join as Dealer</a>
+    <a class="btn" style="background:#fff;color:var(--green-d)" id="ctaWa" target="_blank" rel="noopener">WhatsApp Us</a>
+  </div>
+</div></div>
+
 <script src="data.js"></script>
 <script src="rates.js"></script>
 <script src="blocks.js"></script>
@@ -64,6 +163,67 @@ heroSkyline($("gsky"));
       <div class="ginvest"><span class="gi">${si.inv}</span><p><b>Invest in Global Real Estate</b><span>Explore development projects worldwide.</span></p><a href="category.html?c=investment">Explore Now →</a></div>`;
   });
 })();
+
+(function () {
+  const P = allProjects(); const by = {}; P.forEach(p => by[p.cc] = (by[p.cc] || 0) + 1);
+  geo("countries.json").then(C => { $("gcountries").innerHTML = POPULAR_CC.slice(0, 12).map(cc => (C || []).find(c => c.i2 === cc)).filter(Boolean).map(c => `<a class="ccard" href="country.html?c=${c.i2}"><span class="fl">${c.f}</span><span><b>${esc(c.n)}</b><small>${esc(c.cap || "")} · ${c.cur}</small></span>${by[c.i2] ? `<span class="cnt">${by[c.i2]}</span>` : ""}</a>`).join(""); });
+  const show = ["isb-", "ae-", "rwp-", "sa-", "khi-", "fsd-", "qa-", "lhr"].map(k => P.find(p => p.id.startsWith(k) && (p.ok === 1 || p.cc !== "PK"))).filter(Boolean);
+  $("gprojects").innerHTML = show.slice(0, 8).map(projectCard).join("");
+})();
+
+let tab = "soc", lp = {purpose: "buy", type: "", sort: "new"}, shown = 12;
+$("ctaWa").href = `https://wa.me/${CONFIG.whatsapp}`;
+
+$("areas").innerHTML = AREAS.map(a => { const n = SOCIETIES.filter(s => s.a === a).length;
+  return `<a class="area" href="societies.html?area=${encodeURIComponent(a)}"><div class="ic">${AREA_SHORT[a]}</div><div><b>${a}</b><small>${n} approved ${n === 1 ? "society" : "societies"}</small></div></a>` }).join("");
+$("featured").innerHTML = featuredSocieties().slice(0, 8).map(societyCard).join("");
+const cell = (g, sz) => { const r = g.r.find(x => x.s === sz && x.t === "Residential plot") || g.r.find(x => x.s.startsWith(sz) && /Residential|Developer|Pre-launch/.test(x.t)); return r ? `<b>${pkr(r.p)}</b>${fxTag(r.p)}<small style="color:var(--muted)">${esc(r.d)}</small>` : "—"; };
+$("rateTeaser").innerHTML = RATES.slice(0, 10).map(g => `<tr><td><a href="society.html?id=${g.ids[0]}" style="font-weight:600">${esc(g.g)}</a></td><td>${cell(g, "5 Marla")}</td><td>${cell(g, "10 Marla")}</td><td>${cell(g, "1 Kanal")}</td></tr>`).join("");
+
+
+
+$("pType").innerHTML = `<button class="chip on" data-v="">All</button>` + TYPES.map(t => `<button class="chip" data-v="${t}">${t}</button>`).join("");
+function chipGroup(id, key) { $(id).querySelectorAll(".chip").forEach(c => c.onclick = () => { lp[key] = c.dataset.v; lp.q = ""; lp.region = ""; syncChips(); shown = 12; renderList() }) }
+function syncChips() {
+  $("pPurpose").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.v === lp.purpose));
+  $("pType").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.v === (lp.type || "")));
+}
+chipGroup("pPurpose", "purpose"); chipGroup("pType", "type");
+$("pSort").oninput = () => { lp.sort = $("pSort").value; renderList() };
+function renderList() {
+  const s = {new: (a, b) => a.days - b.days, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, size: (a, b) => b.marla - a.marla}[lp.sort];
+  const q = (lp.q || "").toLowerCase().split(/\s+/).filter(Boolean);
+  const r = LISTINGS.filter(l => l.purpose === lp.purpose && (!lp.type || l.type === lp.type) && (!lp.region || l.region === lp.region)
+    && q.every(w => (l.area + " " + l.title).toLowerCase().includes(w))).sort((a, b) => (b.featured - a.featured) || s(a, b));
+  $("grid").innerHTML = r.length ? r.slice(0, shown).map(propertyCard).join("") : `<div class="empty"><b>No properties match.</b><br>Try another type or <a href="#" style="color:var(--green)" onclick="lp={purpose:'buy',type:'',sort:'new'};syncChips();renderList();return false">show all</a>.</div>`;
+  $("moreBtn").style.display = r.length > shown ? "" : "none";
+}
+window.onNewListing = l => { lp = {purpose: l.purpose, type: "", sort: "new"}; syncChips(); renderList(); $("listings").scrollIntoView({behavior: "smooth"}) };
+renderList();
+if (window.maplibregl) {
+  const hm = primeMap("hmap", {padLeft: 520, onExpand: () => { $("homeGlobe").classList.add("big"); $("hcta").classList.add("gone"); }});
+  $("hyes").onclick = () => hm.reveal();
+  window.primeMapOpen = id => location.href = "map.html?id=" + id;
+}
+fetchPortalListings("limit=120").then(r => { if (r.length) { LISTINGS.unshift(...r); renderList(); } });
+api("orders?banners=1").then(d => { $("banners").innerHTML = d.banners.slice(0, 3).map(bannerHTML).join("") }).catch(() => {});
+
+/* calculators */
+const UNITS = {"Marla": null, "Kanal": null, "Square Feet": 1, "Square Yards": 9, "Square Meters": 10.7639, "Acre": 43560};
+$("cFrom").innerHTML = Object.keys(UNITS).map(u => `<option>${u}</option>`).join("");
+function convert() {
+  const m = +$("cMarla").value, u = {...UNITS, Marla: m, Kanal: m * 20}, sqft = (+$("cVal").value || 0) * u[$("cFrom").value];
+  $("cOut").innerHTML = Object.keys(u).filter(k => k !== $("cFrom").value).map(k => `${k}: <b>${(sqft / u[k]).toLocaleString(undefined, {maximumFractionDigits: 2})}</b>`).join(" &nbsp;·&nbsp; ");
+}
+function installment() {
+  const P = +$("iPrice").value || 0, d = +$("iDown").value || 0, y = +$("iYears").value, p = +$("iPlan").value;
+  const down = P * d / 100, n = y * 12 / p, each = (P - down) / n;
+  $("iOut").innerHTML = `Down payment: PKR ${pkr(Math.round(down))}<big>PKR ${Math.round(each).toLocaleString("en-PK")} / ${p === 1 ? "month" : "quarter"}</big>${n} installments over ${y} year${y > 1 ? "s" : ""}`;
+}
+["cVal", "cFrom", "cMarla"].forEach(i => $(i).addEventListener("input", convert));
+["iPrice", "iDown", "iYears", "iPlan"].forEach(i => $(i).addEventListener("input", installment));
+convert(); installment();
+
 </script>
 </body>
 </html>

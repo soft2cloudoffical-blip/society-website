@@ -241,17 +241,21 @@ function layout(active) {
       <span><b>Prime<em>Society</em></b><small>One World. Every Property. One Platform.</small></span></a>
     <nav id="nav"><ul>${NAV.map(([h, t, sub]) => `<li class="${sub ? "dd" : ""}"><a href="${h}" class="${t === act ? "active" : ""}">${t}${sub ? " " + chev : ""}</a>${sub ? `<div class="ddm">${sub.map(([sh, st]) => `<a href="${sh}">${st}</a>`).join("")}</div>` : ""}</li>`).join("")}</ul></nav>
     <div class="hdr-r notranslate">
-      <label class="hsel" title="Language"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select id="langSel" aria-label="Language">${LANGS.map(([c, n]) => `<option value="${c}" data-n="${n}">${n}</option>`).join("")}</select></label>
-      <label class="hsel" title="Show prices also in"><select id="curSel" aria-label="Currency">${CURRENCIES.map(c => `<option>${c}</option>`).join("")}</select></label>
-      <a class="hicon" href="properties.html?saved=1" title="Saved properties" aria-label="Saved"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.3 4.5 7 4.5c2.1 0 3.6 1.1 5 2.8 1.4-1.7 2.9-2.8 5-2.8 3.7 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></a>
-      <button id="themeBtn" class="hicon" title="Light / dark mode">🌙</button>
+      <div class="hpref"><button class="hsel" id="prefBtn" type="button" aria-label="Language, currency and theme"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><b id="prefLang">EN</b>${chev}</button>
+        <div class="hpanel" id="prefPanel">
+          <label>Language<select id="langSel">${LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join("")}</select></label>
+          <label>Currency<select id="curSel">${CURRENCIES.map(c => `<option>${c}</option>`).join("")}</select></label>
+          <label class="hp-row">Light / dark mode<button id="themeBtn" type="button">🌙</button></label>
+        </div></div>
+      <a class="hicon" href="properties.html?saved=1" title="Saved properties" aria-label="Saved"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.3 4.5 7 4.5c2.1 0 3.6 1.1 5 2.8 1.4-1.7 2.9-2.8 5-2.8 3.7 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></a>
       <a class="hlogin" id="acctBtn" href="login.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg> Login</a>
       <a class="btn btn-gold hsign" href="login.html#register">Sign Up</a>
     </div>
     <button class="menu-btn" onclick="$('nav').classList.toggle('show')" aria-label="Menu">☰</button>
   </div></header>`);
-  { const ls = $("langSel"), short = () => [...ls.options].forEach(o => o.text = o.selected ? o.value.toUpperCase() : o.dataset.n);
-    ls.addEventListener("focus", () => [...ls.options].forEach(o => o.text = o.dataset.n)); ls.addEventListener("blur", short); setTimeout(short, 0); }
+  $("prefBtn").onclick = e => { e.stopPropagation(); $("prefPanel").classList.toggle("show"); };
+  $("prefPanel").onclick = e => e.stopPropagation(); document.addEventListener("click", () => $("prefPanel").classList.remove("show"));
+  setTimeout(() => { $("prefLang").textContent = ($("langSel").value || "en").toUpperCase(); }, 0);
   const wa = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi, I found you on " + CONFIG.name)}`;
   document.body.insertAdjacentHTML("beforeend", `
   <footer><div class="wrap"><div class="foot-grid">
@@ -479,7 +483,7 @@ function skylineFx(cv, o = {}) {
   const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
   function bake() {
-    const dark = document.documentElement.dataset.theme === "dark"; theme = dark;
+    const dark = document.documentElement.dataset.theme === "dark" || document.body.classList.contains("home"); theme = dark;
     W = host ? host.clientWidth : innerWidth; H = host ? host.clientHeight : innerHeight; HH = o.hh ? Math.round(o.hh(W, H)) : Math.round(Math.min(420, Math.max(220, H * 0.46)));
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const C = o.pal ? o.pal(dark) : dark
@@ -551,7 +555,7 @@ function skylineFx(cv, o = {}) {
     requestAnimationFrame(frame);
     if (document.hidden || now - last < 40) return; last = now;
     if (host && !host.isConnected) return;
-    if ((document.documentElement.dataset.theme === "dark") !== theme) bake();
+    if ((document.documentElement.dataset.theme === "dark" || document.body.classList.contains("home")) !== theme) bake();
     const t = (now - t0) / 1000, dark = theme;
     ctx.clearRect(0, 0, W, H);
     const y = H - HH;
