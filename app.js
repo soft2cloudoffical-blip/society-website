@@ -223,24 +223,39 @@ function openDetail(id) {
 
 /* ---------- shared layout ---------- */
 function layout(active) {
-  const nav = [["index.html","Home"],["properties.html","Properties"],["developments.html","Societies"],["category.html?c=projects","Projects"],["countries.html","Countries"],["explore.html","World Map"],["category.html?c=investment","Investment"],["overseas.html","Overseas"]];
-  const more = [["lahore.html","Lahore"],["apartments.html","Apartments"],["societies.html","Lahore Societies (LDA)"],["map.html","Lahore Map"],["rates.html","Plot Rates"],["design.html","House Designer"],["tools.html","Tools"],["guide.html","Buyer Guide"],["contact.html","Contact"],["dashboard.html","Dealers"],["login.html#register","Dealer Sign Up"]];
+  const NAV = [
+    ["index.html", "Home"],
+    ["properties.html", "Properties", [["properties.html", "All properties"], ["properties.html?purpose=buy", "For sale"], ["properties.html?purpose=rent", "For rent"], ["apartments.html", "Apartments"], ["category.html?c=commercial", "Commercial"], ["category.html?c=land", "Land & plots"], ["dashboard.html#post", "+ Post a property"]]],
+    ["developments.html", "Societies", [["developments.html", "Societies & Developments"], ["societies.html", "Lahore LDA societies"], ["map.html", "Lahore society map"], ["rates.html", "Plot rates"], ["lahore.html", "Lahore overview"]]],
+    ["category.html?c=projects", "Projects", [["category.html?c=projects", "All projects"], ["category.html?c=projects&s=New%20Housing%20Projects", "New housing projects"], ["category.html?c=projects&s=Master-Planned%20Communities", "Master-planned communities"], ["category.html?c=projects&s=Smart%20Cities", "Smart cities"], ["category.html?c=projects&s=Waterfront%20Developments", "Waterfront developments"], ["category.html?c=projects&s=Mixed-Use%20Projects", "Mixed-use projects"]]],
+    ["category.html?c=investment", "Investment", [["category.html?c=investment", "Investment opportunities"], ["overseas.html", "Overseas buyers"], ["tools.html#t7", "Rental yield calculator"], ["tools.html#t10", "Investment calculator"], ["category.html?c=hospitality", "Hotels & resorts"]]],
+    ["countries.html", "Countries", [["countries.html", "All countries"], ["explore.html", "World map"], ["country.html?c=PK", "🇵🇰 Pakistan"], ["country.html?c=AE", "🇦🇪 United Arab Emirates"], ["country.html?c=SA", "🇸🇦 Saudi Arabia"], ["country.html?c=GB", "🇬🇧 United Kingdom"], ["country.html?c=TR", "🇹🇷 Turkey"]]],
+    ["guide.html", "About", [["guide.html", "Buyer guide"], ["tools.html", "Property tools"], ["design.html", "House designer"], ["dashboard.html", "Dealer dashboard"], ["login.html#register", "Dealer sign up"]]],
+    ["contact.html", "Contact"]];
+  const GROUP = {"World Map": "Countries", "Overseas": "Investment", "Apartments": "Properties", "Lahore Map": "Societies", "Plot Rates": "Societies", "Lahore": "Societies", "Tools": "About", "Guide": "About", "House Designer": "About", "Dealers": "About"};
+  const act = GROUP[active] || active;
+  const chev = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>';
   document.body.insertAdjacentHTML("afterbegin", `
-  <div class="topbar"><div class="wrap"><span>📞 <a href="${telHref(CONFIG.phone)}">${CONFIG.phone}</a> &nbsp;|&nbsp; ✉ ${CONFIG.email}</span>
-    <span class="top-tools notranslate"><select id="langSel" aria-label="Language" title="Language">${LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join("")}</select>
-    <select id="curSel" aria-label="Currency" title="Show prices also in">${CURRENCIES.map(c => `<option>${c}</option>`).join("")}</select>
-    <button id="themeBtn" title="Light / dark mode">🌙</button></span></div></div>
-  <header><div class="wrap">
-    <a href="index.html" class="logo"><div class="logo-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>Prime<span>Society</span></a>
-    <nav id="nav"><ul>${nav.map(([h, t]) => `<li><a href="${h}" class="${t === active ? "active" : ""}">${t}</a></li>`).join("")}
-      <li class="more-li"><a href="#" onclick="this.parentNode.classList.toggle('open');return false" class="${more.some(m => m[1] === active || (active === "Tools" && m[1] === "Tools") || (active === "Guide" && m[1] === "Buyer Guide")) ? "active" : ""}">More ▾</a><div class="more-dd">${more.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</div></li></ul></nav>
-    <div class="header-cta hdr-btns"><a class="btn btn-outline" id="acctBtn" href="login.html">Login</a><button class="btn btn-primary" onclick="openPost()">+ Post Ad</button></div>
+  <header class="gh"><div class="wrap">
+    <a href="index.html" class="logo2"><svg width="46" height="42" viewBox="0 0 48 44" fill="none" stroke="#e3b54c" stroke-width="2.4" stroke-linejoin="round"><path d="M3 41h42"/><path d="M6 41V22l9-7v26"/><path d="M15 41V12l12-9 12 9v29"/><path d="M39 41V24l6 4v13"/><path d="M21 17h3M30 17h3M21 23h3M30 23h3M21 29h3M30 29h3M9 27h2M9 33h2"/><path d="M24 41v-6h6v6"/></svg>
+      <span><b>Prime<em>Society</em></b><small>One World. Every Property. One Platform.</small></span></a>
+    <nav id="nav"><ul>${NAV.map(([h, t, sub]) => `<li class="${sub ? "dd" : ""}"><a href="${h}" class="${t === act ? "active" : ""}">${t}${sub ? " " + chev : ""}</a>${sub ? `<div class="ddm">${sub.map(([sh, st]) => `<a href="${sh}">${st}</a>`).join("")}</div>` : ""}</li>`).join("")}</ul></nav>
+    <div class="hdr-r notranslate">
+      <label class="hsel" title="Language"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select id="langSel" aria-label="Language">${LANGS.map(([c, n]) => `<option value="${c}" data-n="${n}">${n}</option>`).join("")}</select></label>
+      <label class="hsel" title="Show prices also in"><select id="curSel" aria-label="Currency">${CURRENCIES.map(c => `<option>${c}</option>`).join("")}</select></label>
+      <a class="hicon" href="properties.html?saved=1" title="Saved properties" aria-label="Saved"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.3 4.5 7 4.5c2.1 0 3.6 1.1 5 2.8 1.4-1.7 2.9-2.8 5-2.8 3.7 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></a>
+      <button id="themeBtn" class="hicon" title="Light / dark mode">🌙</button>
+      <a class="hlogin" id="acctBtn" href="login.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg> Login</a>
+      <a class="btn btn-gold hsign" href="login.html#register">Sign Up</a>
+    </div>
     <button class="menu-btn" onclick="$('nav').classList.toggle('show')" aria-label="Menu">☰</button>
   </div></header>`);
+  { const ls = $("langSel"), short = () => [...ls.options].forEach(o => o.text = o.selected ? o.value.toUpperCase() : o.dataset.n);
+    ls.addEventListener("focus", () => [...ls.options].forEach(o => o.text = o.dataset.n)); ls.addEventListener("blur", short); setTimeout(short, 0); }
   const wa = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi, I found you on " + CONFIG.name)}`;
   document.body.insertAdjacentHTML("beforeend", `
   <footer><div class="wrap"><div class="foot-grid">
-    <div><a href="index.html" class="logo" style="color:#fff;margin-bottom:12px"><div class="logo-mark">⌂</div>Prime<span>Society</span></a>
+    <div><a href="index.html" class="logo2" style="margin-bottom:14px"><svg width="40" height="37" viewBox="0 0 48 44" fill="none" stroke="#e3b54c" stroke-width="2.4" stroke-linejoin="round"><path d="M3 41h42"/><path d="M6 41V22l9-7v26"/><path d="M15 41V12l12-9 12 9v29"/><path d="M39 41V24l6 4v13"/><path d="M21 17h3M30 17h3M21 23h3M30 23h3M21 29h3M30 29h3M9 27h2M9 33h2"/><path d="M24 41v-6h6v6"/></svg><span><b>Prime<em>Society</em></b></span></a>
       <p style="font-size:14px;max-width:320px">${CONFIG.tagline} Explore properties, societies and developments in 250 countries — including all ${SOCIETIES.length} LDA approved schemes of Lahore with maps and nakshas.</p></div>
     <div><h5>Areas</h5><ul>${AREAS.slice(0, 6).map(a => `<li><a href="societies.html?area=${encodeURIComponent(a)}">${a}</a></li>`).join("")}</ul></div>
     <div><h5>Explore</h5><ul><li><a href="countries.html">Countries</a></li><li><a href="developments.html">Societies &amp; Developments</a></li><li><a href="explore.html">World Map</a></li><li><a href="properties.html">All Properties</a></li><li><a href="societies.html">LDA Societies</a></li><li><a href="rates.html">Plot Rates</a></li><li><a href="tools.html">Property Tools</a></li><li><a href="guide.html">Buyer Guide</a></li><li><a href="login.html#register">Dealer Sign Up</a></li><li><a href="contact.html">Contact</a></li></ul></div>

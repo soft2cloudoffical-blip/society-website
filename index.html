@@ -10,12 +10,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-
+<body class="home">
 <section class="ghero" id="ghero"><div class="stars"></div><div id="gglobe"></div><canvas id="gsky"></canvas>
   <div class="wrap">
     <div class="ghero-in">
-      <span class="gpill">🌐 One World · Every Property · One Platform</span>
       <h1>Discover Properties.<br><em>Explore Opportunities.</em><br>Anywhere in the World.</h1>
       <div class="gtag">One World. Every Property. One Platform.</div>
     </div>
@@ -23,56 +21,11 @@
     <div class="gcats" id="gcats"></div>
   </div>
 </section>
-
-<section class="gsec" style="padding-bottom:10px"><div class="wrap">
+<section class="hsec"><div class="wrap">
   <div class="ghead"><h2>Featured Properties</h2><a href="properties.html">View All Properties →</a></div>
-  <div class="grid" id="gfeat"></div>
-</div></section>
-
-<section class="gsec" style="padding-top:26px;padding-bottom:20px"><div class="wrap">
+  <div class="fgrid" id="gfeat"></div>
   <div class="gstats" id="gstats"></div>
 </div></section>
-
-<section class="gsec"><div class="wrap">
-  <div class="ghead"><h2>Explore by Country</h2><a href="countries.html">All countries →</a></div>
-  <div class="cgrid" id="gcountries"></div>
-</div></section>
-
-<section class="gsec dark"><div class="wrap">
-  <div class="ghead"><h2>Societies &amp; Developments</h2><a href="developments.html">Open the directory →</a></div>
-  <p style="opacity:.8;margin:-10px 0 18px;max-width:780px">Housing societies, gated communities and master-planned developments from official authority lists (LDA, CDA, RDA, FDA, SBCA) and public developer information. Approval is only shown where an official source lists it.</p>
-  <div class="pgrid" id="gprojects"></div>
-</div></section>
-
-<section class="gsec"><div class="wrap">
-  <div class="gspot">
-    <div class="gspot-txt"><span class="gpill">🇵🇰 Spotlight · Lahore, Pakistan</span>
-      <h2>403 LDA approved societies, nakshas &amp; plot rates</h2>
-      <p>Every LDA approved housing scheme in Lahore with its approval status, location map, approved layout plan (naksha), block-wise plot rates and properties for sale or rent.</p>
-      <div class="gspot-stats"><div><b>403</b><span>LDA societies</span></div><div><b>329</b><span>Approved nakshas</span></div><div><b>9</b><span>Areas</span></div><div><b id="gsList">0</b><span>Properties</span></div></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><a class="btn btn-gold" href="lahore.html">Explore Lahore →</a><a class="btn btn-ghost" href="societies.html">LDA societies</a><a class="btn btn-ghost" href="map.html">Lahore map</a><a class="btn btn-ghost" href="rates.html">Plot rates</a></div>
-    </div>
-    <div class="gspot-img" id="gspotImg"></div>
-  </div>
-</div></section>
-
-<section class="gsec" style="padding-top:10px"><div class="wrap">
-  <div class="ghead"><h2>Smart Property Tools</h2><a href="tools.html">All tools →</a></div>
-  <div class="gtools">
-    <a href="tools.html#t1"><b>Area Unit Converter</b><span>Marla, Kanal, sq ft, m², acre</span></a>
-    <a href="tools.html#t4"><b>Mortgage Calculator</b><span>Monthly payment &amp; interest</span></a>
-    <a href="tools.html#t3"><b>Installment Plan</b><span>Split any price into installments</span></a>
-    <a href="tools.html#t7"><b>Rental Yield</b><span>Is the rent worth the price?</span></a>
-    <a href="overseas.html#fx"><b>Currency Converter</b><span>Prices in 24 currencies</span></a>
-    <a href="design.html"><b>House Designer</b><span>Plan, 3D model &amp; cost</span></a>
-  </div>
-</div></section>
-
-<section class="gsec dark" style="padding:40px 0"><div class="wrap gcta">
-  <div><h2>List your property, project or company</h2><p>Owners, agents and developers from any country can publish listings and development projects.</p></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" onclick="openPost()">+ Post a property</button><a class="btn btn-ghost" href="login.html#register">Join as dealer</a><a class="btn btn-ghost" href="contact.html">List a development</a></div>
-</div></section>
-
 <script src="data.js"></script>
 <script src="rates.js"></script>
 <script src="blocks.js"></script>
@@ -84,34 +37,33 @@
 <script src="global.js"></script>
 <script>
 layout("Home");
-/* ---------- global homepage ---------- */
 globalSearch($("gsearch")); catTiles($("gcats"));
-worldGlobe($("gglobe"), {zoom: innerWidth < 900 ? 0.95 : 1.6, center: [48, 24]});
-skylineFx($("gsky"), {host: $("gsky"), start: 0, speed: 10, hh: (w, h) => h, bg: "#0a1c3d", lit: "rgba(255,214,120,.95)",
-  pal: () => ({fill: "rgba(212,165,55,.10)", line: "rgba(255,214,120,.70)", win: "rgba(255,206,110,.45)", gold: "rgba(255,226,150,.9)", farF: "rgba(91,157,255,.07)", farL: "rgba(156,194,255,.28)", text: "rgba(255,215,122,.9)"})});
+worldGlobe($("gglobe"), {night: true, points: false, ocean: "#0a2452", zoom: innerWidth < 900 ? 1 : 1.75, center: [-35, 30]});
+heroSkyline($("gsky"));
 (function () {
-  const P = allProjects(), feat = [...LISTINGS.filter(l => l.gallery && l.gallery.length > 2)].sort((a, b) => b.price - a.price);
-  const pick = []; const seen = new Set(); for (const l of feat) { if (!seen.has(l.type)) { seen.add(l.type); pick.push(l); } if (pick.length === 4) break; }
-  $("gfeat").innerHTML = pick.map(propertyCard).join("");
-  typeof fetchPortalListings === "function" && fetchPortalListings().then(list => { const real = list.slice(0, 4); if (real.length) $("gfeat").innerHTML = [...real, ...pick].slice(0, 4).map(propertyCard).join(""); }).catch(() => {});
+  const P = allProjects();
+  const pick = []; const want = [l => l.type === "House" && l.purpose !== "rent", l => l.type === "Flat" && l.purpose === "rent", l => l.type === "House" && l.purpose !== "rent" && l.marla <= 12, l => l.type === "Flat" && l.highrise && l.purpose !== "rent"];
+  const pool = LISTINGS.filter(l => l.gallery && l.gallery.length > 1).sort((a, b) => b.price - a.price);
+  want.forEach(f => { const l = pool.find(x => f(x) && !pick.includes(x) && !pick.some(p => p.img === x.img)); if (l) pick.push(l); });
+  const fmt = l => CUR === "PKR" ? "PKR " + pkr(l.price) : (fxConv(l.price) ? fmtCur(fxConv(l.price)) : "PKR " + pkr(l.price));
+  const ico = {bed: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18V7M3 13h18v5M21 13a3 3 0 0 0-3-3h-8v3"/><circle cx="7" cy="10.5" r="1.6"/></svg>', bath: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M6 12V6a2 2 0 0 1 4 0"/></svg>', area: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M9 15l6-6M11 9h4v4"/></svg>'};
+  const card = l => `<div class="fcard" onclick="openDetail('${l.id}')">
+    <div class="fimg" style="background-image:url('${l.img}')"><span class="fb ${l.purpose === "rent" ? "rent" : ""}">${l.purpose === "rent" ? "For Rent" : "For Sale"}</span>
+      <button class="ffav" onclick="event.stopPropagation();toggleFav('${l.id}',this)" aria-label="Save">${favs.has(String(l.id)) ? "♥" : "♡"}</button>
+      <div class="fov"><div class="frow"><span>📍 Lahore, Pakistan</span><b>${fmt(l)}${l.purpose === "rent" ? '<small> /month</small>' : ""}</b></div><h4 title="${esc(l.area)}">${esc(l.title.split(" – ")[0])}</h4></div></div>
+    <div class="fmeta">${l.beds ? `<span>${ico.bed} ${l.beds}</span><span>${ico.bath} ${l.baths}</span>` : ""}<span>${ico.area} ${l.sqft ? l.sqft.toLocaleString() + " sqft" : (l.marla * 225).toLocaleString() + " sqft"}</span><span class="fpg">Price guide</span></div></div>`;
+  $("gfeat").innerHTML = pick.map(card).join("");
   geo("countries.json").then(C => {
-    const nCities = (C || []).reduce((a, c) => a + (c.ct || 0), 0), ccs = new Set(P.map(p => p.cc));
+    const nCities = (C || []).reduce((a, c) => a + (c.ct || 0), 0);
+    const si = {globe: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>', home: '<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 7.5-1.3 1.5L18 10.6V20h-4.5v-5.5h-3V20H6v-9.4L4.3 12 3 10.5z"/></svg>', city: '<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M3 21V9l5-3v15zm6 0V4l6 3v14zm7 0v-9l5 2v7z" opacity=".9"/></svg>', shield: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>', inv: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V12M9 20V8M14 20v-5M19 20V5"/><path d="M3 9l6-4 5 5 6-6"/></svg>'};
     $("gstats").innerHTML = `
-      <div><span class="gi">${svgI("societies", 34)}</span><p><b>${(C || []).length}</b><span>Countries &amp; territories</span></p></div>
-      <div><span class="gi">${svgI("apartments", 34)}</span><p><b>${nCities.toLocaleString()}</b><span>Cities searchable</span></p></div>
-      <div><span class="gi">${svgI("projects", 34)}</span><p><b>${P.length.toLocaleString()}</b><span>Societies &amp; projects in directory</span></p></div>
-      <div><span class="gi">${svgI("residential", 34)}</span><p><b>${ccs.size}</b><span>Countries with project data</span></p></div>
-      <div class="ginvest"><p><b>Invest in Global Real Estate</b><span>Projects &amp; investment tools. No promised returns.</span></p><a href="category.html?c=investment">Explore Now →</a></div>`;
-    const by = {}; P.forEach(p => by[p.cc] = (by[p.cc] || 0) + 1);
-    $("gcountries").innerHTML = POPULAR_CC.slice(0, 12).map(cc => C.find(c => c.i2 === cc)).filter(Boolean).map(c => `<a class="ccard" href="country.html?c=${c.i2}"><span class="fl">${c.f}</span><span><b>${esc(c.n)}</b><small>${esc(c.cap || "")} · ${c.cur}</small></span>${by[c.i2] ? `<span class="cnt">${by[c.i2]}</span>` : ""}</a>`).join("");
+      <div class="gs-in"><div><span class="gi">${si.globe}</span><p><b>${(C || []).length}</b><span>Countries</span></p></div>
+      <div><span class="gi">${si.home}</span><p><b>${P.length.toLocaleString()}</b><span>Societies &amp; Projects</span></p></div>
+      <div><span class="gi">${si.city}</span><p><b>${Math.floor(nCities / 1000)}K+</b><span>Cities</span></p></div>
+      <div><span class="gi">${si.shield}</span><p><b>5</b><span>Official Sources</span></p></div></div>
+      <div class="ginvest"><span class="gi">${si.inv}</span><p><b>Invest in Global Real Estate</b><span>Explore development projects worldwide.</span></p><a href="category.html?c=investment">Explore Now →</a></div>`;
   });
-  const show = ["isb-", "ae-", "rwp-", "sa-", "khi-", "fsd-", "qa-", "lhr"].map(k => P.find(p => p.id.startsWith(k) && (p.ok === 1 || p.cc !== "PK"))).filter(Boolean);
-  $("gprojects").innerHTML = show.slice(0, 8).map(projectCard).join("");
 })();
-$("gsList").textContent = LISTINGS.length;
-$("gspotImg").innerHTML = `<img src="${unsplash(IMG.city[0], 900)}" alt="Lahore" loading="lazy" onerror="this.remove()">`;
-
 </script>
 </body>
 </html>
-
