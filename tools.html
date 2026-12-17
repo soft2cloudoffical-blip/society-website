@@ -66,6 +66,10 @@
       <div class="field" style="margin-bottom:12px"><label>Years</label><input id="gY" type="number" value="5"></div>
       <div class="result" id="gOut"></div><p class="src">Property prices can also fall. Use past rates on the <a href="rates.html">Plot Rates</a> page as a guide.</p></div>
 
+    <div class="tool" id="t11"><h3><span class="num">11</span>Building Material Calculator</h3><p>Bricks, cement, steel, sand and crush for a grey structure. Edit the rates to today's market price.</p>
+      <div class="row"><div class="field"><label>Covered area (sq ft)</label><input id="mA" type="number" value="4000"></div><div class="field"><label>Or plot (Marla) × storeys</label><div style="display:flex;gap:6px"><input id="mM" type="number" placeholder="10"><select id="mS"><option>1</option><option selected>2</option><option>3</option></select></div></div></div>
+      <div class="tbl-wrap"><table class="rtable mat" id="mT"></table></div><div class="result" id="mOut" style="margin-top:12px"></div>
+      <p class="src">Thumb rules per sq ft of covered area. Want the full naqsha, 3D model and cost? <a href="design.html">Open the House Designer →</a></p></div>
   </div>
 </div></section>
 <script src="data.js"></script>
@@ -78,7 +82,14 @@ slider("banner", [
   {img: unsplash(IMG.build[1], 1800), kicker: "🏗 Construction", title: "How much will it cost to build your house?", text: "Grey structure plus finishing, for single, double or triple storey.", cta: [["Construction cost", "#t5"]]},
   {img: unsplash(IMG.house[5], 1800), kicker: "🏦 Finance", title: "Plan your payments before you commit", text: "Compare installment plans, bank loans and rental income.", cta: [["Home loan", "#t4"], ["Rental yield", "#t7"]]}
 ], {height: 320});
-const nm = ["Area converter", "Plot size from feet", "Installments", "Home loan", "Construction cost", "Transfer cost", "Rental yield", "Price per marla", "Budget finder", "Investment growth"];
+const MATS = [["Bricks", 50, "nos", 17], ["Cement (bags)", 0.45, "bags", 1450], ["Steel", 3.6, "kg", 255], ["Sand", 1.8, "cft", 85], ["Crush / bajri", 1.25, "cft", 160], ["Labour (grey)", 1, "sq ft", 520]];
+const mR = {};
+function mat() { if (+$("mM").value) $("mA").value = Math.round(+$("mM").value * 225 * 0.8 * +$("mS").value); const A = +$("mA").value || 0; let t = 0;
+  $("mT").innerHTML = `<thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>` + MATS.map(([n, per, u, r], i) => { const q = Math.round(per * A), rr = mR[i] ?? r; t += q * rr; return `<tr><td>${n}</td><td>${q.toLocaleString()} ${u}</td><td><input type="number" data-i="${i}" value="${rr}" style="width:80px;border:1.5px solid var(--line);border-radius:6px;padding:4px;background:var(--card);color:var(--ink)"></td><td><b>PKR ${pkr(q * rr)}</b></td></tr>`; }).join("") + "</tbody>";
+  $("mT").querySelectorAll("input").forEach(x => x.onchange = () => { mR[x.dataset.i] = +x.value || 0; mat(); });
+  $("mOut").innerHTML = `Grey structure for ${A.toLocaleString()} sq ft<big>PKR ${pkr(t)}</big>≈ PKR ${A ? Math.round(t / A).toLocaleString() : 0} per sq ft`; }
+["mA", "mM", "mS"].forEach(i => $(i).addEventListener("input", e => { if (e.target.id === "mA") $("mM").value = ""; mat(); })); mat();
+const nm = ["Area converter", "Plot size from feet", "Installments", "Home loan", "Construction cost", "Transfer cost", "Rental yield", "Price per marla", "Budget finder", "Investment growth", "Material calculator"];
 $("toolNav").innerHTML = nm.map((n, i) => `<a href="#t${i + 1}">${i + 1}. ${n}</a>`).join("");
 const v = id => +$(id).value || 0, rs = n => "PKR " + Math.round(n).toLocaleString("en-PK"), on = (ids, fn) => { ids.forEach(i => $(i).addEventListener("input", fn)); fn(); };
 const UNITS = {"Marla": null, "Kanal": null, "Square Feet": 1, "Square Yards": 9, "Square Meters": 10.7639, "Acre": 43560};

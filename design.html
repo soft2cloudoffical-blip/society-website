@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>House Designer – Instant 2D Naqsha, 3D Model, Materials & Construction Cost | PrimeSociety</title>
+<meta name="description" content="Enter your plot size and requirements to instantly get a 2D house plan (naqsha) for each floor, a 3D model, material quantities (bricks, cement, steel, sand, crush) and construction cost.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.dz{display:grid;grid-template-columns:340px 1fr;gap:22px;margin:26px auto}
+.dz .filters .field{margin-bottom:11px}
+.dz .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.plan-tabs button{border:1.5px solid var(--line);background:var(--card);border-radius:20px;padding:6px 13px;font-weight:600;font-size:13px;color:var(--ink)}
+.plan-tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+#planSvg{width:100%;height:560px;background:#fbfdfc;border-radius:12px;border:1px solid var(--line)}
+[data-theme=dark] #planSvg{background:#0f1a15}
+#view3d{width:100%;height:560px;border-radius:12px;overflow:hidden;background:linear-gradient(#cfe6f5,#eef6f0);position:relative}
+[data-theme=dark] #view3d{background:linear-gradient(#0d1b2a,#13201a)}
+.v3-btns{position:absolute;left:10px;top:10px;display:flex;gap:6px;z-index:2}
+.v3-btns button{border:none;background:rgba(255,255,255,.9);border-radius:8px;padding:6px 10px;font-weight:600;font-size:12.5px}
+.mat td:nth-child(2),.mat td:nth-child(3),.mat td:nth-child(4){text-align:right}
+.mat input{width:90px;border:1.5px solid var(--line);border-radius:7px;padding:5px 7px;text-align:right;font:inherit;background:var(--card);color:var(--ink)}
+.room-list{display:flex;flex-wrap:wrap;gap:6px}.room-list span{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:4px 10px;font-size:12.5px}
+@media(max-width:1000px){.dz{grid-template-columns:1fr}#planSvg,#view3d{height:420px}}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<div class="wrap"><div class="dz">
+  <aside class="filters" style="position:sticky;top:88px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto">
+    <h3>🏠 Your plot & requirements</h3>
+    <div class="field"><label>Plot size</label><select id="dPreset"></select></div>
+    <div class="row2"><div class="field"><label>Width (ft, front)</label><input id="dW" type="number" value="35"></div><div class="field"><label>Length (ft, depth)</label><input id="dL" type="number" value="65"></div></div>
+    <div class="row2"><div class="field"><label>Storeys</label><select id="dF"><option value="1">Single</option><option value="2" selected>Double</option><option value="3">Triple</option></select></div><div class="field"><label>Bedrooms (total)</label><input id="dB" type="number" min="1" max="10" value="5"></div></div>
+    <div class="row2"><div class="field"><label>Car porch (cars)</label><select id="dC"><option value="0">None</option><option value="1" selected>1 car</option><option value="2">2 cars</option><option value="3">3 cars</option></select></div><div class="field"><label>Front lawn</label><select id="dLawn"><option value="0">No</option><option value="1" selected>Yes</option></select></div></div>
+    <div class="row2"><div class="field"><label>Front open space (ft)</label><input id="dFront" type="number" value="15"></div><div class="field"><label>Rear open space (ft)</label><input id="dRear" type="number" value="5"></div></div>
+    <label class="check"><input type="checkbox" id="dDraw" checked> Drawing room</label>
+    <label class="check"><input type="checkbox" id="dDin" checked> Separate dining</label>
+    <label class="check"><input type="checkbox" id="dSq"> Servant quarter on roof</label>
+    <label class="check"><input type="checkbox" id="dStore" checked> Store room</label>
+    <label class="check"><input type="checkbox" id="dGuest"> Guest bedroom on ground floor</label>
+    <div class="field" style="margin-top:6px"><label>Finishing level</label><select id="dFin"><option value="2600">Standard</option><option value="3400" selected>Good</option><option value="4800">Luxury</option></select></div>
+    <p class="src">Typical layout for planning only. Your final naqsha must be drawn by an architect and approved by the society / LDA under its building bylaws (setbacks, coverage, height).</p>
+  </aside>
+
+  <div>
+    <div class="panel">
+      <h3><span>📐 2D Naqsha (floor plan)</span><span class="plan-tabs" id="floorTabs"></span></h3>
+      <svg id="planSvg" viewBox="0 0 100 100"></svg>
+      <div class="room-list" id="roomList" style="margin-top:10px"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn btn-outline btn-sm" onclick="downloadSvg()">⬇ Download naqsha (SVG)</button><button class="btn btn-outline btn-sm" onclick="window.print()">🖨 Print</button><button class="btn btn-outline btn-sm" onclick="askAI('Mere ' + $('dW').value + 'x' + $('dL').value + ' plot par ' + $('dF').selectedOptions[0].text + ' ghar ' + $('dB').value + ' bedrooms ke saath — kya mashwara hai?')">✦ Ask AI about my plan</button></div>
+    </div>
+
+    <div class="panel">
+      <h3><span>🧊 3D Model</span><small style="color:var(--muted);font-weight:500;font-size:12.5px">Drag to rotate · scroll to zoom</small></h3>
+      <div id="view3d"><div class="v3-btns"><button id="b3roof">Roof: off</button><button id="b3cut">Show all floors</button><button id="b3spin">Auto-rotate</button></div></div>
+    </div>
+
+    <div class="panel" id="cost">
+      <h3><span>🧱 Materials & construction cost</span><small style="color:var(--muted);font-weight:500;font-size:12.5px">Edit rates to today's market price</small></h3>
+      <div class="d-feats" id="areaStats"></div>
+      <div class="tbl-wrap"><table class="rtable mat"><thead><tr><th>Item</th><th>Quantity</th><th>Rate (PKR)</th><th>Amount</th></tr></thead><tbody id="matBody"></tbody></table></div>
+      <div class="result" id="costOut" style="margin-top:14px"></div>
+      <p class="src">Quantities use common Pakistani thumb rules per sq ft of covered area (grey structure). Actual quantities depend on the structural design, wall thickness and site. Rates are editable defaults — check with your supplier.</p>
+    </div>
+  </div>
+</div></div>
+
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script>
+layout("House Designer");
+slider("banner", [
+  {img: unsplash(IMG.build[0], 1800), kicker: "🏠 House Designer", title: "Apne plot ka naqsha aur 3D ghar — usi waqt", text: "Plot size aur zaroorat daalein: har floor ka 2D plan, 3D model, material aur kharcha.", cta: [["Start designing", "#planSvg"], ["Cost & materials", "#cost"]]},
+  {img: unsplash(IMG.house[7], 1800), kicker: "🧊 3D model", title: "Rotate, zoom and see every floor", cta: [["View 3D", "#view3d"]]},
+  {img: unsplash(IMG.build[1], 1800), kicker: "🧱 Bricks · cement · steel", title: "Know your material quantities before you build", cta: [["Material list", "#cost"]]}
+], {height: 300});
+
+const PRESETS = [["3 Marla", 18, 38], ["5 Marla", 25, 45], ["7 Marla", 30, 52], ["8 Marla", 30, 60], ["10 Marla", 35, 65], ["12 Marla", 40, 68], ["1 Kanal", 50, 90], ["2 Kanal", 75, 120], ["Custom", 0, 0]];
+$("dPreset").innerHTML = PRESETS.map(([n, w, l]) => `<option value="${n}">${n}${w ? ` (${w}×${l} ft)` : ""}</option>`).join(""); $("dPreset").value = "10 Marla";
+$("dPreset").onchange = () => { const p = PRESETS.find(x => x[0] === $("dPreset").value); if (p[1]) { $("dW").value = p[1]; $("dL").value = p[2];
+  const m = p[1] * p[2] / 225; $("dB").value = m < 4 ? 2 : m < 6 ? 3 : m < 11 ? 5 : m < 21 ? 6 : 7; $("dFront").value = m < 4 ? 5 : m < 6 ? 8 : m < 13 ? 15 : m < 21 ? 20 : 25; $("dRear").value = m < 6 ? 0 : 5; } update(); };
+
+/* ---------- layout engine: bands of rooms, front to back ---------- */
+const COLORS = {bed: "#e7f1fb", bath: "#dff3f1", lounge: "#fff4d9", kitchen: "#fde8e1", drawing: "#efe7fb", dining: "#fff0f4", stairs: "#e9ecef", store: "#eef0e6", lobby: "#f3f6f4", sq: "#eef0e6", terrace: "#e8f5ec"};
+function design() {
+  const W = Math.max(14, +$("dW").value || 30), L = Math.max(25, +$("dL").value || 60), F = +$("dF").value, B = Math.max(1, Math.min(10, +$("dB").value || 3));
+  const front = Math.max(0, Math.min(L * 0.4, +$("dFront").value || 0)), rear = Math.max(0, Math.min(L * 0.2, +$("dRear").value || 0));
+  const D = L - front - rear; // house depth
+  const stairW = W < 22 ? 7 : 8.5, stairD = 14;
+  // bedrooms per floor
+  const ground = $("dGuest").checked || F === 1 ? Math.max(1, F === 1 ? B : Math.min(2, Math.ceil(B / F))) : Math.max(0, Math.floor(B / F) - (W < 26 ? 1 : 0));
+  const per = []; let left = B - ground; for (let f = 1; f < F; f++) { const n = f === F - 1 ? left : Math.ceil(left / (F - f)); per.push(n); left -= n; }
+  const floors = [];
+  // ground floor
+  const g = [];
+  g.push([{n: $("dDraw").checked ? "Drawing room" : "Sitting", t: "drawing", a: 3}, {n: "Lobby", t: "lobby", a: 1.2}, {n: "Stairs", t: "stairs", fixed: stairW}]);
+  g.push([{n: "TV lounge", t: "lounge", a: 3}, ...($("dDin").checked ? [{n: "Dining", t: "dining", a: 1.8}] : []), {n: "Kitchen", t: "kitchen", a: 1.8}, ...($("dStore").checked && W >= 30 ? [{n: "Store", t: "store", a: 0.75}] : [])]);
+  if (ground > 0) { const row = []; for (let i = 0; i < ground; i++) row.push({n: ground > 1 || F === 1 ? `Bedroom ${i + 1}` : "Guest bedroom", t: "bed", a: 3, bath: true}); g.push(row.length > 3 ? row.slice(0, 3) : row); if (row.length > 3) g.push(row.slice(3)); }
+  floors.push({name: "Ground floor", bands: g});
+  let bn = ground;
+  per.forEach((n, fi) => {
+    const bands = [[{n: "Family lounge", t: "lounge", a: 2.5}, {n: "Stairs", t: "stairs", fixed: stairW}]];
+    const beds = []; for (let i = 0; i < n; i++) beds.push({n: `Bedroom ${++bn}`, t: "bed", a: 3, bath: true});
+    if (n === 0) bands.push([{n: "Open terrace", t: "terrace", a: 1}]);
+    for (let i = 0; i < beds.length; i += (W < 26 ? 2 : 3)) bands.push(beds.slice(i, i + (W < 26 ? 2 : 3)));
+    if (fi === per.length - 1 && n > 0) bands[bands.length - 1].push({n: "Kitchenette / laundry", t: "kitchen", a: 0.9});
+    floors.push({name: ["First floor", "Second floor"][fi], bands});
+  });
+  if ($("dSq").checked) floors.push({name: "Roof (mumty)", bands: [[{n: "Servant quarter", t: "sq", a: 2, bath: true}, {n: "Stairs", t: "stairs", fixed: stairW}], [{n: "Open roof", t: "terrace", a: 4}]], roof: true});
+  // geometry: band depths proportional; first band fixed so stairs align on every floor
+  floors.forEach(fl => {
+    const bands = fl.bands, firstD = Math.max(stairD, Math.min(D * 0.32, 16)), restD = D - firstD;
+    const weights = bands.slice(1).map(b => b.some(r => r.t === "bed") ? 1.25 : 1), ws = weights.reduce((a, b) => a + b, 0) || 1;
+    let y = front; fl.rooms = [];
+    bands.forEach((band, bi) => {
+      const bd = fl.roof && bi > 0 ? D - firstD : bi === 0 ? firstD : restD * weights[bi - 1] / ws;
+      const fixedW = band.filter(r => r.fixed).reduce((s, r) => s + r.fixed, 0), aw = band.filter(r => !r.fixed).reduce((s, r) => s + r.a, 0);
+      let x = 0;
+      // stairs always on the right
+      const ordered = [...band.filter(r => !r.fixed), ...band.filter(r => r.fixed)];
+      ordered.forEach(r => { const rw = r.fixed || (W - fixedW) * r.a / aw; fl.rooms.push({...r, x, y, w: rw, d: bd}); x += rw; });
+      y += bd;
+    });
+    // attached baths carved at the back corner of bedrooms
+    fl.rooms.filter(r => r.bath).forEach(r => { const bw = Math.min(r.w * 0.45, 7.5), bdp = Math.min(r.d * 0.42, 8); fl.rooms.push({n: "Bath", t: "bath", x: r.x + r.w - bw, y: r.y + r.d - bdp, w: bw, d: bdp, inner: true}); });
+  });
+  return {W, L, F, front, rear, D, floors, porch: +$("dC").value, lawn: +$("dLawn").value};
+}
+
+/* ---------- 2D SVG ---------- */
+let cur = 0, plan;
+const ft = v => { const f = Math.floor(v), i = Math.round((v - f) * 12); return i === 12 ? `${f + 1}'` : i ? `${f}'${i}"` : `${f}'`; };
+function drawPlan() {
+  const p = plan, fl = p.floors[cur], pad = 8, S = 10, w = p.W * S, h = p.L * S;
+  const svg = $("planSvg"); svg.setAttribute("viewBox", `${-pad * S / 2} ${-pad * S / 2} ${w + pad * S} ${h + pad * S}`);
+  const dark = document.documentElement.dataset.theme === "dark", ink = dark ? "#e4eee8" : "#1d2a23", wall = dark ? "#cfe0d6" : "#24352c";
+  let o = `<defs><pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${dark ? "#173a26" : "#dcefe2"}"/><path d="M2 10 l2-5 M7 11 l1-6" stroke="${dark ? "#2f6b48" : "#9fcfae"}" stroke-width="1.2"/></pattern>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="${dark ? "#1e2a24" : "#f2f2f0"}"/><line x1="0" y1="0" x2="0" y2="10" stroke="${dark ? "#3a4a42" : "#d6d6d2"}" stroke-width="3"/></pattern></defs>`;
+  o += `<rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="${ink}" stroke-dasharray="10 6" stroke-width="2"/>`;
+  if (cur === 0 && p.front > 0) {
+    const pw = p.porch ? Math.min(p.W, 10.5 * p.porch + 1) : 0;
+    if (pw) o += `<rect x="0" y="0" width="${pw * S}" height="${p.front * S}" fill="url(#hatch)" stroke="${wall}" stroke-width="1.5"/><text x="${pw * S / 2}" y="${p.front * S / 2}" class="rl" fill="${ink}">Car porch (${p.porch})</text><text x="${pw * S / 2}" y="${p.front * S / 2 + 16}" class="rd" fill="${ink}">${ft(pw)} × ${ft(p.front)}</text>`;
+    if (p.lawn && p.W - pw > 4) o += `<rect x="${pw * S}" y="0" width="${(p.W - pw) * S}" height="${p.front * S}" fill="url(#grass)" stroke="${wall}" stroke-width="1"/><text x="${(pw + (p.W - pw) / 2) * S}" y="${p.front * S / 2}" class="rl" fill="${ink}">Lawn</text>`;
+  }
+  if (p.rear > 0) o += `<rect x="0" y="${(p.L - p.rear) * S}" width="${w}" height="${p.rear * S}" fill="url(#hatch)" opacity=".6"/><text x="${w / 2}" y="${(p.L - p.rear / 2) * S + 4}" class="rd" fill="${ink}">Rear open space ${ft(p.rear)}</text>`;
+  fl.rooms.forEach(r => {
+    const X = r.x * S, Y = r.y * S, RW = r.w * S, RD = r.d * S;
+    o += `<rect x="${X}" y="${Y}" width="${RW}" height="${RD}" fill="${dark ? "#1b2a22" : COLORS[r.t] || "#f5f5f5"}" stroke="${wall}" stroke-width="${r.inner ? 2 : 4}"/>`;
+    if (r.t === "stairs") for (let i = 1; i < 10; i++) o += `<line x1="${X + 4}" x2="${X + RW - 4}" y1="${Y + RD * i / 10}" y2="${Y + RD * i / 10}" stroke="${wall}" stroke-width="1"/>`;
+    // door gap toward the front
+    if (!r.inner && r.t !== "terrace") o += `<line x1="${X + RW * 0.25}" x2="${X + RW * 0.25 + Math.min(32, RW * 0.4)}" y1="${Y}" y2="${Y}" stroke="${dark ? "#0f1a15" : "#fbfdfc"}" stroke-width="6"/>`;
+    const fs = Math.max(7, Math.min(15, RW / Math.max(6, r.n.length * 0.62)));
+    o += `<text x="${X + RW / 2}" y="${Y + RD / 2 - (r.inner ? 0 : 4)}" class="rl" font-size="${fs}" fill="${ink}">${r.n}</text>`;
+    if (!r.inner || RW > 50) o += `<text x="${X + RW / 2}" y="${Y + RD / 2 + fs}" class="rd" font-size="${fs * 0.8}" fill="${ink}">${ft(r.w)} × ${ft(r.d)}</text>`;
+  });
+  o += `<text x="${w / 2}" y="${-14}" class="rd" fill="${ink}">Front · road side · ${ft(p.W)}</text><text x="${-14}" y="${h / 2}" class="rd" fill="${ink}" transform="rotate(-90 ${-14} ${h / 2})">${ft(p.L)}</text>`;
+  o += `<g transform="translate(${w + 22},${12})"><circle r="14" fill="none" stroke="${ink}"/><path d="M0 -12 L5 4 L0 0 L-5 4Z" fill="${ink}"/><text y="30" class="rd" fill="${ink}">N</text></g>`;
+  svg.innerHTML = `<style>.rl{font:600 13px Inter,sans-serif;text-anchor:middle}.rd{font:500 11px Inter,sans-serif;text-anchor:middle;opacity:.75}</style>` + o;
+  $("roomList").innerHTML = fl.rooms.filter(r => !r.inner || r.t === "bath").map(r => `<span>${r.n} · ${ft(r.w)}×${ft(r.d)}</span>`).join("");
+}
+function downloadSvg() { const b = new Blob([$("planSvg").outerHTML.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"')], {type: "image/svg+xml"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `naqsha-${plan.W}x${plan.L}-${plan.floors[cur].name.replace(/\W+/g, "-")}.svg`; a.click(); }
+
+/* ---------- materials & cost ---------- */
+const MAT = [
+  {k: "bricks", n: "Bricks (first class)", per: 50, unit: "nos", rate: 17},
+  {k: "cement", n: "Cement (50 kg bags)", per: 0.45, unit: "bags", rate: 1450},
+  {k: "steel", n: "Steel / sariya", per: 3.6, unit: "kg", rate: 255},
+  {k: "sand", n: "Sand (Ravi + Chenab)", per: 1.8, unit: "cft", rate: 85},
+  {k: "crush", n: "Crush / bajri", per: 1.25, unit: "cft", rate: 160},
+  {k: "labour", n: "Grey structure labour", per: 1, unit: "sq ft", rate: 520},
+  {k: "plumb", n: "Plumbing & sanitary (grey)", per: 1, unit: "sq ft", rate: 230},
+  {k: "elec", n: "Electrical wiring & conduits", per: 1, unit: "sq ft", rate: 260}
+];
+const userRates = {};
+function costs() {
+  const p = plan, foot = p.W * p.D, porchA = p.porch && p.front ? Math.min(p.W, 10.5 * p.porch + 1) * p.front : 0;
+  const roofA = p.floors.filter(f => f.roof).length ? Math.min(foot, 260) : 0;
+  const covered = foot * p.F + porchA + roofA;
+  $("areaStats").innerHTML = [["Plot", `${p.W}×${p.L} ft (${(p.W * p.L / 225).toFixed(1)} Marla)`], ["Footprint", `${Math.round(foot).toLocaleString()} sq ft`], ["Covered area", `${Math.round(covered).toLocaleString()} sq ft`], ["Ground coverage", `${Math.round(foot / (p.W * p.L) * 100)}%`], ["Floors", p.floors.length], ["Bedrooms", +$("dB").value]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("");
+  let grey = 0;
+  $("matBody").innerHTML = MAT.map(m => { const q = Math.round(m.per * covered), r = userRates[m.k] ?? m.rate, amt = q * r; grey += amt;
+    return `<tr><td>${m.n}</td><td>${q.toLocaleString()} ${m.unit}${m.k === "steel" ? ` (${(q / 1000).toFixed(1)} t)` : ""}</td><td><input type="number" data-k="${m.k}" value="${r}"></td><td><b>PKR ${pkr(amt)}</b></td></tr>`; }).join("");
+  const fin = covered * +$("dFin").value;
+  $("matBody").insertAdjacentHTML("beforeend", `<tr><td><b>Grey structure total</b></td><td></td><td></td><td><b>PKR ${pkr(grey)}</b>${fxTag(grey)}</td></tr><tr><td>Finishing (tiles, paint, doors, windows, kitchen, wood work) — ${$("dFin").selectedOptions[0].text}</td><td>${Math.round(covered).toLocaleString()} sq ft</td><td>${(+$("dFin").value).toLocaleString()}/sq ft</td><td><b>PKR ${pkr(fin)}</b></td></tr>`);
+  $("matBody").querySelectorAll("input").forEach(i => i.onchange = () => { userRates[i.dataset.k] = +i.value || 0; costs(); });
+  const tot = grey + fin;
+  $("costOut").innerHTML = `Grey PKR ${pkr(grey)} + finishing PKR ${pkr(fin)}<big>PKR ${pkr(tot)}</big>≈ PKR ${Math.round(tot / covered).toLocaleString()} per sq ft · ${fxTag(tot).replace(/<[^>]+>/g, "") || ""}`;
+}
+
+/* ---------- 3D (three.js) ---------- */
+let three = null;
+function build3d() { if (three) three.rebuild(plan); }
+function update() { plan = design(); if (cur >= plan.floors.length) cur = 0;
+  $("floorTabs").innerHTML = plan.floors.map((f, i) => `<button class="${i === cur ? "on" : ""}" data-i="${i}">${f.name}</button>`).join("");
+  $("floorTabs").querySelectorAll("button").forEach(b => b.onclick = () => { cur = +b.dataset.i; update(); if (three) three.focus(cur); });
+  drawPlan(); costs(); build3d(); }
+["dW", "dL", "dF", "dB", "dC", "dLawn", "dFront", "dRear", "dDraw", "dDin", "dSq", "dStore", "dGuest", "dFin"].forEach(i => $(i).addEventListener("input", () => { if (["dW", "dL"].includes(i)) $("dPreset").value = "Custom"; update(); }));
+update();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+const el = document.getElementById("view3d");
+const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true}); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true;
+el.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, 0.5, 2000);
+const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.49;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95; renderer.outputColorSpace = THREE.SRGBColorSpace;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9fb4a6, 1.7)); scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+const sun = new THREE.DirectionalLight(0xfff4e0, 2.8); sun.position.set(-60, 120, 80); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left: -120, right: 120, top: 120, bottom: -120}); scene.add(sun);
+let group = new THREE.Group(); scene.add(group);
+let roofOn = false, showAll = true, focusF = 0, spin = false, last = null;
+const M = c => new THREE.MeshStandardMaterial({color: c, roughness: .85});
+const wallM = M(0xeadfcc), wallIn = M(0xd9cdb8), slabM = M(0xd9d4cb), plotM = M(0xb9d7a8), roadM = M(0x6f7672), porchM = M(0xc9c4bb), glassM = new THREE.MeshStandardMaterial({color: 0x8fb8d8, roughness: .1, metalness: .3, transparent: true, opacity: .7});
+const floorCols = {bed: 0xd6e6f5, bath: 0xcdeae6, lounge: 0xf3e3bd, kitchen: 0xf2d3c8, drawing: 0xe0d4f2, dining: 0xf4d9e1, stairs: 0xcfd4d8, store: 0xdfe2d3, lobby: 0xe7ece9, sq: 0xdfe2d3, terrace: 0xcfe7d6};
+function box(w, h, d, m, x, y, z) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; group.add(b); return b; }
+function rebuild(p) {
+  last = p; scene.remove(group); group.traverse(o => o.geometry && o.geometry.dispose()); group = new THREE.Group(); scene.add(group);
+  const H = 10.5, T = 0.75, ox = -p.W / 2, oz = -p.L / 2;
+  box(p.W + 40, 0.4, p.L + 40, plotM, 0, -0.2, 0);
+  box(p.W + 40, 0.42, 24, roadM, 0, -0.19, oz - 12);
+  if (p.porch && p.front) { const pw = Math.min(p.W, 10.5 * p.porch + 1); box(pw, 0.3, p.front, porchM, ox + pw / 2, 0.15, oz + p.front / 2);
+    for (let i = 0; i < p.porch; i++) { const car = new THREE.Group(); const bd = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 13), M([0xb22222, 0x2f4f6f, 0xdddddd][i % 3])); bd.position.y = 2; bd.castShadow = true; car.add(bd);
+      const tp = new THREE.Mesh(new THREE.BoxGeometry(5.4, 2, 7), glassM); tp.position.set(0, 4.4, -0.5); car.add(tp); car.position.set(ox + 5.5 + i * 10.5, 0, oz + p.front / 2); group.add(car); } }
+  // boundary wall
+  const bw = 0.6, bh = 5; box(p.W, bh, bw, wallIn, 0, bh / 2, oz + p.L - bw / 2); box(bw, bh, p.L, wallIn, ox + bw / 2, bh / 2, 0); box(bw, bh, p.L, wallIn, ox + p.W - bw / 2, bh / 2, 0);
+  const visible = showAll ? p.floors.length : focusF + 1;
+  p.floors.forEach((fl, fi) => {
+    if (fi >= visible) return;
+    const y0 = fi * H, roofF = fl.roof;
+    // slab
+    if (!roofF) box(p.W, 0.5, p.D, slabM, 0, y0 + 0.25, oz + p.front + p.D / 2);
+    fl.rooms.forEach(r => {
+      const cx = ox + r.x + r.w / 2, cz = oz + r.y + r.d / 2;
+      if (roofF && r.t === "terrace") return;
+      box(r.w - 0.2, 0.08, r.d - 0.2, M(floorCols[r.t] || 0xeeeeee), cx, y0 + 0.55, cz);
+      const wm = r.inner ? wallIn : wallM, h = r.inner ? H * 0.8 : H;
+      // back & sides
+      box(r.w, h, T, wm, cx, y0 + h / 2, oz + r.y + r.d - T / 2);
+      box(T, h, r.d, wm, ox + r.x + T / 2, y0 + h / 2, cz);
+      box(T, h, r.d, wm, ox + r.x + r.w - T / 2, y0 + h / 2, cz);
+      // front wall with door gap
+      const gap = Math.min(3.5, r.w * 0.35), gx = r.x + r.w * 0.25;
+      const lw = gx - r.x, rw = r.w - lw - gap;
+      if (lw > 0.1) box(lw, h, T, wm, ox + r.x + lw / 2, y0 + h / 2, oz + r.y + T / 2);
+      if (rw > 0.1) box(rw, h, T, wm, ox + gx + gap + rw / 2, y0 + h / 2, oz + r.y + T / 2);
+      box(gap, h - 7.5, T, wm, ox + gx + gap / 2, y0 + 7.5 + (h - 7.5) / 2, oz + r.y + T / 2);
+      if (r.t === "stairs") for (let s = 0; s < 14; s++) box(r.w - 1.5, H / 14, r.d / 14, slabM, cx, y0 + (s + .5) * H / 14, oz + r.y + (s + .5) * r.d / 14);
+    });
+    // front facade windows
+    const fz = oz + p.front - 0.05; for (let wx = 3; wx < p.W - 3; wx += 9) box(4.5, 4.5, 0.3, glassM, ox + wx + 2.2, y0 + 5.5, fz + 0.4);
+  });
+  if (roofOn) { const top = Math.min(p.floors.filter(f => !f.roof).length, visible) * H; box(p.W + 1, 0.8, p.D + 1, slabM, 0, top + 0.4, oz + p.front + p.D / 2); box(p.W, 3, 0.5, wallM, 0, top + 2, oz + p.front); }
+  const span = Math.max(p.W, p.L);
+  if (!rebuild.done) { cam.position.set(span * 1.0, span * 0.95, -span * 1.25); ctl.target.set(0, p.F * 4, 0); rebuild.done = true; }
+}
+function resize() { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+(function loop() { requestAnimationFrame(loop); if (spin) { const a = 0.004, x = cam.position.x, z = cam.position.z; cam.position.x = x * Math.cos(a) - z * Math.sin(a); cam.position.z = x * Math.sin(a) + z * Math.cos(a); } ctl.update(); renderer.render(scene, cam); })();
+document.getElementById("b3roof").onclick = e => { roofOn = !roofOn; e.target.textContent = "Roof: " + (roofOn ? "on" : "off"); rebuild(last); };
+document.getElementById("b3cut").onclick = e => { showAll = !showAll; e.target.textContent = showAll ? "Show all floors" : "Selected floor only"; rebuild(last); };
+document.getElementById("b3spin").onclick = e => { spin = !spin; e.target.textContent = spin ? "Stop rotating" : "Auto-rotate"; };
+window.three = three = {rebuild, focus(i) { focusF = i; if (!showAll) rebuild(last); }};
+three.rebuild(plan);
+</script>
+</body>
+</html>

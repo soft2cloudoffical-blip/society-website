@@ -124,7 +124,7 @@ const rg = rateGroup(s);
 if (rg) {
   $("rates").innerHTML = `<p style="font-size:13.5px;color:var(--muted);margin-bottom:12px">Average market prices for <b>${esc(rg.g)}</b>. Corner, park-facing and main-boulevard plots usually cost more.</p>
   <div class="tbl-wrap"><table class="rtable"><thead><tr><th>Plot size</th><th>Type</th><th>Price (PKR)</th><th>As of</th></tr></thead><tbody>
-  ${rg.r.map(x => `<tr><td>${esc(x.s)}</td><td>${esc(x.t)}</td><td><b>${pkr(x.p)}</b></td><td>${esc(x.d)}</td></tr>`).join("")}</tbody></table></div>
+  ${rg.r.map(x => `<tr><td>${esc(x.s)}</td><td>${esc(x.t)}</td><td><b>${pkr(x.p)}</b>${fxTag(x.p)}</td><td>${esc(x.d)}</td></tr>`).join("")}</tbody></table></div>
   <div class="src">Sources: ${rg.src.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(" · ")} (Zameen.com price index & developer payment plans). Prices change every month — confirm before buying.</div>`;
 } else {
   $("rates").innerHTML = `<div class="no-naksha">💰<br><b>Current plot rates for this society are not published online.</b><br>Smaller and cooperative schemes trade mostly through local dealers. Ask our advisor for today's rate.<br><a class="btn btn-wa btn-sm" style="margin-top:12px;width:auto" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Assalam o Alaikum, please share current plot rates in " + s.n + ", Lahore.")}">Ask rate on WhatsApp</a></div>`;
@@ -132,7 +132,7 @@ if (rg) {
 
 /* block-wise rates */
 const brS = BLOCK_RATES[s.id];
-if (brS) $("rates").insertAdjacentHTML("beforeend", `<h4 style="margin:18px 0 8px">🧱 Block / sector-wise average plot price</h4><div class="tbl-wrap"><table class="rtable"><thead><tr><th>Block / sector</th><th>Average plot price</th></tr></thead><tbody>${brS.blocks.map(([b, p]) => `<tr><td>${esc(b)}</td><td><b>${pkr(p)}</b></td></tr>`).join("")}</tbody></table></div><div class="src">Average of all plot sizes listed in each block (Zameen.com price index) · <a href="${brS.src}" target="_blank" rel="noopener">source</a></div>`);
+if (brS) $("rates").insertAdjacentHTML("beforeend", `<h4 style="margin:18px 0 8px">🧱 Block / sector-wise average plot price</h4><div class="tbl-wrap"><table class="rtable"><thead><tr><th>Block / sector</th><th>Average plot price</th></tr></thead><tbody>${brS.blocks.map(([b, p]) => `<tr><td>${esc(b)}</td><td><b>${pkr(p)}</b>${fxTag(p)}</td></tr>`).join("")}</tbody></table></div><div class="src">Average of all plot sizes listed in each block (Zameen.com price index) · <a href="${brS.src}" target="_blank" rel="noopener">source</a></div>`);
 if (s.g) $("gmLink").insertAdjacentHTML("afterend", ` · <a href="map.html?id=${s.id}" style="color:var(--green);font-weight:600">See on Lahore societies map →</a>`);
 
 /* sample gallery */

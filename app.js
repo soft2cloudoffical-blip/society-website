@@ -156,16 +156,40 @@ function pkr(n) {
 }
 let userListings = store.get("ps_user", []);
 let favs = new Set(store.get("ps_favs", []).map(String));
-const LISTINGS = seedListings();
+function seedApartments() {
+  const socs = ["Bahria Town Sector A, B, C","Lake City Bella Vista Housing Scheme (revised)","Central Park Phase-II Housing Scheme","Etihad Town Housing Scheme","Eden Abad Housing Scheme","Valencia Town Ph-I-IV","Izmir Town PH-I","Al-Kabir Town","Bahria Orchards Phase-I","Formanites Housing Phase-I & II","Pak Arab Housing Scheme","WAPDA Employees Cooperative Housing Society Phase-I"].map(n => SOCIETIES.find(s => s.n === n)).filter(Boolean);
+  const out = []; let id = 1;
+  socs.forEach((soc, si) => { for (let k = 0; k < 4; k++) {
+    const r = rng(soc.id * 71 + k * 313 + 11);
+    const beds = pick(r, [0, 1, 1, 2, 2, 2, 3, 3, 4]), sqft = beds === 0 ? 420 + Math.round(r() * 160) : beds === 1 ? 650 + Math.round(r() * 250) : beds === 2 ? 1000 + Math.round(r() * 350) : beds === 3 ? 1450 + Math.round(r() * 450) : 2100 + Math.round(r() * 700);
+    const floors = pick(r, [8, 10, 12, 14, 16, 20, 24]), floor = 1 + Math.floor(r() * (floors - 1)), ready = r() < 0.55, purpose = ready && r() < 0.35 ? "rent" : "buy";
+    const psf = (si < 6 ? 21000 : 15000) + r() * 12000 + floor * 120;
+    let price = sqft * psf; if (!ready) price *= 0.82; if (purpose === "rent") price = sqft * (75 + r() * 55);
+    price = purpose === "rent" ? Math.round(price / 5000) * 5000 : Math.round(price / 100000) * 100000;
+    const view = pick(r, ["park view", "boulevard view", "golf view", "city view", "corner unit", "lake view", "pool view"]);
+    const label = beds === 0 ? "Studio" : beds + " Bed";
+    const g = [r() < 0.25 ? img("flat", Math.floor(r() * 9)) : img("interior", soc.id * 3 + k * 5), ...[0, 1, 2].map(i => img("interior", Math.floor(r() * 99) + i * 7)), img("flat", k)];
+    const ag = AGENTS[Math.floor(r() * AGENTS.length)];
+    const amen = ["Lifts", "Backup generator", "Basement parking", "24/7 security & CCTV", "Fire safety system"].concat(r() < 0.6 ? ["Gym"] : [], r() < 0.45 ? ["Swimming pool"] : [], r() < 0.5 ? ["Rooftop terrace"] : [], r() < 0.6 ? ["Mosque in building"] : [], r() < 0.5 ? ["Kids play area"] : []);
+    const plan = ready ? null : {down: pick(r, [20, 25, 30]), years: pick(r, [2, 3, 4]), handover: 2027 + Math.floor(r() * 3)};
+    out.push({id: "a" + id++, sample: true, highrise: true, purpose, type: "Flat", soc: soc.id, area: soc.n, region: soc.a, block: pick(r, BLOCKS.slice(0, 12)), marla: +(sqft / 225).toFixed(2), sqft, floor, floors, ready, plan, price, beds, baths: Math.max(1, beds + (r() < 0.5 ? 1 : 0)),
+      title: `${label} ${ready ? "Ready" : "Under-Construction"} Apartment – ${floor}${["th","st","nd","rd"][(floor % 10 > 3 || [11,12,13].includes(floor % 100)) ? 0 : floor % 10]} Floor, ${view}`,
+      img: g[0], gallery: [...new Set(g)], featured: r() < 0.08, days: Math.floor(r() * 25),
+      desc: `${label} ${sqft.toLocaleString()} sq ft apartment on floor ${floor} of a ${floors}-storey high-rise in ${soc.n}, Lahore — ${view}. ${ready ? "Ready to move with possession." : `Booking on installments: ${plan.down}% down payment, balance over ${plan.years} years, expected handover ${plan.handover}.`} Amenities: ${amen.join(", ")}. Ask for the building plan approval and NOC before booking.`,
+      features: [`${sqft.toLocaleString()} sq ft`, `Floor ${floor} of ${floors}`, ready ? "Ready / possession" : "Under construction", view[0].toUpperCase() + view.slice(1), ...amen], agent: AGENTS.indexOf(ag), phone: "0" + CONFIG.whatsapp.slice(2), owner: ag.a, dealer: ag.n});
+  } });
+  return out;
+}
+const LISTINGS = [...seedListings(), ...seedApartments()];
 
 function propertyCard(l) {
   const badge = (l.featured ? '<span class="badge gold">★ Featured</span>' : l.purpose === "rent" ? '<span class="badge rent">For Rent</span>' : l.type === "File" ? '<span class="badge">File</span>' : '<span class="badge">For Sale</span>') + (l.portal ? '' : '<span class="badge sample">Sample</span>');
   return `<div class="card" onclick="openDetail('${l.id}')">
     <div class="img"><img src="${l.img}" alt="${esc(l.title)}" loading="lazy" onerror="this.style.display='none'">${badge}
       <button class="fav ${favs.has(String(l.id)) ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${l.id}',this)" aria-label="Save">${favs.has(String(l.id)) ? "♥" : "♡"}</button></div>
-    <div class="body"><div class="price"><small>PKR</small> ${pkr(l.price)}${l.purpose === "rent" ? ' <small>/ month</small>' : ""}</div>
+    <div class="body"><div class="price"><small>PKR</small> ${pkr(l.price)}${l.purpose === "rent" ? ' <small>/ month</small>' : ""}${fxTag(l.price)}</div>
       <h4>${esc(l.title)}</h4><div class="loc">📍 ${esc(l.area)}, Lahore</div>
-      <div class="meta"><span>📐 ${sizeTxt(l.marla)}</span>${l.beds ? `<span>🛏 ${l.beds}</span><span>🛁 ${l.baths}</span>` : `<span>🏷 ${l.type}</span>`}<span style="margin-left:auto">${l.days === 0 ? "Today" : l.days + "d ago"}</span></div>
+      <div class="meta"><span>📐 ${l.sqft ? l.sqft.toLocaleString() + " sq ft" : sizeTxt(l.marla)}</span>${l.beds ? `<span>🛏 ${l.beds}</span><span>🛁 ${l.baths}</span>` : `<span>🏷 ${l.type}</span>`}<span style="margin-left:auto">${l.days === 0 ? "Today" : l.days + "d ago"}</span></div>
     </div></div>`;
 }
 function toggleFav(id, btn) {
@@ -199,13 +223,18 @@ function openDetail(id) {
 
 /* ---------- shared layout ---------- */
 function layout(active) {
-  const nav = [["index.html","Home"],["properties.html","Properties"],["societies.html","Societies"],["map.html","Map"],["rates.html","Plot Rates"],["tools.html","Tools"],["guide.html","Buyer Guide"],["dashboard.html","Dealers"],["contact.html","Contact"]];
+  const nav = [["index.html","Home"],["properties.html","Properties"],["apartments.html","Apartments"],["societies.html","Societies"],["map.html","Map"],["rates.html","Plot Rates"],["overseas.html","Overseas"],["design.html","House Designer"]];
+  const more = [["tools.html","Tools"],["guide.html","Buyer Guide"],["contact.html","Contact"],["dashboard.html","Dealers"],["login.html#register","Dealer Sign Up"]];
   document.body.insertAdjacentHTML("afterbegin", `
-  <div class="topbar"><div class="wrap"><span>📞 <a href="${telHref(CONFIG.phone)}">${CONFIG.phone}</a> &nbsp;|&nbsp; ✉ ${CONFIG.email}</span><span>Mon – Sat: 9:00 AM – 7:00 PM</span></div></div>
+  <div class="topbar"><div class="wrap"><span>📞 <a href="${telHref(CONFIG.phone)}">${CONFIG.phone}</a> &nbsp;|&nbsp; ✉ ${CONFIG.email}</span>
+    <span class="top-tools notranslate"><select id="langSel" aria-label="Language" title="Language">${LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join("")}</select>
+    <select id="curSel" aria-label="Currency" title="Show prices also in">${CURRENCIES.map(c => `<option>${c}</option>`).join("")}</select>
+    <button id="themeBtn" title="Light / dark mode">🌙</button></span></div></div>
   <header><div class="wrap">
     <a href="index.html" class="logo"><div class="logo-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>Prime<span>Society</span></a>
-    <nav id="nav"><ul>${nav.map(([h, t]) => `<li><a href="${h}" class="${t === active ? "active" : ""}">${t}</a></li>`).join("")}</ul></nav>
-    <div class="header-cta hdr-btns"><a class="btn btn-outline" id="acctBtn" href="login.html">Dealer Login</a><button class="btn btn-primary" onclick="openPost()">+ Post Ad</button></div>
+    <nav id="nav"><ul>${nav.map(([h, t]) => `<li><a href="${h}" class="${t === active ? "active" : ""}">${t}</a></li>`).join("")}
+      <li class="more-li"><a href="#" onclick="this.parentNode.classList.toggle('open');return false" class="${more.some(m => m[1] === active || (active === "Tools" && m[1] === "Tools") || (active === "Guide" && m[1] === "Buyer Guide")) ? "active" : ""}">More ▾</a><div class="more-dd">${more.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</div></li></ul></nav>
+    <div class="header-cta hdr-btns"><a class="btn btn-outline" id="acctBtn" href="login.html">Login</a><button class="btn btn-primary" onclick="openPost()">+ Post Ad</button></div>
     <button class="menu-btn" onclick="$('nav').classList.toggle('show')" aria-label="Menu">☰</button>
   </div></header>`);
   const wa = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi, I found you on " + CONFIG.name)}`;
@@ -237,6 +266,7 @@ function layout(active) {
   <datalist id="socList">${SOCIETIES.map(s => `<option value="${esc(s.n)}">`).join("")}</datalist>
   <div class="toast" id="toast"></div>`);
   $("postForm").addEventListener("submit", submitPost);
+  initGlobal();
   document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open") }));
   document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")) });
 }
@@ -374,3 +404,70 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
     try { rec.start(); } catch (e) { vmsg("Mic start nahi hua"); }
   };
 })();
+
+/* ---------- theme, language, currency, animated background ---------- */
+const LANGS = [["en","🌐 English"],["ur","اردو Urdu"],["pa","ਪੰਜਾਬੀ Punjabi"],["ar","العربية Arabic"],["fa","فارسی Persian"],["hi","हिन्दी Hindi"],["zh-CN","中文 Chinese"],["tr","Türkçe"],["fr","Français"],["de","Deutsch"],["es","Español"],["it","Italiano"],["nl","Nederlands"],["no","Norsk"],["sv","Svenska"],["da","Dansk"],["ru","Русский"],["ms","Bahasa Melayu"],["id","Bahasa Indonesia"],["ja","日本語"],["ko","한국어"],["pt","Português"]];
+const CURRENCIES = ["PKR","USD","GBP","EUR","AED","SAR","QAR","KWD","OMR","BHD","CAD","AUD","NZD","NOK","SEK","DKK","CHF","TRY","MYR","SGD","CNY","JPY","HKD","ZAR"];
+const CUR_SYM = {USD:"US$",GBP:"£",EUR:"€",AED:"AED ",SAR:"SAR ",QAR:"QAR ",KWD:"KWD ",OMR:"OMR ",BHD:"BHD ",CAD:"C$",AUD:"A$",NZD:"NZ$",NOK:"NOK ",SEK:"SEK ",DKK:"DKK ",CHF:"CHF ",TRY:"₺",MYR:"RM ",SGD:"S$",CNY:"¥",JPY:"¥",HKD:"HK$",ZAR:"R "};
+const FALLBACK_FX = {USD:.003619,GBP:.002834,EUR:.003385,AED:.013283,SAR:.013564,QAR:.01317,KWD:.00111,OMR:.00139,BHD:.00136,CAD:.005235,AUD:.005656,NZD:.0063,NOK:.039,SEK:.036,DKK:.0253,CHF:.0032,TRY:.15,MYR:.016,SGD:.0048,CNY:.026,JPY:.55,HKD:.028,ZAR:.066};
+let CUR = store.get("ps_cur", "PKR"), FX = store.get("ps_fx", null);
+function fxConv(n, cur = CUR) { const r = (FX && FX.rates && FX.rates[cur]) || FALLBACK_FX[cur]; return r ? n * r : null; }
+function fmtCur(v, cur = CUR) { const s = CUR_SYM[cur] || cur + " "; return s + (v >= 1e6 ? (v / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M" : v >= 1e4 ? Math.round(v / 1e3) + "k" : Math.round(v).toLocaleString()); }
+function fxTag(n) { if (CUR === "PKR" || !n) return ""; const v = fxConv(n); return v ? `<span class="fx">≈ ${fmtCur(v)}</span>` : ""; }
+async function loadFx() {
+  if (FX && Date.now() - FX.t < 12 * 3600e3) return;
+  try { const d = await (await fetch("https://open.er-api.com/v6/latest/PKR")).json(); if (d.result === "success") { FX = {t: Date.now(), rates: d.rates, upd: d.time_last_update_utc}; store.set("ps_fx", FX); } } catch (e) {}
+}
+function applyTheme(t) { document.documentElement.dataset.theme = t; const b = document.getElementById("themeBtn"); if (b) b.textContent = t === "dark" ? "☀️" : "🌙"; }
+function initGlobal() {
+  applyTheme(store.get("ps_theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  $("themeBtn").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; store.set("ps_theme", t); applyTheme(t); };
+  $("curSel").value = CUR; $("curSel").onchange = () => { CUR = $("curSel").value; store.set("ps_cur", CUR); loadFx().then(() => location.reload()); };
+  loadFx();
+  const m = document.cookie.match(/googtrans=\/en\/([^;]+)/); $("langSel").value = m ? decodeURIComponent(m[1]) : "en";
+  $("langSel").onchange = () => { const l = $("langSel").value, exp = l === "en" ? "Thu, 01 Jan 1970 00:00:00 GMT" : "Fri, 31 Dec 2032 23:59:59 GMT";
+    document.cookie = `googtrans=/en/${l};expires=${exp};path=/`; document.cookie = `googtrans=/en/${l};expires=${exp};path=/;domain=.${location.hostname}`; location.reload(); };
+  if (m && m[1] !== "en") {
+    document.documentElement.dir = ["ur", "ar", "fa"].includes(m[1]) ? "rtl" : "ltr";
+    document.body.insertAdjacentHTML("beforeend", '<div id="google_translate_element"></div>');
+    window.gtInit = () => new google.translate.TranslateElement({pageLanguage: "en", autoDisplay: false}, "google_translate_element");
+    const s = document.createElement("script"); s.src = "https://translate.google.com/translate_a/element.js?cb=gtInit"; document.body.appendChild(s);
+  }
+  startBgFx();
+}
+function startBgFx() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = document.createElement("canvas"); cv.id = "bgfx"; document.body.prepend(cv);
+  const ctx = cv.getContext("2d"); let W, H, dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener("resize", size);
+  const P = 46, ROAD = 18, BX = 5, BY = 3; // plot size, road width, plots per block
+  const blockW = BX * P + ROAD, blockH = BY * P + ROAD;
+  const hash = (x, y) => { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967296; };
+  let t0 = performance.now(), last = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden || now - last < 40) return; last = now;
+    const t = (now - t0) / 1000, dark = document.documentElement.dataset.theme === "dark";
+    const ox = (t * 9) % blockW, oy = (t * 5) % blockH;
+    ctx.clearRect(0, 0, W, H);
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.38); ctx.translate(-W, -H);
+    const line = dark ? "rgba(127,224,176,.13)" : "rgba(10,122,79,.10)", fill = dark ? "rgba(127,224,176,.06)" : "rgba(10,122,79,.045)", gold = dark ? "rgba(255,215,122,.16)" : "rgba(201,154,46,.13)";
+    ctx.lineWidth = 1;
+    const cols = Math.ceil(2 * W / blockW) + 3, rows = Math.ceil(2 * H / blockH) + 3;
+    for (let bx = -1; bx < cols; bx++) for (let by = -1; by < rows; by++) {
+      const gx = bx + Math.floor(t * 9 / blockW), gy = by + Math.floor(t * 5 / blockH);
+      const x0 = bx * blockW - ox, y0 = by * blockH - oy;
+      for (let i = 0; i < BX; i++) for (let j = 0; j < BY; j++) {
+        const x = x0 + i * P, y = y0 + j * P, h = hash(gx * 7 + i, gy * 5 + j);
+        const pulse = 0.5 + 0.5 * Math.sin(t * 0.8 + h * 40);
+        if (h > 0.86) { ctx.fillStyle = gold; ctx.globalAlpha = 0.35 + 0.65 * pulse; ctx.fillRect(x + 3, y + 3, P - 6, P - 6); ctx.globalAlpha = 1; }
+        else if (h > 0.55) { ctx.fillStyle = fill; ctx.fillRect(x + 3, y + 3, P - 6, P - 6); }
+        ctx.strokeStyle = line; ctx.strokeRect(x + 3, y + 3, P - 6, P - 6);
+        if (h > 0.93) { ctx.strokeStyle = gold; ctx.beginPath(); ctx.moveTo(x + 10, y + P - 12); ctx.lineTo(x + P / 2, y + 10 + 6 * (1 - pulse)); ctx.lineTo(x + P - 10, y + P - 12); ctx.stroke(); }
+      }
+    }
+    ctx.restore();
+  }
+  requestAnimationFrame(frame);
+}

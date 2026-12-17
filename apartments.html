@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apartments & High-Rise Flats in Lahore – Ready and on Installments | PrimeSociety</title>
+<meta name="description" content="Studio, 1, 2, 3 and 4 bed apartments in high-rise buildings across Lahore's LDA approved societies. Ready and under-construction flats on installments, with a buyer checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="banner"></div>
+<section style="padding-top:30px"><div class="wrap"><div class="layout">
+  <aside class="filters">
+    <h3>Find an apartment</h3>
+    <div class="field"><label>Purpose</label><div class="chips" id="aPurpose"><button class="chip on" data-v="buy">Buy</button><button class="chip" data-v="rent">Rent</button></div></div>
+    <div class="field"><label>Bedrooms</label><div class="chips" id="aBeds"><button class="chip on" data-v="">Any</button><button class="chip" data-v="0">Studio</button><button class="chip" data-v="1">1</button><button class="chip" data-v="2">2</button><button class="chip" data-v="3">3</button><button class="chip" data-v="4">4+</button></div></div>
+    <div class="field"><label>Status</label><select id="aStatus"><option value="">Ready & under construction</option><option value="ready">Ready to move</option><option value="uc">Under construction (installments)</option></select></div>
+    <div class="field"><label>Floor</label><select id="aFloor"><option value="">Any floor</option><option value="1-4">Low (1–4)</option><option value="5-12">Middle (5–12)</option><option value="13-99">High (13+)</option></select></div>
+    <div class="field"><label>Society</label><input id="aq" list="socList" placeholder="Any society"></div>
+    <div class="field"><label>Max price (PKR)</label><input id="aMax" type="number" placeholder="e.g. 30000000"></div>
+    <button class="btn btn-outline" style="width:100%" onclick="resetA()">Reset</button>
+  </aside>
+  <div>
+    <div class="toolbar"><b id="aCount"></b><select id="aSort"><option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="psf">Cheapest per sq ft</option><option value="floor">Highest floor</option></select></div>
+    <div class="grid" id="aGrid"></div>
+    <div class="more"><button class="btn btn-outline" id="aMore" onclick="shownA+=12;renderA(false)">Show more</button></div>
+
+    <div class="panel guide" style="margin-top:30px">
+      <h2 style="margin-top:0">🏢 Before you book a high-rise apartment</h2>
+      <ol class="steps">
+        <li><b>Building plan approval:</b> ask for the approved building plan and the authority's NOC for the high-rise (number of floors must match the approval).</li>
+        <li><b>Developer's land title:</b> the plot the tower stands on should be in the developer's name inside an approved society.</li>
+        <li><b>Construction progress:</b> visit the site; compare the floors actually built with the payment schedule. Pay installments against progress.</li>
+        <li><b>Agreement terms:</b> handover date, penalty for delay, exact unit number, carpet vs covered area, parking allocation and refund policy.</li>
+        <li><b>Monthly maintenance:</b> ask the per-sq-ft maintenance charge, generator and lift running costs.</li>
+        <li><b>Safety:</b> fire exits, fire alarms and extinguishers, stair pressurisation, structural design by a registered engineer.</li>
+        <li><b>Ownership papers:</b> allotment letter now, and sub-lease / transfer deed after completion. Get the completion certificate before final payment if possible.</li>
+      </ol>
+      <p class="src">General guidance — check current rules with the approving authority and a property lawyer.</p>
+    </div>
+  </div>
+</div></div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="portal.js"></script>
+<script>
+layout("Apartments");
+slider("banner", [
+  {img: unsplash(IMG.flat[0], 1800), kicker: "🏢 High-rise living", title: "Apartments in Lahore's best gated societies", text: "Studios to 4-bed penthouses with lifts, backup power, parking and security.", cta: [["See apartments", "#aGrid"], ["Overseas buyers", "overseas.html"]]},
+  {img: unsplash(IMG.interior[11], 1800), kicker: "💳 Easy installments", title: "Book an under-construction flat from 20% down", cta: [["Installment calculator", "tools.html#t3"]]},
+  {img: unsplash(IMG.interior[4], 1800), kicker: "🔑 Ready to move", title: "Ready apartments for sale and rent", cta: [["Ready flats", "#aGrid"]]}
+], {height: 320});
+const sp = {purpose: "buy", beds: ""}; let shownA = 12, apts = LISTINGS.filter(l => l.type === "Flat");
+function chipsA(id, key) { $(id).querySelectorAll(".chip").forEach(c => { c.classList.toggle("on", c.dataset.v === sp[key]); c.onclick = () => { sp[key] = c.dataset.v; chipsA(id, key); renderA(); } }); }
+chipsA("aPurpose", "purpose"); chipsA("aBeds", "beds");
+function resetA() { ["aStatus", "aFloor", "aq", "aMax"].forEach(i => $(i).value = ""); sp.beds = ""; chipsA("aBeds", "beds"); renderA(); }
+function renderA(reset = true) {
+  if (reset) shownA = 12;
+  const [f1, f2] = ($("aFloor").value || "0-999").split("-").map(Number), q = $("aq").value.trim().toLowerCase();
+  const r = apts.filter(l => l.purpose === sp.purpose && (sp.beds === "" || (sp.beds === "4" ? l.beds >= 4 : l.beds === +sp.beds)) && (!$("aStatus").value || ($("aStatus").value === "ready") === (l.ready !== false))
+    && (!$("aFloor").value || (l.floor >= f1 && l.floor <= f2)) && (!q || l.area.toLowerCase().includes(q)) && (!$("aMax").value || l.price <= +$("aMax").value));
+  const s = {new: (x, y) => x.days - y.days, low: (x, y) => x.price - y.price, high: (x, y) => y.price - x.price, psf: (x, y) => x.price / (x.sqft || x.marla * 225) - y.price / (y.sqft || y.marla * 225), floor: (x, y) => (y.floor || 0) - (x.floor || 0)}[$("aSort").value];
+  r.sort((x, y) => (!!y.portal - !!x.portal) || s(x, y));
+  $("aCount").textContent = `${r.length} apartments ${sp.purpose === "rent" ? "for rent" : "for sale"}`;
+  $("aGrid").innerHTML = r.length ? r.slice(0, shownA).map(propertyCard).join("") : `<div class="empty">No apartment matches. <a href="#" style="color:var(--green)" onclick="resetA();return false">Reset</a></div>`;
+  $("aMore").style.display = r.length > shownA ? "" : "none";
+}
+["aStatus", "aFloor", "aq", "aMax", "aSort"].forEach(i => $(i).addEventListener("input", () => renderA()));
+renderA();
+fetchPortalListings("type=Flat&limit=100").then(r => { if (r.length) { apts = [...r, ...apts]; renderA(); } });
+</script>
+</body>
+</html>

@@ -55,7 +55,7 @@ function cmp(size) {
   }).filter(Boolean).sort((a, b) => b.r.p - a.r.p);
   const max = Math.max(...rows.map(x => x.r.p));
   $("cmp").innerHTML = rows.map(({g, r}) => `<tr><td><a href="society.html?id=${g.ids[0]}" style="font-weight:600">${esc(g.g)}</a>${r.s !== size ? `<br><small style="color:var(--muted)">${esc(r.s)} · ${esc(r.t)}</small>` : ""}</td>
-    <td><div class="compare-bar" style="width:${Math.max(3, r.p / max * 100)}%"></div></td><td><b>${pkr(r.p)}</b></td><td>${esc(r.d)}</td></tr>`).join("");
+    <td><div class="compare-bar" style="width:${Math.max(3, r.p / max * 100)}%"></div></td><td><b>${pkr(r.p)}</b>${fxTag(r.p)}</td><td>${esc(r.d)}</td></tr>`).join("");
   document.querySelector(".panel h3 span").textContent = `📊 Quick comparison — ${size} residential plot`;
 }
 document.querySelectorAll("#sizeSeg button").forEach(b => b.onclick = () => { document.querySelectorAll("#sizeSeg button").forEach(x => x.classList.toggle("on", x === b)); cmp(b.dataset.v) });
@@ -68,7 +68,7 @@ function render() {
   $("groups").innerHTML = list.map(g => `<div class="rgroup"><h3>${esc(g.g)}</h3>
     <div class="soc-links">LDA schemes: ${socLinks(g).map(s => `<a href="society.html?id=${s.id}">${esc(s.n)}</a>`).join(" · ")}</div>
     <div class="tbl-wrap"><table class="rtable"><thead><tr><th>Plot size</th><th>Type</th><th>Price (PKR)</th><th>As of</th></tr></thead><tbody>
-    ${g.r.map(x => `<tr><td>${esc(x.s)}</td><td>${esc(x.t)}</td><td><b>${pkr(x.p)}</b></td><td>${esc(x.d)}</td></tr>`).join("")}</tbody></table></div>
+    ${g.r.map(x => `<tr><td>${esc(x.s)}</td><td>${esc(x.t)}</td><td><b>${pkr(x.p)}</b>${fxTag(x.p)}</td><td>${esc(x.d)}</td></tr>`).join("")}</tbody></table></div>
     <div class="src">Sources: ${g.src.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(" · ")}</div></div>`).join("") || `<div class="empty">No rates found for that name. <a href="societies.html" style="color:var(--green)">Search all 403 societies</a>.</div>`;
 }
 $("q").addEventListener("input", render);

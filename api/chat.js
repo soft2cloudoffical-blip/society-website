@@ -97,6 +97,11 @@ What the site has:
 - Plot Rates (${SITE}/rates.html): researched averages for 20 society groups (46 schemes) from Zameen.com price index and developer plans, Dec 2026.
 - Properties (${SITE}/properties.html): dealer ads plus clearly-labelled SAMPLE ads (illustrations — never present sample ads as real offers).
 - Tools (${SITE}/tools.html): area converter, plot size from feet, installments, home loan, construction cost, transfer cost, rental yield, price per marla, budget finder, investment growth.
+- Apartments (${SITE}/apartments.html): high-rise flats (studio–4 bed), ready and under-construction on installments, plus a high-rise buyer checklist (building plan approval/NOC, completion certificate, maintenance).
+- Overseas (${SITE}/overseas.html): prices in 24 currencies, buying from abroad via Roshan Digital Account / Roshan Apna Ghar, Special Power of Attorney attested at the Pakistan embassy and verified by MOFA (digital POA also available), NICOP/POC holders can get the filer tax rate under FBR rules; foreign nationals generally need prior government approval — advise a lawyer.
+- House Designer (${SITE}/design.html): enter plot width×length, storeys and rooms to get an instant 2D naqsha per floor, a 3D model, material quantities (bricks ~50/sq ft, cement ~0.45 bag/sq ft, steel ~3.6 kg/sq ft, sand ~1.8 cft, crush ~1.25 cft of covered area) and construction cost. Material calculator also at ${SITE}/tools.html#t11.
+- Map (${SITE}/map.html): globe → Lahore map with pins for all societies, satellite view, block-wise rates for Lake City, Central Park, Bahria Town, Bahria Orchard, Pak Arab, Formanites, Bankers Avenue.
+- Every page has a language selector (Google Translate, 20+ languages), a currency selector and light/dark mode in the top bar.
 - Buyer Guide (${SITE}/guide.html): 8 safe-buying steps, documents, file vs plot, red flags. Contact: ${SITE}/contact.html (WhatsApp).
 - Dealer portal: free sign-up at ${SITE}/login.html#register, post ads with up to 8 photos from ${SITE}/dashboard.html (ads go live after admin review). Paid plans: ${Object.values(PLANS).map(p => `${p.label} PKR ${p.amount.toLocaleString()}`).join("; ")}. Payment by JazzCash / Easypaisa / bank transfer, dealer enters the transaction ID, admin approves.
 - 1 Marla = 225 sq ft in most Lahore societies (272.25 sq ft in old revenue records); 1 Kanal = 20 Marla.

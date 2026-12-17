@@ -144,7 +144,7 @@ $("stList").textContent = LISTINGS.length;
 $("areas").innerHTML = AREAS.map(a => { const n = SOCIETIES.filter(s => s.a === a).length;
   return `<a class="area" href="societies.html?area=${encodeURIComponent(a)}"><div class="ic">${AREA_SHORT[a]}</div><div><b>${a}</b><small>${n} approved ${n === 1 ? "society" : "societies"}</small></div></a>` }).join("");
 $("featured").innerHTML = featuredSocieties().slice(0, 8).map(societyCard).join("");
-const cell = (g, sz) => { const r = g.r.find(x => x.s === sz && x.t === "Residential plot") || g.r.find(x => x.s.startsWith(sz) && /Residential|Developer|Pre-launch/.test(x.t)); return r ? `<b>${pkr(r.p)}</b><br><small style="color:var(--muted)">${esc(r.d)}</small>` : "—"; };
+const cell = (g, sz) => { const r = g.r.find(x => x.s === sz && x.t === "Residential plot") || g.r.find(x => x.s.startsWith(sz) && /Residential|Developer|Pre-launch/.test(x.t)); return r ? `<b>${pkr(r.p)}</b>${fxTag(r.p)}<small style="color:var(--muted)">${esc(r.d)}</small>` : "—"; };
 $("rateTeaser").innerHTML = RATES.slice(0, 10).map(g => `<tr><td><a href="society.html?id=${g.ids[0]}" style="font-weight:600">${esc(g.g)}</a></td><td>${cell(g, "5 Marla")}</td><td>${cell(g, "10 Marla")}</td><td>${cell(g, "1 Kanal")}</td></tr>`).join("");
 
 function setTab(t) {
