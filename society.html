@@ -25,10 +25,21 @@
       <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Location is shown as Google Maps finds it for this society's name. <a id="gmLink" target="_blank" rel="noopener" style="color:var(--green);font-weight:600">Open in Google Maps & get directions →</a></p>
     </div>
 
+    <div class="panel" id="ratesPanel">
+      <h3><span>💰 Plot Rates (Market Prices)</span><a class="btn btn-outline btn-sm" href="rates.html">Compare all societies</a></h3>
+      <div id="rates"></div>
+    </div>
+
     <div class="panel">
       <h3><span>🗺 Approved Layout Plan (Naksha)</span><a id="nakFull" class="btn btn-outline btn-sm" target="_blank" rel="noopener">Open full size</a></h3>
       <div id="nakWrap"></div>
       <p style="font-size:12.5px;color:var(--muted);margin-top:10px" id="nakNote">Drag to move, use + / − or mouse wheel to zoom. Layout plan as published by LDA.</p>
+    </div>
+
+    <div class="panel">
+      <h3><span>📷 Sample Photos</span></h3>
+      <div class="gallery" id="gallery"></div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Sample photos of plots, houses, apartments and commercial property for illustration — not actual photos of this society.</p>
     </div>
 
     <div class="panel">
@@ -60,6 +71,7 @@
 </div></div>
 
 <script src="data.js"></script>
+<script src="rates.js"></script>
 <script src="app.js"></script>
 <script>
 layout("LDA Societies");
@@ -94,6 +106,21 @@ if (s.p) {
 if (s.w) c += `<a class="btn btn-outline" href="${esc(s.w)}" target="_blank" rel="noopener">🌐 ${esc(s.w.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>`;
 $("contact").innerHTML = c;
 $("advisorWa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi, I want to buy property in " + s.n + ", Lahore.")}`;
+
+/* plot rates */
+const rg = rateGroup(s);
+if (rg) {
+  $("rates").innerHTML = `<p style="font-size:13.5px;color:var(--muted);margin-bottom:12px">Average market prices for <b>${esc(rg.g)}</b>. Corner, park-facing and main-boulevard plots usually cost more.</p>
+  <div class="tbl-wrap"><table class="rtable"><thead><tr><th>Plot size</th><th>Type</th><th>Price (PKR)</th><th>As of</th></tr></thead><tbody>
+  ${rg.r.map(x => `<tr><td>${esc(x.s)}</td><td>${esc(x.t)}</td><td><b>${pkr(x.p)}</b></td><td>${esc(x.d)}</td></tr>`).join("")}</tbody></table></div>
+  <div class="src">Sources: ${rg.src.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(" · ")} (Zameen.com price index & developer payment plans). Prices change every month — confirm before buying.</div>`;
+} else {
+  $("rates").innerHTML = `<div class="no-naksha">💰<br><b>Current plot rates for this society are not published online.</b><br>Smaller and cooperative schemes trade mostly through local dealers. Ask our advisor for today's rate.<br><a class="btn btn-wa btn-sm" style="margin-top:12px;width:auto" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Assalam o Alaikum, please share current plot rates in " + s.n + ", Lahore.")}">Ask rate on WhatsApp</a></div>`;
+}
+
+/* sample gallery */
+const gal = [["house", 0, "Modern house"], ["plot", 0, "Residential plot"], ["flat", 0, "Apartment interior"], ["com", 0, "Commercial building"], ["house", 3, "Family home"], ["house", 1, "Luxury villa"], ["flat", 2, "Living room"], ["com", 2, "Shops & market"]];
+$("gallery").innerHTML = gal.map(([k, i, c]) => `<figure><img src="${img(k, i)}" alt="${c} (sample photo)" loading="lazy" onerror="this.style.display='none'"><figcaption>${c} · sample</figcaption></figure>`).join("");
 
 /* naksha viewer with pan + zoom */
 if (s.k) {

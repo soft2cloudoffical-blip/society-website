@@ -30,10 +30,16 @@ const mapsSearch = s => `https://www.google.com/maps/search/?api=1&query=${encod
 const telHref = p => "tel:" + p.replace(/[^\d+]/g, "");
 const waNum = p => { const d = p.replace(/\D/g, ""); return /^923\d{9}$/.test(d) ? d : null; };
 
+const rateGroup = s => (typeof RATE_BY_ID !== "undefined" && RATE_BY_ID[s.id] !== undefined) ? RATES[RATE_BY_ID[s.id]] : null;
+function rateSummary(g) {
+  if (!g) return "";
+  const r = g.r.find(x => /^5 Marla$/.test(x.s) && /Residential plot/.test(x.t)) || g.r.find(x => /Residential plot/.test(x.t)) || g.r[0];
+  return `${r.s}: PKR ${pkr(r.p)}`;
+}
 function societyCard(s) {
   return `<a class="scard" href="society.html?id=${s.id}">
-    <div class="thumb">${thumbHTML(s)}<div class="tagrow">${statusTag(s.s)}${s.k ? '<span class="tag light">Naksha</span>' : ""}</div></div>
-    <div class="body"><h4>${esc(s.n)}</h4><div class="loc">📍 ${esc(s.l)}</div>
+    <div class="thumb">${thumbHTML(s)}<div class="tagrow">${statusTag(s.s)}${s.k ? '<span class="tag light">Naksha</span>' : ""}${rateGroup(s) ? '<span class="tag gold">Rates</span>' : ""}</div></div>
+    <div class="body"><h4>${esc(s.n)}</h4><div class="loc">📍 ${esc(s.l)}</div>${rateGroup(s) ? `<div class="rate-line">💰 ${esc(rateSummary(rateGroup(s)))}</div>` : ""}
       <div class="foot"><span>${esc(s.a)}</span><span>${s.p ? "📞 " : ""}${s.w ? "🌐 " : ""}${s.d ? "📅 " + esc(s.d.replace(" (Rev.)", "")) : ""}</span></div>
     </div></a>`;
 }
@@ -132,7 +138,7 @@ function openDetail(id) {
 
 /* ---------- shared layout ---------- */
 function layout(active) {
-  const nav = [["index.html","Home"],["index.html#listings","Properties"],["societies.html","LDA Societies"],["index.html#tools","Tools"],["index.html#contact","Contact"]];
+  const nav = [["index.html","Home"],["index.html#listings","Properties"],["societies.html","LDA Societies"],["rates.html","Plot Rates"],["index.html#tools","Tools"],["index.html#contact","Contact"]];
   document.body.insertAdjacentHTML("afterbegin", `
   <div class="topbar"><div class="wrap"><span>📞 <a href="${telHref(CONFIG.phone)}">${CONFIG.phone}</a> &nbsp;|&nbsp; ✉ ${CONFIG.email}</span><span>Mon – Sat: 9:00 AM – 7:00 PM</span></div></div>
   <header><div class="wrap">

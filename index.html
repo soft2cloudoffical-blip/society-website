@@ -44,6 +44,11 @@
   <div class="soc-grid" id="featured"></div>
 </div></section>
 
+<section style="padding-top:0"><div class="wrap">
+  <div class="sec-head"><div><div class="kicker">Market prices</div><h2>Latest Plot Rates</h2></div><a class="btn btn-outline" href="rates.html">Compare all plot rates →</a></div>
+  <div class="tbl-wrap" style="background:#fff"><table class="rtable"><thead><tr><th>Society</th><th>5 Marla</th><th>10 Marla</th><th>1 Kanal</th></tr></thead><tbody id="rateTeaser"></tbody></table></div>
+</div></section>
+
 <section id="listings" style="background:#fff"><div class="wrap">
   <div class="sec-head"><div><div class="kicker">Properties</div><h2>Latest Plots, Houses & Files</h2></div>
     <div class="chips" id="pPurpose"><button class="chip on" data-v="buy">For Sale</button><button class="chip" data-v="rent">For Rent</button></div></div>
@@ -101,6 +106,7 @@
 </div></div>
 
 <script src="data.js"></script>
+<script src="rates.js"></script>
 <script src="app.js"></script>
 <script>
 layout("Home");
@@ -114,6 +120,8 @@ $("stList").textContent = LISTINGS.length;
 $("areas").innerHTML = AREAS.map(a => { const n = SOCIETIES.filter(s => s.a === a).length;
   return `<a class="area" href="societies.html?area=${encodeURIComponent(a)}"><div class="ic">${AREA_SHORT[a]}</div><div><b>${a}</b><small>${n} approved ${n === 1 ? "society" : "societies"}</small></div></a>` }).join("");
 $("featured").innerHTML = featuredSocieties().slice(0, 8).map(societyCard).join("");
+const cell = (g, sz) => { const r = g.r.find(x => x.s === sz && x.t === "Residential plot") || g.r.find(x => x.s.startsWith(sz) && /Residential|Developer|Pre-launch/.test(x.t)); return r ? `<b>${pkr(r.p)}</b><br><small style="color:var(--muted)">${esc(r.d)}</small>` : "—"; };
+$("rateTeaser").innerHTML = RATES.slice(0, 10).map(g => `<tr><td><a href="society.html?id=${g.ids[0]}" style="font-weight:600">${esc(g.g)}</a></td><td>${cell(g, "5 Marla")}</td><td>${cell(g, "10 Marla")}</td><td>${cell(g, "1 Kanal")}</td></tr>`).join("");
 
 function setTab(t) {
   tab = t; document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.t === t));

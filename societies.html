@@ -28,6 +28,7 @@
     <label class="check"><input type="checkbox" id="fNaksha"> Has approved naksha</label>
     <label class="check"><input type="checkbox" id="fPhone"> Has phone number</label>
     <label class="check"><input type="checkbox" id="fWeb"> Has official website</label>
+    <label class="check"><input type="checkbox" id="fRate"> Has plot rates</label>
     <button class="btn btn-outline" style="width:100%;margin-top:6px" onclick="reset()">Reset filters</button>
     <p class="note" style="margin-top:16px">Source: LDA approved schemes list (lda.gop.pk). Always confirm a scheme's current status with LDA before you buy.</p>
   </aside>
@@ -41,6 +42,7 @@
 </div></div></section>
 
 <script src="data.js"></script>
+<script src="rates.js"></script>
 <script src="app.js"></script>
 <script>
 layout("LDA Societies");
@@ -48,17 +50,17 @@ const P = new URLSearchParams(location.search);
 $("fArea").innerHTML = `<option value="">All areas (${SOCIETIES.length})</option>` + AREAS.map(a => `<option value="${a}">${a} (${SOCIETIES.filter(s => s.a === a).length})</option>`).join("");
 $("fq").value = P.get("q") || ""; $("fArea").value = P.get("area") || "";
 const st = P.get("status"); if (st) $("fStatus").value = st === "Approved" ? "^Approved$" : st;
-$("fNaksha").checked = P.get("naksha") === "1";
+$("fNaksha").checked = P.get("naksha") === "1"; $("fRate").checked = P.get("rates") === "1";
 let shown = 24;
 
 const year = d => { const m = (d || "").match(/(19|20)\d{2}|\b\d{2}$/); if (!m) return 0; let y = +m[0]; if (y < 100) y += y > 30 ? 1900 : 2000; return y; };
 function list() {
   const q = $("fq").value.trim().toLowerCase().split(/\s+/).filter(Boolean), area = $("fArea").value, status = $("fStatus").value;
   const re = status ? new RegExp(status) : null;
-  let r = SOCIETIES.filter(s => (!area || s.a === area) && (!re || re.test(s.s)) && (!$("fNaksha").checked || s.k) && (!$("fPhone").checked || s.p) && (!$("fWeb").checked || s.w)
+  let r = SOCIETIES.filter(s => (!area || s.a === area) && (!re || re.test(s.s)) && (!$("fNaksha").checked || s.k) && (!$("fPhone").checked || s.p) && (!$("fWeb").checked || s.w) && (!$("fRate").checked || rateGroup(s))
     && q.every(w => (s.n + " " + s.l).toLowerCase().includes(w)));
   const sort = $("sort").value;
-  const score = s => (s.k ? 2 : 0) + (s.p ? 2 : 0) + (s.w ? 1 : 0);
+  const score = s => (rateGroup(s) ? 3 : 0) + (s.k ? 2 : 0) + (s.p ? 2 : 0) + (s.w ? 1 : 0);
   r.sort(sort === "za" ? (a, b) => b.n.localeCompare(a.n) : sort === "new" ? (a, b) => year(b.d) - year(a.d) : sort === "info" ? (a, b) => score(b) - score(a) || a.n.localeCompare(b.n) : (a, b) => a.n.localeCompare(b.n));
   return r;
 }
@@ -72,9 +74,9 @@ function render(resetCount = true) {
   const p = new URLSearchParams(); if ($("fq").value.trim()) p.set("q", $("fq").value.trim()); if (area) p.set("area", area); if ($("fNaksha").checked) p.set("naksha", "1");
   history.replaceState(null, "", "societies.html" + (p.toString() ? "?" + p : ""));
 }
-function reset() { $("fq").value = ""; $("fArea").value = ""; $("fStatus").value = ""; ["fNaksha", "fPhone", "fWeb"].forEach(i => $(i).checked = false); render() }
+function reset() { $("fq").value = ""; $("fArea").value = ""; $("fStatus").value = ""; ["fNaksha", "fPhone", "fWeb", "fRate"].forEach(i => $(i).checked = false); render() }
 ["fq", "fArea", "fStatus", "sort"].forEach(i => $(i).addEventListener("input", () => render()));
-["fNaksha", "fPhone", "fWeb"].forEach(i => $(i).addEventListener("change", () => render()));
+["fNaksha", "fPhone", "fWeb", "fRate"].forEach(i => $(i).addEventListener("change", () => render()));
 render();
 </script>
 </body>
