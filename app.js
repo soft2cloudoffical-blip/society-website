@@ -438,36 +438,114 @@ function initGlobal() {
 function startBgFx() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cv = document.createElement("canvas"); cv.id = "bgfx"; document.body.prepend(cv);
-  const ctx = cv.getContext("2d"); let W, H, dpr = Math.min(devicePixelRatio || 1, 1.5);
-  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  size(); addEventListener("resize", size);
-  const P = 46, ROAD = 18, BX = 5, BY = 3; // plot size, road width, plots per block
-  const blockW = BX * P + ROAD, blockH = BY * P + ROAD;
-  const hash = (x, y) => { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967296; };
-  let t0 = performance.now(), last = 0;
+  const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const CW = 1150; // width of one city section
+  // Cities in order; landmarks drawn procedurally (silhouettes only)
+  const CITIES = [
+    {n: "Lahore", cur: ["PKR"], lm: [["minar", 520], ["mosque", 760], ["arfa", 250]]},
+    {n: "Dubai", cur: ["AED", "OMR", "BHD"], lm: [["burj", 560], ["arab", 850], ["twin", 250]]},
+    {n: "London", cur: ["GBP"], lm: [["bigben", 430], ["eye", 800], ["shard", 220]]},
+    {n: "New York", cur: ["USD"], lm: [["empire", 520], ["liberty", 900], ["slant", 250]]},
+    {n: "Paris", cur: ["EUR", "CHF", "NOK", "SEK", "DKK"], lm: [["eiffel", 560], ["arc", 880]]},
+    {n: "Toronto", cur: ["CAD"], lm: [["cn", 560]]},
+    {n: "Riyadh", cur: ["SAR", "QAR", "KWD"], lm: [["kingdom", 520], ["faisal", 800]]},
+    {n: "Sydney", cur: ["AUD", "NZD"], lm: [["opera", 520], ["bridge", 860]]},
+    {n: "Istanbul", cur: ["TRY"], lm: [["mosque", 560]]},
+    {n: "Kuala Lumpur", cur: ["MYR", "SGD"], lm: [["petronas", 560]]},
+  ];
+  const cur = (typeof CUR !== "undefined" && CUR) || "PKR";
+  let startIdx = Math.max(0, CITIES.findIndex(c => c.cur.includes(cur)));
+  let W, H, HH, near, far, lights = [], theme;
+  const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+  function bake() {
+    const dark = document.documentElement.dataset.theme === "dark"; theme = dark;
+    W = innerWidth; H = innerHeight; HH = Math.round(Math.min(420, Math.max(220, H * 0.46)));
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const C = dark
+      ? {fill: "rgba(52,211,153,.075)", line: "rgba(127,224,176,.30)", win: "rgba(255,215,122,.22)", gold: "rgba(255,215,122,.45)", farF: "rgba(52,211,153,.04)", farL: "rgba(127,224,176,.13)", text: "rgba(255,215,122,.5)"}
+      : {fill: "rgba(10,122,79,.055)", line: "rgba(10,122,79,.24)", win: "rgba(10,122,79,.12)", gold: "rgba(201,154,46,.45)", farF: "rgba(10,122,79,.03)", farL: "rgba(10,122,79,.11)", text: "rgba(10,122,79,.42)"};
+    const k = HH / 470; // scale factor for landmark sizes
+    const BG = getComputedStyle(document.body).backgroundColor || (dark ? "#0b1411" : "#f5f7f6");
+    // ---------- far layer: generic towers ----------
+    far = document.createElement("canvas"); far.width = 1600 * dpr; far.height = HH * dpr;
+    let g = far.getContext("2d"); g.scale(dpr, dpr); g.lineWidth = 1;
+    let r = rnd(7);
+    for (let x = 0; x < 1600;) { const w = 30 + r() * 50, h = HH * (0.18 + r() * 0.42); g.fillStyle = C.farF; g.strokeStyle = C.farL; g.fillRect(x, HH - h, w, h); g.strokeRect(x + .5, HH - h + .5, w - 1, h); x += w + 4 + r() * 14; }
+    // ---------- near layer: all cities in a strip ----------
+    near = document.createElement("canvas"); near.width = CW * CITIES.length * dpr; near.height = HH * dpr;
+    g = near.getContext("2d"); g.scale(dpr, dpr); g.lineJoin = "round"; lights = [];
+    const P = (fn) => { g.beginPath(); fn(); g.fillStyle = BG; g.fill("evenodd"); g.fillStyle = C.fill; g.fill("evenodd"); g.strokeStyle = C.line; g.lineWidth = 1.3; g.stroke(); };
+    const box = (x, w, h, y0 = HH) => P(() => g.rect(x, y0 - h, w, h));
+    const windows = (x, w, h, y0 = HH, gap = 9) => {
+      g.fillStyle = C.win;
+      for (let yy = y0 - h + 10; yy < y0 - 8; yy += gap) for (let xx = x + 6; xx < x + w - 6; xx += 8) if (r() > .45) { g.fillRect(xx, yy, 3, 4); if (r() > .93) lights.push([xx, yy]); }
+    };
+    const tower = (x, w, h, roof) => {
+      box(x, w, h); windows(x, w, h);
+      if (roof === "spire") P(() => { g.moveTo(x + w / 2 - 2, HH - h); g.lineTo(x + w / 2, HH - h - 30 * k); g.lineTo(x + w / 2 + 2, HH - h); });
+      if (roof === "slant") P(() => { g.moveTo(x, HH - h); g.lineTo(x + w, HH - h - 24 * k); g.lineTo(x + w, HH - h); g.closePath(); });
+    };
+    const dome = (cx, y, rad) => P(() => { g.moveTo(cx - rad, y); g.bezierCurveTo(cx - rad, y - rad * 1.3, cx - rad * .15, y - rad * 1.5, cx, y - rad * 1.9); g.bezierCurveTo(cx + rad * .15, y - rad * 1.5, cx + rad, y - rad * 1.3, cx + rad, y); g.closePath(); });
+    const minaret = (x, h, w = 12) => { box(x, w, h); P(() => g.rect(x - 3, HH - h - 4, w + 6, 4)); dome(x + w / 2, HH - h - 4, w / 2 + 2); };
+    const LM = {
+      minar(x) { const h = 400 * k; P(() => g.rect(x - 70 * k, HH - 14 * k, 140 * k, 14 * k)); P(() => { g.moveTo(x - 40 * k, HH - 14 * k); g.quadraticCurveTo(x - 18 * k, HH - 70 * k, x - 12 * k, HH - 110 * k); g.lineTo(x - 7 * k, HH - h); g.lineTo(x + 7 * k, HH - h); g.lineTo(x + 12 * k, HH - 110 * k); g.quadraticCurveTo(x + 18 * k, HH - 70 * k, x + 40 * k, HH - 14 * k); g.closePath(); }); dome(x, HH - h, 10 * k); for (let i = 1; i < 4; i++) P(() => g.rect(x - (11 - i * 1.2) * k, HH - (110 + i * 70) * k, (22 - i * 2.4) * k, 4)); return h + 20 * k; },
+      mosque(x) { const w = 300 * k, b = 95 * k; box(x - w / 2, w, b); for (let i = 0; i < 5; i++) P(() => { const ax = x - w / 2 + 25 * k + i * 55 * k; g.moveTo(ax, HH); g.lineTo(ax, HH - 45 * k); g.quadraticCurveTo(ax + 15 * k, HH - 70 * k, ax + 30 * k, HH - 45 * k); g.lineTo(ax + 30 * k, HH); }); dome(x, HH - b, 48 * k); dome(x - 95 * k, HH - b, 30 * k); dome(x + 95 * k, HH - b, 30 * k); minaret(x - w / 2 - 22 * k, 250 * k, 14 * k); minaret(x + w / 2 + 8 * k, 250 * k, 14 * k); return 280 * k; },
+      arfa(x) { const h = 300 * k, w = 64 * k; box(x - w / 2, w, h); windows(x - w / 2, w, h); P(() => { g.moveTo(x - w / 2, HH - h); g.lineTo(x + w / 2, HH - h - 30 * k); g.lineTo(x + w / 2, HH - h); g.closePath(); }); return h + 30 * k; },
+      burj(x) { const T = [[72, .16], [60, .30], [50, .44], [40, .57], [30, .69], [21, .79], [13, .87]], H0 = 400 * k; let y = HH; T.forEach(([w, f]) => { const top = HH - H0 * f; P(() => g.rect(x - w * k / 2, top, w * k, y - top)); y = top; }); P(() => { g.moveTo(x - 4 * k, y); g.lineTo(x, HH - H0 * 1.02); g.lineTo(x + 4 * k, y); }); windows(x - 36 * k, 72 * k, H0 * .16); return H0 * 1.02 + 10; },
+      arab(x) { const h = 270 * k; P(() => { g.moveTo(x - 20 * k, HH); g.lineTo(x - 20 * k, HH - h); g.quadraticCurveTo(x + 70 * k, HH - h * .55, x + 40 * k, HH); g.closePath(); }); P(() => { g.moveTo(x - 20 * k, HH - h); g.lineTo(x - 20 * k, HH - h - 40 * k); }); return h + 40 * k; },
+      twin(x) { tower(x - 50 * k, 40 * k, 260 * k, "spire"); tower(x + 10 * k, 40 * k, 240 * k, "spire"); return 290 * k; },
+      bigben(x) { const h = 300 * k, w = 40 * k; box(x - 130 * k, 260 * k, 90 * k); for (let i = 0; i < 6; i++) P(() => g.rect(x - 125 * k + i * 45 * k, HH - 105 * k, 8 * k, 15 * k)); box(x - w / 2, w, h); P(() => { g.arc(x, HH - h + 40 * k, 14 * k, 0, Math.PI * 2); }); P(() => { g.moveTo(x - w / 2 - 3, HH - h); g.lineTo(x, HH - h - 70 * k); g.lineTo(x + w / 2 + 3, HH - h); g.closePath(); }); return h + 70 * k; },
+      eye(x) { const R = 120 * k, cy = HH - R - 20 * k; g.beginPath(); g.arc(x, cy, R, 0, Math.PI * 2); g.strokeStyle = C.line; g.lineWidth = 1.6; g.stroke(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.beginPath(); g.moveTo(x, cy); g.lineTo(x + Math.cos(a) * R, cy + Math.sin(a) * R); g.lineWidth = .6; g.stroke(); g.fillStyle = C.gold; g.fillRect(x + Math.cos(a) * R - 3, cy + Math.sin(a) * R - 3, 6, 6); } P(() => { g.moveTo(x - 40 * k, HH); g.lineTo(x, cy); g.lineTo(x + 40 * k, HH); }); return 2 * R + 30 * k; },
+      shard(x) { const h = 330 * k; P(() => { g.moveTo(x - 40 * k, HH); g.lineTo(x - 3 * k, HH - h); g.lineTo(x + 6 * k, HH - h + 10); g.lineTo(x + 40 * k, HH); g.closePath(); }); return h; },
+      empire(x) { const S = [[90, .48], [70, .62], [50, .72], [30, .80], [16, .86]], H0 = 390 * k; let y = HH; S.forEach(([w, f]) => { const top = HH - H0 * f; P(() => g.rect(x - w * k / 2, top, w * k, y - top)); y = top; }); windows(x - 45 * k, 90 * k, H0 * .48); P(() => { g.moveTo(x - 1.5, y); g.lineTo(x, HH - H0); g.lineTo(x + 1.5, y); }); return H0 + 10; },
+      liberty(x) { const h = 230 * k; box(x - 40 * k, 80 * k, 60 * k); box(x - 25 * k, 50 * k, 100 * k); P(() => { g.moveTo(x - 12 * k, HH - 100 * k); g.lineTo(x - 9 * k, HH - 190 * k); g.lineTo(x + 9 * k, HH - 190 * k); g.lineTo(x + 12 * k, HH - 100 * k); g.closePath(); }); P(() => g.arc(x, HH - 198 * k, 9 * k, 0, Math.PI * 2)); P(() => { g.moveTo(x + 6 * k, HH - 185 * k); g.lineTo(x + 18 * k, HH - h); g.lineTo(x + 22 * k, HH - h + 2); g.lineTo(x + 12 * k, HH - 180 * k); }); g.fillStyle = C.gold; g.fillRect(x + 16 * k, HH - h - 8 * k, 6 * k, 8 * k); return h + 10 * k; },
+      slant(x) { tower(x - 30 * k, 60 * k, 250 * k, "slant"); return 280 * k; },
+      eiffel(x) { const h = 400 * k; P(() => { g.moveTo(x - 95 * k, HH); g.quadraticCurveTo(x - 30 * k, HH - 150 * k, x - 6 * k, HH - h * .92); g.lineTo(x + 6 * k, HH - h * .92); g.quadraticCurveTo(x + 30 * k, HH - 150 * k, x + 95 * k, HH); g.lineTo(x + 50 * k, HH); g.quadraticCurveTo(x, HH - 90 * k, x - 50 * k, HH); g.closePath(); }); [[.30, 52], [.55, 26]].forEach(([f, w]) => P(() => g.rect(x - w * k, HH - h * f, 2 * w * k, 6 * k))); g.beginPath(); for (let i = 0; i < 12; i++) { const y = HH - i * h * .075, w = 90 * k * (1 - i / 13); g.moveTo(x - w, y); g.lineTo(x + w * .7, y - h * .075); } g.strokeStyle = C.farL; g.lineWidth = .6; g.stroke(); P(() => { g.moveTo(x - 2, HH - h * .92); g.lineTo(x, HH - h); g.lineTo(x + 2, HH - h * .92); }); return h + 10; },
+      arc(x) { const w = 120 * k, h = 140 * k; P(() => { g.rect(x - w / 2, HH - h, w, h); g.moveTo(x - 22 * k, HH); g.lineTo(x - 22 * k, HH - 60 * k); g.arc(x, HH - 60 * k, 22 * k, Math.PI, 0); g.lineTo(x + 22 * k, HH); g.closePath(); }); return h + 20 * k; },
+      cn(x) { const h = 410 * k; P(() => { g.moveTo(x - 22 * k, HH); g.lineTo(x - 7 * k, HH - h * .66); g.lineTo(x + 7 * k, HH - h * .66); g.lineTo(x + 22 * k, HH); g.closePath(); }); P(() => g.ellipse(x, HH - h * .68, 26 * k, 12 * k, 0, 0, Math.PI * 2)); P(() => g.ellipse(x, HH - h * .80, 8 * k, 6 * k, 0, 0, Math.PI * 2)); P(() => { g.moveTo(x - 4, HH - h * .70); g.lineTo(x - 1.5, HH - h); g.lineTo(x + 1.5, HH - h); g.lineTo(x + 4, HH - h * .70); }); g.fillStyle = C.gold; g.fillRect(x - 20 * k, HH - h * .685, 40 * k, 3); return h + 10; },
+      kingdom(x) { const h = 380 * k, w = 80 * k; P(() => { g.moveTo(x - w / 2, HH); g.lineTo(x - w / 2 + 10 * k, HH - h * .55); g.quadraticCurveTo(x - 12 * k, HH - h * .85, x - 22 * k, HH - h); g.lineTo(x + 22 * k, HH - h); g.quadraticCurveTo(x + 12 * k, HH - h * .85, x + w / 2 - 10 * k, HH - h * .55); g.lineTo(x + w / 2, HH); g.closePath(); g.moveTo(x - 14 * k, HH - h * .97); g.quadraticCurveTo(x, HH - h * .70, x + 14 * k, HH - h * .97); g.closePath(); }); windows(x - w / 2 + 8, w - 16, h * .5); return h + 10; },
+      faisal(x) { const h = 250 * k; P(() => { g.moveTo(x - 50 * k, HH); g.lineTo(x - 4 * k, HH - h); g.lineTo(x + 4 * k, HH - h); g.lineTo(x + 50 * k, HH); g.closePath(); }); P(() => g.arc(x, HH - h * .72, 14 * k, 0, Math.PI * 2)); return h; },
+      opera(x) { const sail = (sx, s) => P(() => { g.moveTo(sx, HH - 40 * k); g.quadraticCurveTo(sx + 10 * s, HH - 150 * s, sx + 95 * s, HH - 160 * s); g.quadraticCurveTo(sx + 70 * s, HH - 80 * s, sx + 85 * s, HH - 40 * k); g.closePath(); }); box(x - 150 * k, 300 * k, 40 * k); sail(x - 140 * k, k); sail(x - 70 * k, k * 1.15); sail(x + 10 * k, k * .95); sail(x + 75 * k, k * .7); return 200 * k; },
+      bridge(x) { const R = 170 * k; g.beginPath(); g.ellipse(x, HH - 20 * k, R, 140 * k, 0, Math.PI, 0); g.strokeStyle = C.line; g.lineWidth = 2; g.stroke(); g.beginPath(); g.moveTo(x - R - 40 * k, HH - 70 * k); g.lineTo(x + R + 40 * k, HH - 70 * k); g.stroke(); g.lineWidth = .6; for (let i = -8; i <= 8; i++) { const xx = x + i * R / 9; g.beginPath(); g.moveTo(xx, HH - 70 * k); g.lineTo(xx, HH - 20 * k - 140 * k * Math.sqrt(Math.max(0, 1 - (i / 9) ** 2))); g.stroke(); } box(x - R - 50 * k, 30 * k, 100 * k); box(x + R + 20 * k, 30 * k, 100 * k); return 180 * k; },
+      petronas(x) { [-45, 45].forEach(o => { const cx = x + o * k; [[46, .55], [38, .72], [30, .82], [20, .88]].reduce((y, [w, f]) => { const top = HH - 400 * k * f; P(() => g.rect(cx - w * k / 2, top, w * k, y - top)); return top; }, HH); windows(cx - 23 * k, 46 * k, 400 * k * .55); P(() => { g.moveTo(cx - 2, HH - 400 * k * .88); g.lineTo(cx, HH - 400 * k); g.lineTo(cx + 2, HH - 400 * k * .88); }); }); box(x - 30 * k, 60 * k, 8 * k, HH - 170 * k); return 410 * k; },
+    };
+    CITIES.forEach((c, ci) => {
+      const ox = ci * CW; r = rnd(31 + ci * 97);
+      // filler skyline
+      for (let x = ox + 10; x < ox + CW - 40;) { const w = 34 + r() * 46, h = HH * (0.12 + r() * 0.3); tower(x, w, h, r() > .85 ? "spire" : r() > .8 ? "slant" : ""); x += w + 6 + r() * 26; }
+      // landmarks on top (clear area behind them a little by drawing over)
+      let peak = 0, px = ox + 500;
+      c.lm.forEach(([t, lx]) => { const ph = LM[t](ox + lx); if (ph > peak) { peak = ph; px = ox + lx; } });
+      g.font = "700 11px Inter, system-ui, sans-serif"; g.fillStyle = C.text; g.textAlign = "center";
+      g.letterSpacing = "3px"; g.fillText(c.n.toUpperCase(), px, Math.max(14, HH - peak - 14));
+    });
+    // ground line
+    g.fillStyle = C.line; g.fillRect(0, HH - 1, near.width / dpr, 1.2);
+  }
+  bake();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(bake, 200); });
+  const t0 = performance.now(); let last = 0;
+  const total = CW * CITIES.length, SPEED = 14, startOff = startIdx * CW - 120;
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden || now - last < 40) return; last = now;
-    const t = (now - t0) / 1000, dark = document.documentElement.dataset.theme === "dark";
-    const ox = (t * 9) % blockW, oy = (t * 5) % blockH;
+    if ((document.documentElement.dataset.theme === "dark") !== theme) bake();
+    const t = (now - t0) / 1000, dark = theme;
     ctx.clearRect(0, 0, W, H);
-    ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.38); ctx.translate(-W, -H);
-    const line = dark ? "rgba(127,224,176,.22)" : "rgba(10,122,79,.17)", fill = dark ? "rgba(52,211,153,.10)" : "rgba(10,122,79,.075)", gold = dark ? "rgba(255,215,122,.24)" : "rgba(201,154,46,.20)";
-    ctx.lineWidth = 1.3;
-    const cols = Math.ceil(2 * W / blockW) + 3, rows = Math.ceil(2 * H / blockH) + 3;
-    for (let bx = -1; bx < cols; bx++) for (let by = -1; by < rows; by++) {
-      const gx = bx + Math.floor(t * 9 / blockW), gy = by + Math.floor(t * 5 / blockH);
-      const x0 = bx * blockW - ox, y0 = by * blockH - oy;
-      for (let i = 0; i < BX; i++) for (let j = 0; j < BY; j++) {
-        const x = x0 + i * P, y = y0 + j * P, h = hash(gx * 7 + i, gy * 5 + j);
-        const pulse = 0.5 + 0.5 * Math.sin(t * 0.8 + h * 40);
-        if (h > 0.86) { ctx.fillStyle = gold; ctx.globalAlpha = 0.35 + 0.65 * pulse; ctx.fillRect(x + 3, y + 3, P - 6, P - 6); ctx.globalAlpha = 1; }
-        else if (h > 0.55) { ctx.fillStyle = fill; ctx.fillRect(x + 3, y + 3, P - 6, P - 6); }
-        ctx.strokeStyle = line; ctx.strokeRect(x + 3, y + 3, P - 6, P - 6);
-        if (h > 0.93) { ctx.strokeStyle = gold; ctx.beginPath(); ctx.moveTo(x + 10, y + P - 12); ctx.lineTo(x + P / 2, y + 10 + 6 * (1 - pulse)); ctx.lineTo(x + P - 10, y + P - 12); ctx.stroke(); }
-      }
+    const y = H - HH;
+    // far layer (slower)
+    const fo = (t * SPEED * 0.45) % 1600;
+    for (let x = -fo; x < W; x += 1600) ctx.drawImage(far, x, y - HH * 0.06, 1600, HH);
+    // near layer
+    const no = (startOff + t * SPEED) % total;
+    for (let x = -no; x < W; x += total) ctx.drawImage(near, x, y, total, HH);
+    // twinkling windows
+    ctx.fillStyle = dark ? "rgba(255,215,122,.75)" : "rgba(201,154,46,.55)";
+    for (let i = 0; i < lights.length; i++) {
+      const [lx, ly] = lights[i]; const on = Math.sin(t * 0.9 + i * 2.3) > 0.55; if (!on) continue;
+      let sx = lx - no; while (sx < -10) sx += total; if (sx > W) continue; ctx.fillRect(sx, y + ly, 3, 4);
     }
-    ctx.restore();
   }
   requestAnimationFrame(frame);
 }
