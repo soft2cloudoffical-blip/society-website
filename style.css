@@ -315,3 +315,5 @@ details.faq summary{font-weight:700;cursor:pointer}details.faq p{margin-top:8px}
 .ai-in button{width:44px;height:44px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:16px}
 .ai-foot{font-size:10.5px;color:var(--muted);text-align:center;padding:0 10px 8px}
 @media(max-width:560px){.ai-box{right:0;bottom:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.ai-fab b{display:none}.ai-fab{padding:12px}}
+
+.areas{z-index:5}
