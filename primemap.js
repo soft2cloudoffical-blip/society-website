@@ -47,7 +47,8 @@ function primeMap(el, {intro = true, onExpand, start = null} = {}) {
   function reveal(fly = true) {
     spinning = false; shown = true;
     if (onExpand) onExpand();
-    setTimeout(() => map.resize(), 350);
+    [350, 800, 1300].forEach(t => setTimeout(() => map.resize(), t));
+    el = typeof el === 'string' ? document.getElementById(el) : el; const box = el.closest('.home-globe'); if (box) box.addEventListener('transitionend', () => map.resize(), {once: true});
     if (fly) map.flyTo({center: LAHORE, zoom: 10.3, speed: 0.55, curve: 1.6, essential: true});
     map.once("moveend", () => setPins(true)); if (!fly) setPins(true);
   }
