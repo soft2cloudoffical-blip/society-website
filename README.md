@@ -9,3 +9,5 @@ Property portal and directory of all 403 LDA approved housing schemes in Lahore,
 - `app.js` – edit `CONFIG` at the top for your business name, phone and WhatsApp
 
 Source: Lahore Development Authority (lda.gop.pk/approved-schemes).
+
+Live site: https://primesociety-lahore.vercel.app
