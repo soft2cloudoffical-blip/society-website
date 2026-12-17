@@ -466,7 +466,7 @@ function skylineFx(cv, o = {}) {
   const CW = 1150; // width of one city section
   // Cities in order; landmarks drawn procedurally (silhouettes only)
   const CITIES = [
-    {n: "Lahore", cur: ["PKR"], lm: [["minar", 520], ["mosque", 760], ["arfa", 250]]},
+    {n: "Lahore", cur: ["PKR"], lm: [["mosque", 640], ["arfa", 250]]},
     {n: "Dubai", cur: ["AED", "OMR", "BHD"], lm: [["burj", 560], ["arab", 850], ["twin", 250]]},
     {n: "London", cur: ["GBP"], lm: [["bigben", 430], ["eye", 800], ["shard", 220]]},
     {n: "New York", cur: ["USD"], lm: [["empire", 520], ["liberty", 900], ["slant", 250]]},
@@ -542,7 +542,7 @@ function skylineFx(cv, o = {}) {
       let peak = 0, px = ox + 500;
       c.lm.forEach(([t, lx]) => { const ph = LM[t](ox + lx); if (ph > peak) { peak = ph; px = ox + lx; } });
       g.font = "700 11px Inter, system-ui, sans-serif"; g.fillStyle = C.text; g.textAlign = "center";
-      g.letterSpacing = "3px"; g.fillText(c.n.toUpperCase(), px, Math.max(14, HH - peak - 14));
+      /* city names intentionally not drawn */
     });
     // ground line
     g.fillStyle = C.line; g.fillRect(0, HH - 1, near.width / dpr, 1.2);
