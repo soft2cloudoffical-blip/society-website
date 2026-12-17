@@ -4,7 +4,7 @@ async function geo(path) {
   if (!GEO[path]) GEO[path] = fetch("data/geo/" + path).then(r => r.ok ? r.json() : null).catch(() => null);
   return GEO[path];
 }
-const POPULAR_CC = ["PK", "AE", "SA", "QA", "GB", "TR", "US", "CA", "AU", "MY", "OM", "BH", "KW", "DE", "ES", "PT", "GR", "TH"];
+const POPULAR_CC = ["PK", "AE", "SA", "QA", "GB", "US", "TR", "CA", "AU", "MY", "SG", "EG", "OM", "BH", "KW", "IN", "TH", "ES", "PT", "DE", "FR"];
 const flagOf = cc => cc ? String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : "🌐";
 
 /* ---------- property categories (global taxonomy) ---------- */
@@ -42,6 +42,21 @@ const REGULATORS = {
   QA: [["All", "Ministry of Justice — Real Estate Registration", "https://www.moj.gov.qa"]],
   GB: [["England & Wales", "HM Land Registry", "https://www.gov.uk/government/organisations/land-registry"]],
   TR: [["All provinces", "General Directorate of Land Registry and Cadastre (TKGM)", "https://www.tkgm.gov.tr"]],
+  OM: [["All governorates", "Ministry of Housing and Urban Planning — land registration", ""]],
+  BH: [["All", "Real Estate Regulatory Authority (RERA)", "https://www.rera.gov.bh"], ["Title deeds", "Survey and Land Registration Bureau", ""]],
+  KW: [["All", "Ministry of Justice — Real Estate Registration and Authentication", ""]],
+  US: [["Each county", "County recorder / register of deeds (title records vary by state)", ""]],
+  CA: [["Each province", "Provincial land titles / land registry office", ""]],
+  AU: [["Each state", "State land titles office (e.g. NSW Land Registry Services)", ""]],
+  MY: [["Each state", "State Land and Mines Office (Pejabat Tanah dan Galian)", ""]],
+  SG: [["Land titles", "Singapore Land Authority (SLA)", "https://www.sla.gov.sg"], ["Planning", "Urban Redevelopment Authority (URA)", "https://www.ura.gov.sg"]],
+  TH: [["All provinces", "Department of Lands", "https://www.dol.go.th"]],
+  ES: [["All regions", "Registro de la Propiedad (Property Registry)", ""]],
+  PT: [["All districts", "Instituto dos Registos e do Notariado (IRN) — Land Registry", ""]],
+  DE: [["Each district court", "Grundbuchamt (Land Registry)", ""]],
+  FR: [["Each department", "Service de la publicité foncière (Land Registry)", ""]],
+  EG: [["All governorates", "Real Estate Publicity Department (Ministry of Justice)", ""]],
+  IN: [["Each state", "State Real Estate Regulatory Authority (RERA)", ""]],
 };
 
 /* ---------- Societies & Developments directory ---------- */
@@ -59,14 +74,14 @@ function statusChip(p) {
   return `<span class="schip ${cls}">${esc(p.status || "Status not verified")}</span>`;
 }
 function projectCard(p) {
-  return `<a class="pcard" href="${projUrl(p)}">
-    <div class="pc-top"><span class="pc-flag">${flagOf(p.cc)}</span><span class="pc-type">${esc(p.type || "Development")}</span>${p.naksha ? '<span class="pc-nak">Naksha</span>' : ""}</div>
+  const img = p.img ? `<div class="pc-img" style="background-image:url('${p.img}')"><span class="pc-flag2">${flagOf(p.cc)}</span></div>` : `<div class="pc-img none"><span class="pc-ico">${svgI(/commercial|business|financial/i.test(p.type) ? "commercial" : /resort|hotel/i.test(p.type) ? "hospitality" : /smart|master|city/i.test(p.type) ? "projects" : "residential", 34)}</span><span class="pc-flag2">${flagOf(p.cc)}</span></div>`;
+  return `<a class="pcard" href="${projUrl(p)}">${img}
+    <div class="pc-body"><div class="pc-top"><span class="pc-type">${esc(p.type || "Development")}</span>${p.naksha ? '<span class="pc-nak">Naksha</span>' : ""}</div>
     <h4>${esc(p.n)}</h4>
     <div class="pc-loc">📍 ${esc([p.loc && p.loc.length < 44 && !p.loc.toLowerCase().includes(p.city.toLowerCase()) ? p.loc : (p.loc && p.loc.length < 44 ? p.loc.replace(new RegExp(",?\\s*" + p.city + "$", "i"), "") : ""), p.city].filter(Boolean).join(", "))}</div>
     ${p.dev ? `<div class="pc-dev">🏗 ${esc(p.dev)}</div>` : ""}
-    <div class="pc-foot">${statusChip(p)}${p.auth ? `<small>${esc(p.auth)}</small>` : ""}</div></a>`;
+    <div class="pc-foot">${statusChip(p)}${p.auth ? `<small>${esc(p.auth)}</small>` : ""}</div></div></a>`;
 }
-
 /* ---------- global search bar ---------- */
 function globalSearch(el, opts = {}) {
   el.innerHTML = `

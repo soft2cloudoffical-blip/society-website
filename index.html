@@ -167,7 +167,7 @@ heroSkyline($("gsky"));
 (function () {
   const P = allProjects(); const by = {}; P.forEach(p => by[p.cc] = (by[p.cc] || 0) + 1);
   geo("countries.json").then(C => { $("gcountries").innerHTML = POPULAR_CC.slice(0, 12).map(cc => (C || []).find(c => c.i2 === cc)).filter(Boolean).map(c => `<a class="ccard" href="country.html?c=${c.i2}"><span class="fl">${c.f}</span><span><b>${esc(c.n)}</b><small>${esc(c.cap || "")} · ${c.cur}</small></span>${by[c.i2] ? `<span class="cnt">${by[c.i2]}</span>` : ""}</a>`).join(""); });
-  const show = ["isb-", "ae-", "rwp-", "sa-", "khi-", "fsd-", "qa-", "lhr"].map(k => P.find(p => p.id.startsWith(k) && (p.ok === 1 || p.cc !== "PK"))).filter(Boolean);
+  const seenC = new Set(), show = P.filter(p => p.img && !seenC.has(p.cc) && seenC.add(p.cc));
   $("gprojects").innerHTML = show.slice(0, 8).map(projectCard).join("");
 })();
 
