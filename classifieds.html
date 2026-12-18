@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classifieds | PrimeSociety</title>
+<meta name="description" content="Free classified ads for property, rooms and hostels, furniture and home services in Pakistan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="ghero-sub"><div class="wrap">
+  <div class="crumbs"><a href="index.html">Home</a> › <a href="classifieds.html">Classifieds</a><span id="cbc"></span></div>
+  <h1 id="ctitle">Classifieds</h1><p id="cdesc">Buy, sell and rent property, rooms, furniture and home services — posted directly by people in Pakistan.</p>
+  <div class="cl-hs"><input id="clq" placeholder="Search classifieds… e.g. hostel, sofa, plumber"><select id="clcity"><option value="">All cities</option><option>Lahore</option><option>Islamabad</option><option>Rawalpindi</option><option>Karachi</option><option>Faisalabad</option></select><button class="btn btn-gold" id="clgo">Search</button><a class="btn cl-post" href="post-ad.html">+ Post free ad</a></div>
+</div></section>
+<section style="padding-top:18px"><div class="wrap">
+  <div class="cltiles" id="cltiles"></div>
+  <div class="cl-lay">
+    <aside class="cl-side" id="clside"></aside>
+    <div><div class="cl-bar"><b id="clcount"></b><select id="clsort"><option value="new">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div>
+      <div class="cl-note" id="clnote"></div>
+      <div class="clgrid" id="clgrid"></div><div style="text-align:center;margin-top:22px"><button class="btn btn-primary" id="clmore" style="display:none"></button></div></div>
+  </div>
+  <div class="cl-cta"><div><h3>Have something to sell or rent out?</h3><p>Posting is free. Every ad is checked before it goes live.</p></div><a class="btn btn-gold" href="post-ad.html">+ Post your ad</a></div>
+</div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="herofx.js"></script>
+<script src="portal.js"></script>
+
+<script src="data/directory.js"></script>
+<script src="global.js"></script>
+<script src="data/classifieds.js"></script>
+<script src="cl.js"></script>
+<script>
+layout("Classifieds");
+
+const qs = new URLSearchParams(location.search), cat = clCat(qs.get("c"));
+let sub = qs.get("s") || "", q = qs.get("q") || "", city = qs.get("city") || "", min = "", max = "";
+if (cat) { document.title = cat.n + " – Classifieds | PrimeSociety"; $("cbc").innerHTML = " › " + esc(cat.s); $("ctitle").textContent = cat.n; $("cdesc").textContent = cat.d; }
+else document.title = "Classifieds – Property, Rooms, Furniture & Services | PrimeSociety";
+$("clq").value = q; $("clcity").value = city;
+$("cltiles").innerHTML = clTiles(cat && cat.k);
+function side() {
+  $("clside").innerHTML = `<h4>Category</h4><a href="classifieds.html" class="${cat ? "" : "on"}">All classifieds</a>` + CL_CATS.map(c => `<a href="classifieds.html?c=${c.k}" class="${cat && c.k === cat.k ? "on" : ""}">${c.ico} ${esc(c.s)}</a>`).join("") +
+    (cat ? `<h4>Type</h4><a href="#" data-s="" class="${sub ? "" : "on"}">All</a>` + cat.sub.map(s => `<a href="#" data-s="${esc(s)}" class="${s === sub ? "on" : ""}">${esc(s)}</a>`).join("") : "") +
+    `<h4>Price (PKR)</h4><div class="cl-pr"><input id="clmin" type="number" placeholder="Min" value="${min}"><input id="clmax" type="number" placeholder="Max" value="${max}"></div><button class="btn btn-primary" id="clapply" style="width:100%;margin-top:8px">Apply</button>`;
+  $("clside").querySelectorAll("[data-s]").forEach(a => a.onclick = e => { e.preventDefault(); sub = a.dataset.s; side(); draw(); });
+  $("clapply").onclick = () => { min = $("clmin").value; max = $("clmax").value; draw(); };
+}
+function draw() {
+  let A = clAds(cat && cat.k);
+  const ex = A.length && A[0].id.startsWith("ex");
+  if (sub) A = A.filter(a => a.sub === sub);
+  if (city) A = A.filter(a => a.city === city);
+  if (q) { const r = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); A = A.filter(a => r.test(a.t + " " + a.d + " " + a.sub + " " + a.area)); }
+  if (min) A = A.filter(a => a.p >= +min); if (max) A = A.filter(a => a.p <= +max);
+  const s = $("clsort").value; A = [...A].sort((a, b) => s === "low" ? a.p - b.p : s === "high" ? b.p - a.p : b.date.localeCompare(a.date));
+  $("clcount").textContent = A.length + (A.length === 1 ? " ad" : " ads") + (sub ? " · " + sub : "") + (city ? " · " + city : "");
+  $("clnote").innerHTML = ex ? "ℹ️ Ads tagged <b>Example</b> show how listings in this section look. They have no contact details and disappear as soon as real ads are published." : "";
+  CLIST = A; shown = 24; more();
+}
+let CLIST = [], shown = 24;
+function more() {
+  $("clgrid").innerHTML = CLIST.length ? CLIST.slice(0, shown).map(clCard).join("") : `<div class="empty-g">No ads match your filters.</div>`;
+  $("clmore").style.display = CLIST.length > shown ? "" : "none";
+  $("clmore").textContent = `Load more (${(CLIST.length - shown).toLocaleString()} left)`;
+}
+$("clsort").onchange = draw; $("clmore").onclick = () => { shown += 24; more(); };
+$("clgo").onclick = () => { q = $("clq").value.trim(); city = $("clcity").value; draw(); };
+$("clq").onkeydown = e => { if (e.key === "Enter") $("clgo").click(); };
+side(); draw();
+clLoadReal().then(r => { if (r.length) { $("cltiles").innerHTML = clTiles(cat && cat.k); draw(); } });
+
+</script>
+</body>
+</html>

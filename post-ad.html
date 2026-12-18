@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post a free ad | PrimeSociety Classifieds</title>
+<meta name="description" content="Post a free classified ad on PrimeSociety.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="ghero-sub"><div class="wrap">
+  <div class="crumbs"><a href="index.html">Home</a> › <a href="classifieds.html">Classifieds</a> › Post an ad</div>
+  <h1>Post a free classified ad</h1><p>Takes about two minutes. Every ad is reviewed before it goes live.</p>
+</div></section>
+<section style="padding-top:18px"><div class="wrap pa-w">
+  <div class="panel"><h3>1. Choose a category</h3><div class="cltiles sm" id="pacat"></div>
+  <form id="paf" style="display:none">
+    <h3>2. Ad details</h3>
+    <div class="pa-g"><label>Type<select id="pasub" required></select></label><label>Title<input id="pat" required maxlength="90" placeholder="e.g. 10 Marla house for rent"></label>
+    <label>Price (PKR)<input id="pap" type="number" required min="0"></label><label>Price basis<select id="pau"><option value="">Total</option><option>/month</option><option>/night</option><option>/sq ft</option><option>/visit</option><option>/project</option></select></label>
+    <label>City<select id="pac"><option>Lahore</option><option>Islamabad</option><option>Rawalpindi</option><option>Karachi</option><option>Faisalabad</option><option>Multan</option><option>Other</option></select></label><label>Area / society<input id="paa" required placeholder="e.g. Johar Town"></label></div>
+    <div class="pa-g" id="pafields"></div>
+    <label class="pa-full">Description<textarea id="pad" rows="5" required maxlength="2000" placeholder="Condition, features, what's included…"></textarea></label>
+    <h3>3. Photos</h3><label class="pa-drop"><input type="file" id="paimg" accept="image/*" multiple hidden>📷 Add up to 8 photos</label><div class="pa-th" id="path"></div>
+    <h3>4. Your contact</h3><div class="pa-g"><label>Name<input id="pan" required></label><label>Phone / WhatsApp<input id="paph" required pattern="[0-9+ ]{10,15}" placeholder="03xx xxxxxxx"></label></div>
+    <label class="pa-chk"><input type="checkbox" required> I confirm this ad is genuine, I have the right to sell or rent it, and I agree to the posting rules.</label>
+    <button class="btn btn-gold" style="margin-top:14px">Submit for review</button>
+    <p class="src" id="pamsg"></p>
+  </form></div>
+  <aside class="panel ad-safe"><h3>Posting rules</h3><ul><li>One item or service per ad, with real photos.</li><li>Correct price and location — no "call for price".</li><li>No duplicate ads; renew instead.</li><li>Ads stay live for 30 days and can be renewed.</li><li>Fake or misleading ads are removed and the account blocked.</li></ul></aside>
+</div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="herofx.js"></script>
+<script src="portal.js"></script>
+
+<script src="data/directory.js"></script>
+<script src="global.js"></script>
+<script src="data/classifieds.js"></script>
+<script src="cl.js"></script>
+<script>
+layout("Classifieds");
+
+let pc = clCat(new URLSearchParams(location.search).get("c"));
+$("pacat").innerHTML = CL_CATS.map(c => `<a href="#" class="cltile" data-k="${c.k}"><span class="ct-i">${c.ico}</span><b>${esc(c.s)}</b></a>`).join("");
+function pickCat(c) {
+  pc = c; $("pacat").querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.k === c.k)); $("paf").style.display = "";
+  $("pasub").innerHTML = c.sub.map(s => `<option>${esc(s)}</option>`).join("");
+  $("pafields").innerHTML = c.f.map(([k, n, opts]) => `<label>${esc(n)}${opts ? `<select data-k="${k}">${opts.map(o => `<option>${esc(o)}</option>`).join("")}</select>` : `<input data-k="${k}">`}</label>`).join("");
+}
+$("pacat").querySelectorAll("a").forEach(a => a.onclick = e => { e.preventDefault(); pickCat(clCat(a.dataset.k)); });
+if (pc) pickCat(pc);
+$("paimg").onchange = e => { $("path").innerHTML = [...e.target.files].slice(0, 8).map(f => `<img src="${URL.createObjectURL(f)}">`).join(""); };
+loadMe().then(u => { if (u) { $("pan").value = u.name || ""; $("paph").value = u.phone || ""; } else $("pamsg").innerHTML = `You need a free account to post. <a href="login.html#register">Sign up</a> or <a href="login.html">log in</a> first.`; });
+$("paf").onsubmit = async e => {
+  e.preventDefault(); const btn = $("paf").querySelector("button"), msg = $("pamsg");
+  if (!ME) { msg.innerHTML = `Please <a href="login.html">log in</a> or <a href="login.html#register">sign up</a> to post your ad.`; return; }
+  btn.disabled = true; msg.textContent = "Posting…";
+  try {
+    const fields = {}; $("pafields").querySelectorAll("[data-k]").forEach(x => { if (x.value.trim()) fields[x.dataset.k] = x.value.trim(); });
+    const r = await api("classifieds", {method: "POST", body: {cat: pc.k, sub: $("pasub").value, title: $("pat").value, price: $("pap").value, unit: $("pau").value, city: $("pac").value, area: $("paa").value, description: $("pad").value, phone: $("paph").value, fields}});
+    const files = [...$("paimg").files].slice(0, 8);
+    for (let i = 0; i < files.length; i++) { msg.textContent = `Uploading photo ${i + 1} of ${files.length}…`; await api("classifieds?img=1", {method: "POST", body: {ad_id: r.id, data: await resizeImage(files[i])}}); }
+    msg.innerHTML = r.status === "active" ? `✅ Your ad is live. <a href="ad.html?id=c${r.id}">View it →</a>` : `✅ Your ad has been submitted and will go live after review. <a href="ad.html?id=c${r.id}">Preview it →</a>`;
+    $("paf").reset();
+  } catch (err) { msg.textContent = "⚠️ " + err.message; btn.disabled = false; }
+};
+
+</script>
+</body>
+</html>

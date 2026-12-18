@@ -28,6 +28,8 @@
 </div></section>
 
 <section class="hsec2"><div class="wrap">
+  <div class="ghead"><h2>Latest Classifieds</h2><a href="classifieds.html">All classifieds →</a></div>
+  <div class="cltiles" id="hcltiles"></div><div class="clgrid" id="hclgrid" style="margin-bottom:38px"></div>
   <div class="ghead"><h2>Explore by Country</h2><a href="countries.html">All countries →</a></div>
   <div class="cgrid" id="gcountries"></div>
 </div></section>
@@ -136,9 +138,12 @@
 <script src="data/directory.js"></script>
 <script src="data/directory-world.js"></script>
 <script src="global.js"></script>
+<script src="data/classifieds.js"></script>
+<script src="cl.js"></script>
 <script>
 layout("Home");
 globalSearch($("gsearch")); catTiles($("gcats"));
+(function hcl() { const go = () => { $("hcltiles").innerHTML = clTiles(); const A = CL_REAL.length ? CL_REAL : CL_EXAMPLES; $("hclgrid").innerHTML = A.slice(0, 8).map(clCard).join(""); }; go(); clLoadReal().then(r => r.length && go()); })();
 liveHero($("ghero"), $("gimg"), $("gglobe"), $("gsearch"));
 (function () {
   const P = allProjects();

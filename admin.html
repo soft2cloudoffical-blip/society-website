@@ -12,6 +12,7 @@
 <div class="wrap"><div class="dash">
   <nav class="side-nav">
     <a data-p="ads" class="on">🕓 Ads to Review</a>
+    <a data-p="cl">📋 Classifieds to Review</a>
     <a data-p="pay">💳 Payments</a>
     <a href="dashboard.html">➕ Post an Ad</a>
     <a id="logout">↩ Log out</a>
@@ -19,6 +20,7 @@
   <div>
     <div class="panel"><div class="kicker">Admin panel</div><h2 id="hello">Admin</h2><p style="color:var(--muted);font-size:14px">Approve dealer ads and confirm payments. Check each payment in your JazzCash / Easypaisa / bank app before approving.</p></div>
     <div class="tab-pane on" id="p-ads"><div class="panel"><h3>Ads waiting for review</h3><div id="pending"></div></div></div>
+    <div class="tab-pane" id="p-cl"><div class="panel"><h3>Classified ads waiting for review</h3><div id="clpending"></div></div></div>
     <div class="tab-pane" id="p-pay"><div class="panel"><h3>Payments (paid ads)</h3><div id="orders"></div></div></div>
   </div>
 </div></div>
@@ -50,12 +52,20 @@ async function loadOrders() {
     <td style="white-space:nowrap">${x.status === "pending" ? `<button class="btn btn-primary btn-sm" onclick="setOrder(${x.id},'approved')">Payment received</button> <button class="btn btn-sm" style="background:#fde2e2;color:#991b1b" onclick="setOrder(${x.id},'rejected')">Reject</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`
     : `<div class="empty">No payments yet.</div>`;
 }
+async function loadCl() {
+  const l = (await api("classifieds?pending=1")).ads;
+  $("clpending").innerHTML = l.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Ad</th><th>Seller</th><th>Price</th><th></th></tr></thead><tbody>${l.map(x => `<tr>
+    <td><a href="ad.html?id=c${x.id}" target="_blank"><b>${esc(x.title)}</b></a><br><small>${esc(x.cat)} · ${esc(x.sub)} · ${esc(x.area)}, ${esc(x.city)} · ${(x.images || []).length} photos</small><br><small>${esc((x.description || "").slice(0, 140))}</small></td>
+    <td>${esc(x.seller)}<br><small>${esc(x.phone || "")}</small></td><td>PKR ${pkr(+x.price)} ${esc(x.unit || "")}</td>
+    <td style="white-space:nowrap"><button class="btn btn-primary btn-sm" onclick="setCl(${x.id},'active')">Approve</button> <button class="btn btn-sm" style="background:#fde2e2;color:#991b1b" onclick="setCl(${x.id},'rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>` : `<p style="color:var(--muted)">No classified ads waiting.</p>`;
+}
+async function setCl(id, status) { await api("classifieds", {method: "PATCH", body: {id, status}}); toast("Updated"); loadCl() }
 async function setAd(id, status) { await api("listings", {method: "PATCH", body: {id, status}}); toast("Updated"); loadPending() }
 async function setOrder(id, status) { if (status === "approved" && !confirm("Have you checked this payment arrived in your account?")) return; await api("orders", {method: "PATCH", body: {id, status}}); toast("Updated"); loadOrders() }
 loadMe().then(u => {
   if (!u) { location.href = "login.html?next=admin.html"; return; }
   if (u.role !== "admin") { location.href = "dashboard.html"; return; }
-  $("hello").textContent = "Welcome, " + u.name; loadPending(); loadOrders();
+  $("hello").textContent = "Welcome, " + u.name; loadPending(); loadCl(); loadOrders();
 });
 </script>
 </body>
