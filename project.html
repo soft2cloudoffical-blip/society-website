@@ -31,6 +31,7 @@
   </div>
   <aside>
     <div class="panel"><h3><span>📞 Contact &amp; enquiries</span></h3><div id="pcontact"></div></div>
+    <div class="panel" id="plead"></div>
     <div class="panel"><h3><span>🔎 Nearby in the directory</span></h3><div class="reg" id="pnear"></div></div>
   </aside>
 </div></div></section>
@@ -72,6 +73,8 @@ else geo("countries.json").then(C => {
   $("pmedia").innerHTML = (p.img ? `Photo above from Wikimedia Commons (${esc(p.imgLic || "free licence")}). ` : "") + `No approved master plan or official photos have been added for ${esc(p.n)} yet.<br><br><a class="btn btn-outline btn-sm" href="contact.html">Developer? Add your master plan &amp; media</a>`;
   const wa = `https://wa.me/${CONFIG.whatsapp}?text=` + encodeURIComponent(`Hi, I'm interested in ${p.n}, ${p.city} (${c.n}). Please share available units, prices and approval documents.`);
   $("pcontact").innerHTML = `${p.dev ? `<div style="margin-bottom:10px"><small style="color:var(--muted)">Developer</small><br><b>${esc(p.dev)}</b></div>` : ""}${p.web ? `<a class="btn btn-outline" style="width:100%;margin-bottom:8px" href="${p.web}" target="_blank" rel="noopener">🌐 Official website ↗</a>` : ""}<a class="btn btn-primary" style="width:100%" href="${wa}" target="_blank" rel="noopener">💬 Enquire on WhatsApp</a><p class="src" style="margin-top:10px">Developer of this project? <a href="contact.html" style="color:var(--green);font-weight:700">Claim this profile</a> to add contact details, blocks, prices and media.</p>`;
+  leadForm($("plead"), {kind: "project", ref_id: p.id, ref_title: p.n, heading: "✉️ Ask about this project", note: "Our desk replies with availability, prices and the latest approval status."});
+  $("plead").insertAdjacentHTML("beforeend", reportLink({ref_id: "project:" + p.id, ref_title: p.n}));
   const near = P.filter(x => x.id !== p.id && x.city === p.city).slice(0, 8);
   $("pnear").innerHTML = near.map(x => `<a href="${projUrl(x)}"><b>${esc(x.n)}</b><br><small style="color:var(--muted)">${esc(x.status || x.type)}</small></a>`).join("") || "<div>No other projects in this city yet.</div>";
   $("pprec").textContent = p.g && p.g[2] === 1 ? " · position from OpenStreetMap" : " · approximate (city level)";

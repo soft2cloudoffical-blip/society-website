@@ -41,8 +41,10 @@ function cookies(req) {
 async function currentUser(req) {
   const p = verify(cookies(req).ps_token);
   if (!p) return null;
-  const r = await sql`SELECT id, name, email, phone, agency, role FROM users WHERE id = ${p.uid}`;
-  return r[0] || null;
+  const r = await sql`SELECT id, name, email, phone, agency, role, status, verified, city, country, bio, website, created_at FROM users WHERE id = ${p.uid}`;
+  const u = r[0];
+  if (!u || u.status === "blocked") return null;
+  return u;
 }
 function setToken(res, token) {
   res.setHeader("Set-Cookie", `ps_token=${token ? encodeURIComponent(token) : ""}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${token ? 30 * 86400 : 0}`);
@@ -55,5 +57,12 @@ async function body(req) {
 const send = (res, code, data) => { res.status(code).setHeader("Content-Type", "application/json"); res.end(JSON.stringify(data)); };
 const clean = (s, max = 200) => String(s ?? "").trim().slice(0, max);
 const isAdmin = u => u && u.role === "admin";
+// account types a person can choose at sign-up (admin is only set via ADMIN_EMAILS)
+const ROLES = { buyer: "Buyer / owner", agent: "Agent", dealer: "Dealer / agency", developer: "Developer / builder" };
+// record an admin or account action; never let logging break the request
+async function audit(actor, action, target, meta) {
+  try { await sql.query(`INSERT INTO audit_log (actor_id, actor_name, action, target, meta) VALUES ($1,$2,$3,$4,$5)`, [actor ? actor.id : null, actor ? actor.name : "system", action, target ? String(target) : null, meta ? JSON.stringify(meta) : null]); } catch (e) { console.error("audit", e); }
+}
+const ipOf = req => String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || null;
 
-module.exports = { sql, PLANS, ADMINS, sign, hashPass, checkPass, currentUser, setToken, body, send, clean, isAdmin };
+module.exports = { sql, PLANS, ADMINS, ROLES, sign, hashPass, checkPass, currentUser, setToken, body, send, clean, isAdmin, audit, ipOf };

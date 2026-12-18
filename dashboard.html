@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dealer Dashboard – Globeazi</title>
+<title>My Account – Globeazi</title>
 <link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
 <meta name="theme-color" content="#0b2447">
 <meta property="og:site_name" content="Globeazi">
 <meta property="og:image" content="https://globeazi.vercel.app/img/brand/og.jpg">
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -16,37 +17,81 @@
 <body>
 <div class="wrap"><div class="dash">
   <nav class="side-nav" id="sideNav">
-    <a data-p="ads" class="on">📋 My Ads</a>
-    <a data-p="post">➕ Post New Ad</a>
+    <a data-p="home" class="on">📊 Overview</a>
+    <a data-p="ads">📋 My Ads</a>
+    <a data-p="post" id="postNav">➕ Post New Ad</a>
+    <a data-p="leads">📥 Leads &amp; Enquiries <span class="nbadge" id="leadN"></span></a>
+    <a data-p="favs">♥ Favourites</a>
+    <a data-p="searches">🔖 Saved Searches</a>
+    <a data-p="sent">📤 Enquiries I Sent</a>
+    <a data-p="profile">👤 Profile &amp; Security</a>
     <a data-p="promote">⭐ Promote / Paid Ads</a>
     <a data-p="orders">🧾 My Payments</a>
+    <a href="admin.html" id="adminNav" style="display:none">🛡️ Admin panel</a>
     <a id="logout">↩ Log out</a>
   </nav>
   <div>
-    <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <div><div class="kicker">Dealer dashboard</div><h2 id="hello">Welcome</h2></div>
-      <div style="display:flex;gap:20px" id="stats"></div>
+    <div class="panel dhead">
+      <div><div class="kicker" id="roleK">My account</div><h2 id="hello">Welcome</h2><div id="verif"></div></div>
+      <div class="dstats" id="stats"></div>
     </div>
 
-    <div class="tab-pane on" id="p-ads"><div class="panel"><h3>My Ads</h3><div id="myAds"></div></div></div>
+    <div class="tab-pane on" id="p-home">
+      <div class="dgrid">
+        <div class="panel"><h3>Latest enquiries</h3><div id="homeLeads"></div></div>
+        <div class="panel"><h3>Ad performance</h3><div id="homePerf"></div></div>
+      </div>
+      <div class="panel"><h3>Get started</h3><div class="steps" id="steps"></div></div>
+    </div>
+
+    <div class="tab-pane" id="p-ads"><div class="panel"><h3>My Ads</h3><div id="myAds"></div></div></div>
 
     <div class="tab-pane" id="p-post"><div class="panel">
-      <h3>Post a New Ad <small style="font-weight:500;color:var(--muted);font-size:13px">Free — goes live after a quick review</small></h3>
+      <h3 id="postH">Post a New Ad <small style="font-weight:500;color:var(--muted);font-size:13px">Free — goes live after a quick review (instantly for verified accounts)</small></h3>
       <form class="form-grid" style="padding:0" id="adForm">
+        <input type="hidden" name="id">
         <div class="field"><label>Purpose</label><select name="purpose"><option value="buy">For Sale</option><option value="rent">For Rent</option></select></div>
         <div class="field"><label>Property type</label><select name="type" id="aType"></select></div>
-        <div class="field full"><label>Society (LDA approved list)</label><input name="society_name" list="socList" required placeholder="Start typing society name…" id="aSoc"></div>
+        <div class="field"><label>Country</label><select name="country" id="aCountry"></select></div>
+        <div class="field"><label>City</label><input name="city" id="aCity" required placeholder="e.g. Lahore, Dubai"></div>
+        <div class="field full"><label>Society / area / building <small id="socHint" style="color:var(--muted)"></small></label><input name="society_name" list="socList" required placeholder="Start typing…" id="aSoc"></div>
         <div class="field full"><label>Ad title</label><input name="title" required maxlength="120" placeholder="e.g. 10 Marla corner plot, Block C, near park"></div>
-        <div class="field"><label>Size (Marla) — 1 Kanal = 20 Marla</label><input name="marla" type="number" step="0.25" min="0.5" required></div>
-        <div class="field"><label>Price (PKR)</label><input name="price" type="number" min="1000" required id="aPrice"><small id="pricePreview" style="color:var(--green-d);font-weight:700"></small></div>
+        <div class="field"><label>Size</label><div class="combo"><input name="area_value" type="number" step="0.01" min="0.01" required id="aArea"><select name="area_unit" id="aUnit"><option value="marla">Marla</option><option value="kanal">Kanal</option><option value="sqft">Sq ft</option><option value="sqyd">Sq yd</option><option value="sqm">Sq m</option><option value="acre">Acre</option></select></div></div>
+        <div class="field"><label>Price</label><div class="combo"><input name="orig_price" type="number" min="1" required id="aPrice"><select name="currency" id="aCur"></select></div><small id="pricePreview" style="color:var(--green-d);font-weight:700"></small></div>
         <div class="field"><label>Bedrooms</label><input name="beds" type="number" min="0" value="0"></div>
         <div class="field"><label>Bathrooms</label><input name="baths" type="number" min="0" value="0"></div>
         <div class="field"><label>Contact phone / WhatsApp</label><input name="phone" id="aPhone" required></div>
         <div class="field"><label>Photos (up to 8)</label><input type="file" accept="image/*" multiple id="aPhotos"><div class="thumbs" id="thumbs"></div></div>
         <div class="field full"><label>Description</label><textarea name="description" maxlength="3000" placeholder="Block, plot number range, possession, dues, road width, facing…"></textarea></div>
         <div class="full err" id="adErr"></div>
-        <div class="full"><button class="btn btn-primary" type="submit" id="adBtn">Publish Ad</button></div>
+        <div class="full"><button class="btn btn-primary" type="submit" id="adBtn">Publish Ad</button> <button class="btn btn-outline" type="button" id="adCancel" style="display:none">Cancel edit</button></div>
       </form>
+    </div></div>
+
+    <div class="tab-pane" id="p-leads"><div class="panel"><h3><span>Leads &amp; Enquiries</span><select id="leadF" class="mini"><option value="">All</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option><option value="spam">Spam</option></select></h3><div id="leads"></div></div></div>
+    <div class="tab-pane" id="p-favs"><div class="panel"><h3>Favourites</h3><div id="favList"></div></div></div>
+    <div class="tab-pane" id="p-searches"><div class="panel"><h3>Saved Searches</h3><p class="src">Use the 🔖 Save this search button on Properties, Developments, Classifieds or Search to save a filter set here.</p><div id="searchList"></div></div></div>
+    <div class="tab-pane" id="p-sent"><div class="panel"><h3>Enquiries I Sent</h3><div id="sentList"></div></div></div>
+
+    <div class="tab-pane" id="p-profile"><div class="dgrid">
+      <div class="panel"><h3>Public profile</h3>
+        <form class="form-grid" style="padding:0" id="profF">
+          <div class="field"><label>Name</label><input name="name" required></div>
+          <div class="field"><label>Phone / WhatsApp</label><input name="phone" required></div>
+          <div class="field"><label>Agency / company</label><input name="agency"></div>
+          <div class="field"><label>City</label><input name="city"></div>
+          <div class="field"><label>Country</label><select name="country" id="pCountry"></select></div>
+          <div class="field"><label>Website</label><input name="website" placeholder="https://"></div>
+          <div class="field full"><label>About you / your company</label><textarea name="bio" maxlength="1000"></textarea></div>
+          <div class="full"><button class="btn btn-primary">Save profile</button> <a class="btn btn-outline" id="pubLink" target="_blank">View public profile ↗</a></div>
+        </form></div>
+      <div class="panel"><h3>Change password</h3>
+        <form class="form-grid" style="padding:0;grid-template-columns:1fr" id="pwF">
+          <div class="field"><label>Current password</label><input name="old_password" type="password" required autocomplete="current-password"></div>
+          <div class="field"><label>New password (min 8)</label><input name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+          <div><button class="btn btn-outline">Update password</button></div>
+        </form>
+        <h3 style="margin-top:22px">Verification</h3><div id="verBox"></div></div>
     </div></div>
 
     <div class="tab-pane" id="p-promote"><div class="panel">
@@ -69,48 +114,144 @@
     <div class="tab-pane" id="p-orders"><div class="panel"><h3>My Payments</h3><div id="myOrders"></div></div></div>
   </div>
 </div></div>
+<datalist id="socList"></datalist>
 
 <script src="data.js"></script>
 <script src="rates.js"></script>
 <script src="app.js"></script>
 <script src="herofx.js"></script>
 <script src="portal.js"></script>
+<script src="data/geo/countries-lite.js"></script>
 <script>
-layout("Dealers");
-let myAds = [], plan = "featured_7", photos = [];
-const statusChip = s => `<span class="st ${s}">${{pending: "Under review", active: "Live", rejected: "Rejected", sold: "Sold", approved: "Approved"}[s] || s}</span>`;
+layout("Account");
+let myAds = [], plan = "featured_7", photos = [], leads = [], editing = null;
+const ROLE = {buyer: "Buyer / owner", agent: "Agent", dealer: "Dealer / agency", developer: "Developer / builder", admin: "Administrator"};
+const statusChip = s => `<span class="st ${s}">${{pending: "Under review", active: "Live", rejected: "Rejected", sold: "Sold", approved: "Approved", new: "New", contacted: "Contacted", closed: "Closed", spam: "Spam"}[s] || s}</span>`;
+const FXR = c => c === "PKR" ? 1 : ((FX && FX.rates && FX.rates[c]) || FALLBACK_FX[c] || 1);
+const toPKR = (v, c) => Math.round(v / FXR(c));
+const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 6e4); return m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
+const waOf = p => String(p || "").replace(/\D/g, "").replace(/^0/, "92");
+
 function show(p) {
   document.querySelectorAll(".side-nav a[data-p]").forEach(a => a.classList.toggle("on", a.dataset.p === p));
   document.querySelectorAll(".tab-pane").forEach(x => x.classList.toggle("on", x.id === "p-" + p));
   history.replaceState(null, "", "#" + p);
+  ({favs: loadFavs, searches: loadSearches, sent: loadSent})[p]?.();
 }
-document.querySelectorAll(".side-nav a[data-p]").forEach(a => a.onclick = () => show(a.dataset.p));
+document.querySelectorAll(".side-nav a[data-p]").forEach(a => a.onclick = () => { if (a.dataset.p === "post" && !editing) resetForm(); show(a.dataset.p); });
 $("logout").onclick = async () => { await api("auth?action=logout", {method: "POST"}); location.href = "index.html" };
 
+/* ---------- post / edit form ---------- */
 $("aType").innerHTML = TYPES.map(t => `<option>${t}</option>`).join("");
-$("aPrice").oninput = () => $("pricePreview").textContent = +$("aPrice").value ? "PKR " + pkr(+$("aPrice").value) : "";
+$("aCur").innerHTML = CURRENCIES.map(c => `<option>${c}</option>`).join("");
+const CL = (typeof COUNTRIES_LITE !== "undefined" ? COUNTRIES_LITE : [["PK", "Pakistan"]]);
+$("aCountry").innerHTML = $("pCountry").innerHTML = CL.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join("");
+$("socList").innerHTML = SOCIETIES.map(s => `<option value="${esc(s.n)}">`).join("");
+function socHint() { const lhr = $("aCountry").value === "PK" && /lahore/i.test($("aCity").value); $("socHint").textContent = lhr ? "— pick from the LDA list to link the society page" : "— society, area, community or building name"; }
+$("aCountry").onchange = $("aCity").oninput = socHint;
+function pricePrev() { const v = +$("aPrice").value, c = $("aCur").value; $("pricePreview").textContent = v ? (c === "PKR" ? "PKR " + pkr(v) : `${c} ${v.toLocaleString()} ≈ PKR ${pkr(toPKR(v, c))}`) : ""; }
+$("aPrice").oninput = $("aCur").onchange = pricePrev;
 $("aPhotos").onchange = async e => {
   photos = [];
   for (const f of [...e.target.files].slice(0, 8)) { try { photos.push(await resizeImage(f)) } catch (x) {} }
   $("thumbs").innerHTML = photos.map(p => `<img src="${p}">`).join("");
 };
-
+function resetForm() {
+  editing = null; $("adForm").reset(); $("aPhone").value = ME ? ME.phone : ""; $("aCountry").value = (ME && ME.country) || "PK"; $("aCity").value = (ME && ME.city) || "Lahore";
+  $("aCur").value = "PKR"; $("postH").firstChild.textContent = "Post a New Ad "; $("adBtn").textContent = "Publish Ad"; $("adCancel").style.display = "none"; $("thumbs").innerHTML = ""; photos = []; pricePrev(); socHint();
+}
+function editAd(id) {
+  const l = myAds.find(x => x.id === id); if (!l) return;
+  editing = l; const f = $("adForm");
+  Object.entries({id: l.id, purpose: l.purpose, type: l.type, country: l.country || "PK", city: l.city || "Lahore", society_name: l.society_name, title: l.title, area_value: +l.area_value || +l.marla, area_unit: l.area_unit || "marla",
+    orig_price: +l.orig_price || +l.price, currency: l.currency || "PKR", beds: l.beds, baths: l.baths, phone: l.phone, description: l.description || ""}).forEach(([k, v]) => { if (f[k]) f[k].value = v; });
+  $("postH").firstChild.textContent = "Edit Ad #" + l.id + " "; $("adBtn").textContent = "Save changes"; $("adCancel").style.display = ""; $("thumbs").innerHTML = (l.images || []).map(i => `<img src="${imgUrl(i)}">`).join(""); photos = [];
+  pricePrev(); socHint(); show("post");
+}
+$("adCancel").onclick = () => { resetForm(); show("ads"); };
 $("adForm").onsubmit = async e => {
-  e.preventDefault(); $("adErr").textContent = ""; const btn = $("adBtn"); btn.disabled = true; btn.textContent = "Publishing…";
+  e.preventDefault(); $("adErr").textContent = ""; const btn = $("adBtn"); btn.disabled = true; const label = btn.textContent; btn.textContent = editing ? "Saving…" : "Publishing…";
   try {
     const b = Object.fromEntries(new FormData(e.target));
     const soc = SOCIETIES.find(s => s.n.toLowerCase() === b.society_name.trim().toLowerCase());
-    if (!soc) throw new Error("Please choose the society from the list (start typing its name).");
-    b.society_id = soc.id; b.society_name = soc.n;
-    const r = await api("listings", {method: "POST", body: b});
+    if (soc) { b.society_id = soc.id; b.society_name = soc.n; }
+    b.price = toPKR(+b.orig_price, b.currency);
+    let r;
+    if (editing) { b.edit = true; r = await api("listings", {method: "PATCH", body: b}); r.id = editing.id; }
+    else {
+      try { r = await api("listings", {method: "POST", body: b}); }
+      catch (x) { if (/similar ad/.test(x.message) && confirm(x.message + "\n\nPost it anyway?")) r = await api("listings", {method: "POST", body: {...b, confirm_duplicate: true}}); else throw x; }
+    }
     for (let i = 0; i < photos.length; i++) { btn.textContent = `Uploading photo ${i + 1}/${photos.length}…`; await api("img", {method: "POST", body: {listing_id: r.id, data: photos[i]}}) }
-    e.target.reset(); photos = []; $("thumbs").innerHTML = ""; $("aPhone").value = ME.phone;
-    toast(r.status === "active" ? "✔ Ad is live!" : "✔ Ad submitted — it goes live after review");
-    await loadAds(); show("ads");
+    toast(editing ? (r.status === "pending" ? "✔ Saved — the ad goes back to review" : "✔ Changes saved") : (r.status === "active" ? "✔ Ad is live!" : "✔ Ad submitted — it goes live after review"));
+    resetForm(); await loadAds(); show("ads");
   } catch (x) { $("adErr").textContent = x.message }
-  btn.disabled = false; btn.textContent = "Publish Ad";
+  btn.disabled = false; btn.textContent = label;
 };
 
+/* ---------- ads ---------- */
+async function loadAds() {
+  myAds = (await api("listings?mine=1")).listings;
+  const money = l => l.currency && l.currency !== "PKR" ? `${esc(l.currency)} ${(+l.orig_price).toLocaleString()}<br><small>≈ PKR ${pkr(+l.price)}</small>` : `PKR ${pkr(+l.price)}`;
+  $("myAds").innerHTML = myAds.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Ad</th><th>Price</th><th>Status</th><th>Views</th><th>Leads</th><th></th></tr></thead><tbody>${myAds.map(l => `<tr>
+    <td><a href="property.html?id=${l.id}" style="font-weight:600">${esc(l.title)}</a><br><small style="color:var(--muted)">${esc(l.society_name)}${l.city && l.city !== l.society_name ? ", " + esc(l.city) : ""} · ${l.area_value ? (+l.area_value).toLocaleString() + " " + esc(l.area_unit) : sizeTxt(+l.marla)} · ${l.images ? l.images.length : 0} photos</small></td>
+    <td><b>${money(l)}</b></td><td>${statusChip(l.status)}${l.featured ? `<br><span class="st approved" style="margin-top:4px">★ Featured till ${fmtDate(l.featured_until)}</span>` : ""}</td><td>${l.views}</td><td>${l.leads ? `<a href="#" onclick="show('leads');return false"><b>${l.leads}</b></a>` : 0}</td>
+    <td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="editAd(${l.id})">Edit</button> ${l.status === "active" ? `<button class="btn btn-outline btn-sm" onclick="markSold(${l.id})">Mark sold</button> ` : ""}<button class="btn btn-sm" style="background:#fde2e2;color:#991b1b" onclick="delAd(${l.id})">Delete</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">You have no ads yet. <a href="#" onclick="resetForm();show('post');return false" style="color:var(--green);font-weight:600">Post your first ad →</a></div>`;
+  $("pListing").innerHTML = myAds.filter(l => l.status !== "rejected" && l.status !== "sold").map(l => `<option value="${l.id}">${esc(l.title)} — ${esc(l.society_name)}</option>`).join("") || `<option value="">Post an ad first</option>`;
+  const top = [...myAds].sort((a, b) => b.views - a.views).slice(0, 5);
+  $("homePerf").innerHTML = top.length ? top.map(l => { const mx = Math.max(1, top[0].views); return `<div class="perf"><div><a href="property.html?id=${l.id}">${esc(l.title)}</a><small>${l.views} views · ${l.leads} leads</small></div><div class="bar"><i style="width:${Math.round(l.views / mx * 100)}%"></i></div></div>`; }).join("") : `<p class="src">Views and leads for your ads will show here.</p>`;
+  stats();
+}
+async function markSold(id) { await api("listings", {method: "PATCH", body: {id, sold: true}}); loadAds() }
+async function delAd(id) { if (!confirm("Delete this ad permanently? This can't be undone.")) return; await api("listings?id=" + id, {method: "DELETE"}); loadAds() }
+
+/* ---------- leads ---------- */
+const kindName = {listing: "Your ad", classified: "Your classified", contact: "Your profile", project: "Project", society: "Society", "price-guide": "Price guide", report: "Report"};
+async function loadLeads() { leads = (await api("leads")).leads; drawLeads(); stats(); }
+function drawLeads() {
+  const f = $("leadF").value, L = leads.filter(d => !f || d.status === f);
+  const nNew = leads.filter(d => d.status === "new").length; $("leadN").textContent = nNew || "";
+  const row = d => `<div class="lead ${d.status}"><div class="lead-h"><b>${esc(d.name)}</b> ${statusChip(d.status)} <small>${ago(d.created_at)}</small></div>
+    <div class="lead-r">${esc(kindName[d.kind] || d.kind)}: ${d.ref_url ? `<a href="${esc(d.ref_url)}" target="_blank">${esc(d.ref_title || d.ref_id || "")}</a>` : esc(d.ref_title || "")}</div>
+    ${d.message ? `<p>${esc(d.message)}</p>` : ""}
+    <div class="lead-a">${d.phone ? `<a class="btn btn-sm btn-primary" href="tel:${esc(d.phone)}">📞 ${esc(d.phone)}</a> <a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="https://wa.me/${waOf(d.phone)}">WhatsApp</a>` : ""} ${d.email ? `<a class="btn btn-sm btn-outline" href="mailto:${esc(d.email)}">✉ ${esc(d.email)}</a>` : ""}
+      <select onchange="setLead(${d.id},{status:this.value})">${["new", "contacted", "closed", "spam"].map(s => `<option ${s === d.status ? "selected" : ""} value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("")}</select></div>
+    <textarea class="lead-n" placeholder="Private note (follow-up, budget, visit date…)" onchange="setLead(${d.id},{note:this.value})">${esc(d.note || "")}</textarea></div>`;
+  $("leads").innerHTML = L.length ? L.map(row).join("") : `<div class="empty">No enquiries yet. When someone contacts you about an ad or your profile, it shows here.</div>`;
+  $("homeLeads").innerHTML = leads.length ? leads.slice(0, 4).map(d => `<div class="mini-lead"><b>${esc(d.name)}</b> ${statusChip(d.status)}<br><small>${esc(d.ref_title || "")} · ${ago(d.created_at)}</small></div>`).join("") + `<a href="#" onclick="show('leads');return false" class="more-l">Open inbox →</a>` : `<p class="src">No enquiries yet.</p>`;
+}
+$("leadF").onchange = drawLeads;
+async function setLead(id, b) { await api("leads", {method: "PATCH", body: {id, ...b}}); const d = leads.find(x => x.id === id); Object.assign(d, b); if (b.status) { drawLeads(); stats(); } toast("Saved"); }
+
+/* ---------- favourites, searches, sent ---------- */
+async function loadFavs() {
+  const F = (await api("me?what=favs")).favs;
+  $("favList").innerHTML = F.length ? `<div class="tbl-wrap"><table class="rtable"><tbody>${F.map(f => `<tr><td><a href="${esc(f.url || "property.html?id=" + f.ref)}" style="font-weight:600">${esc(f.title || "Saved item " + f.ref)}</a><br><small>${fmtDate(f.created_at)}</small></td><td style="text-align:right"><button class="btn btn-sm btn-outline" onclick="unfav('${esc(f.ref)}')">Remove</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Tap ♡ on any property to save it here. Favourites now follow your account on every device.</div>`;
+}
+async function unfav(ref) { await api("me?what=favs&ref=" + encodeURIComponent(ref), {method: "DELETE"}); favs.delete(String(ref)); store.set("ps_favs", [...favs]); loadFavs(); }
+async function loadSearches() {
+  const S = (await api("me?what=searches")).searches;
+  $("searchList").innerHTML = S.length ? `<div class="tbl-wrap"><table class="rtable"><tbody>${S.map(s => `<tr><td><a href="${esc(s.url)}" style="font-weight:600">${esc(s.name)}</a><br><small>${esc(s.url)} · ${fmtDate(s.created_at)}</small></td><td style="text-align:right;white-space:nowrap"><a class="btn btn-sm btn-primary" href="${esc(s.url)}">Run search</a> <button class="btn btn-sm btn-outline" onclick="delSearch(${s.id})">Delete</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No saved searches yet.</div>`;
+}
+async function delSearch(id) { await api("me?what=searches&id=" + id, {method: "DELETE"}); loadSearches(); }
+async function loadSent() {
+  const S = (await api("leads?sent=1")).leads;
+  $("sentList").innerHTML = S.length ? `<div class="tbl-wrap"><table class="rtable"><tbody>${S.map(d => `<tr><td>${d.ref_url ? `<a href="${esc(d.ref_url)}" style="font-weight:600">${esc(d.ref_title || d.ref_id)}</a>` : esc(d.ref_title || "")}<br><small>${esc(kindName[d.kind] || d.kind)} · ${fmtDate(d.created_at)}</small></td><td>${statusChip(d.status)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Enquiries you send to advertisers show here.</div>`;
+}
+
+/* ---------- profile ---------- */
+function fillProfile() {
+  const f = $("profF"); ["name", "phone", "agency", "city", "country", "website", "bio"].forEach(k => { if (f[k]) f[k].value = ME[k] || (k === "country" ? "PK" : ""); });
+  $("pubLink").href = "agent.html?id=" + ME.id; $("pubLink").style.display = ME.role === "buyer" ? "none" : "";
+  $("verBox").innerHTML = ME.verified ? `<p><span class="vbadge">✔ Verified</span> Your ads go live instantly and show a verified badge.</p>` : ME.role === "buyer" ? `<p class="src">Verification is for agents, dealers and developers.</p>` :
+    `<p class="src">Verified accounts get a green badge and their ads go live without waiting. Send your CNIC/company registration and office address to our desk; we confirm by phone.</p><button class="btn btn-outline btn-sm" onclick="askVerify()">Request verification</button>`;
+}
+async function askVerify() { try { await api("leads", {method: "POST", body: {kind: "contact", name: ME.name, phone: ME.phone, email: ME.email, ref_id: "verify:" + ME.id, ref_title: "Verification request", message: `Please verify my ${ROLE[ME.role]} account (${ME.agency || ME.name}, ${ME.city || ""}).`}}); toast("✔ Request sent — our desk will call you"); } catch (x) { toast(x.message) } }
+$("profF").onsubmit = async e => { e.preventDefault(); try { ME = (await api("auth?action=update", {method: "POST", body: Object.fromEntries(new FormData(e.target))})).user; toast("✔ Profile saved"); head(); } catch (x) { toast(x.message) } };
+$("pwF").onsubmit = async e => { e.preventDefault(); try { await api("auth?action=update", {method: "POST", body: {...Object.fromEntries(new FormData(e.target))}}); e.target.reset(); toast("✔ Password changed"); } catch (x) { toast(x.message) } };
+
+/* ---------- payments ---------- */
 function renderPlans() {
   $("plans").innerHTML = Object.entries(PLANS).map(([k, p]) => `<div class="plan ${k === plan ? "on" : ""}" onclick="plan='${k}';renderPlans()"><b>${p.label}</b><big>PKR ${p.amount.toLocaleString()}</big><p>${p.desc}</p></div>`).join("");
   const banner = PLANS[plan].kind === "banner";
@@ -127,17 +268,6 @@ $("payForm").onsubmit = async e => {
     await api("orders", {method: "POST", body: b}); e.target.reset(); toast("✔ Payment submitted for approval"); await loadOrders(); show("orders");
   } catch (x) { $("payErr").textContent = x.message }
 };
-
-async function loadAds() {
-  myAds = (await api("listings?mine=1")).listings;
-  $("myAds").innerHTML = myAds.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Ad</th><th>Price</th><th>Status</th><th>Views</th><th></th></tr></thead><tbody>${myAds.map(l => `<tr>
-    <td><a href="property.html?id=${l.id}" style="font-weight:600">${esc(l.title)}</a><br><small style="color:var(--muted)">${esc(l.society_name)} · ${sizeTxt(+l.marla)} · ${l.images ? l.images.length : 0} photos</small></td>
-    <td><b>${pkr(+l.price)}</b></td><td>${statusChip(l.status)}${l.featured ? `<br><span class="st approved" style="margin-top:4px">★ Featured till ${fmtDate(l.featured_until)}</span>` : ""}</td><td>${l.views}</td>
-    <td style="white-space:nowrap">${l.status === "active" ? `<button class="btn btn-outline btn-sm" onclick="markSold(${l.id})">Mark sold</button> ` : ""}<button class="btn btn-sm" style="background:#fde2e2;color:#991b1b" onclick="delAd(${l.id})">Delete</button></td></tr>`).join("")}</tbody></table></div>`
-    : `<div class="empty">You have no ads yet. <a href="#" onclick="show('post');return false" style="color:var(--green);font-weight:600">Post your first ad →</a></div>`;
-  $("pListing").innerHTML = myAds.filter(l => l.status !== "rejected" && l.status !== "sold").map(l => `<option value="${l.id}">${esc(l.title)} — ${esc(l.society_name)}</option>`).join("") || `<option value="">Post an ad first</option>`;
-  $("stats").innerHTML = [["Ads", myAds.length], ["Live", myAds.filter(l => l.status === "active").length], ["Views", myAds.reduce((n, l) => n + l.views, 0)]].map(([k, v]) => `<div style="text-align:center"><b style="font-size:24px">${v}</b><br><small style="color:var(--muted)">${k}</small></div>`).join("");
-}
 async function loadOrders() {
   const o = (await api("orders")).orders;
   $("myOrders").innerHTML = o.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Plan</th><th>For</th><th>Amount</th><th>Txn ID</th><th>Status</th></tr></thead><tbody>${o.map(x => `<tr>
@@ -145,14 +275,26 @@ async function loadOrders() {
     <td><b>PKR ${(+x.amount).toLocaleString()}</b></td><td>${esc(x.method)}: ${esc(x.txn_ref)}</td><td>${statusChip(x.status)}${x.ends_at ? `<br><small>till ${fmtDate(x.ends_at)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>`
     : `<div class="empty">No payments yet.</div>`;
 }
-async function markSold(id) { await api("listings", {method: "PATCH", body: {id, sold: true}}); loadAds() }
-async function delAd(id) { if (!confirm("Delete this ad permanently?")) return; await api("listings?id=" + id, {method: "DELETE"}); loadAds() }
+
+/* ---------- header & stats ---------- */
+function head() {
+  $("hello").textContent = "Welcome, " + ME.name; $("roleK").textContent = ROLE[ME.role] + (ME.agency ? " · " + ME.agency : "");
+  $("verif").innerHTML = ME.verified ? '<span class="vbadge">✔ Verified account</span>' : "";
+  $("adminNav").style.display = ME.role === "admin" ? "" : "none";
+  fillProfile();
+}
+function stats() {
+  const items = [["Ads", myAds.length], ["Live", myAds.filter(l => l.status === "active").length], ["Views", myAds.reduce((n, l) => n + l.views, 0)], ["New leads", leads.filter(d => d.status === "new").length], ["Leads total", leads.length]];
+  $("stats").innerHTML = items.map(([k, v]) => `<div><b>${v.toLocaleString()}</b><small>${k}</small></div>`).join("");
+  const st = [[!!ME.phone && !!ME.city, "Complete your profile", "profile"], [myAds.length > 0, "Post your first ad", "post"], [ME.verified || ME.role === "buyer", "Get verified", "profile"], [myAds.some(l => l.featured), "Feature an ad to reach more buyers", "promote"]];
+  $("steps").innerHTML = st.map(([done, t, p]) => `<a href="#" onclick="${p === "post" ? "resetForm();" : ""}show('${p}');return false" class="${done ? "done" : ""}">${done ? "✅" : "⬜"} ${t}</a>`).join("");
+}
 
 loadMe().then(async u => {
   if (!u) { location.href = "login.html?next=" + encodeURIComponent("dashboard.html" + location.hash); return; }
-  $("hello").textContent = "Welcome, " + u.name; $("aPhone").value = u.phone;
-  renderPlans(); await Promise.all([loadAds(), loadOrders()]);
-  const h = location.hash.slice(1); if (["ads", "post", "promote", "orders"].includes(h)) show(h);
+  head(); resetForm(); renderPlans();
+  await Promise.all([loadAds(), loadOrders(), loadLeads()]);
+  const h = location.hash.slice(1); if ([...document.querySelectorAll(".side-nav a[data-p]")].some(a => a.dataset.p === h)) show(h);
 });
 </script>
 </body>

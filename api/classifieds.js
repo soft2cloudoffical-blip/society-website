@@ -1,4 +1,4 @@
-const { sql, currentUser, body, send, clean, isAdmin } = require("./_lib");
+const { sql, currentUser, body, send, clean, isAdmin, audit } = require("./_lib");
 
 const CATS = { property: 1, rooms: 1, home: 1, services: 1 };
 const UNITS = ["", "/month", "/night", "/sq ft", "/visit", "/project", "/move", "/watt", "/ft"];
@@ -67,6 +67,7 @@ module.exports = async (req, res) => {
     if (req.method === "PATCH") {
       if (isAdmin(u) && ["active", "rejected", "pending"].includes(b.status)) {
         await q(`UPDATE classifieds SET status = $1, expires_at = CASE WHEN $1 = 'active' THEN now() + interval '30 days' ELSE expires_at END WHERE id = $2`, [b.status, +b.id]);
+        await audit(u, "classified." + b.status, "classified:" + b.id);
         return send(res, 200, { ok: true });
       }
       if (b.renew) { await q(`UPDATE classifieds SET expires_at = now() + interval '30 days' WHERE id = $1 AND user_id = $2 AND status = 'active'`, [+b.id, u.id]); return send(res, 200, { ok: true }); }

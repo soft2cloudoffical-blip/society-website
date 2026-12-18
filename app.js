@@ -187,8 +187,8 @@ function propertyCard(l) {
   return `<div class="card" onclick="openDetail('${l.id}')">
     <div class="img"><img src="${l.img}" alt="${esc(l.title)}" loading="lazy" onerror="this.style.display='none'">${badge}
       <button class="fav ${favs.has(String(l.id)) ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${l.id}',this)" aria-label="Save">${favs.has(String(l.id)) ? "♥" : "♡"}</button></div>
-    <div class="body"><div class="price"><small>PKR</small> ${pkr(l.price)}${l.purpose === "rent" ? ' <small>/ month</small>' : ""}${fxTag(l.price)}</div>
-      <h4>${esc(l.title)}</h4><div class="loc">📍 ${esc(l.area)}, Lahore</div>
+    <div class="body"><div class="price">${l.currency && l.currency !== "PKR" && l.orig_price ? `<small>${esc(l.currency)}</small> ${(+l.orig_price).toLocaleString()}${l.purpose === "rent" ? " <small>/ month</small>" : ""} <small>≈ PKR ${pkr(l.price)}</small>` : `<small>PKR</small> ${pkr(l.price)}${l.purpose === "rent" ? ' <small>/ month</small>' : ""}${fxTag(l.price)}`}</div>
+      <h4>${esc(l.title)}</h4><div class="loc">📍 ${esc(l.area)}${l.city ? (l.city !== l.area ? ", " + esc(l.city) : "") : ", Lahore"}</div>
       <div class="meta"><span>📐 ${l.sqft ? l.sqft.toLocaleString() + " sq ft" : sizeTxt(l.marla)}</span>${l.beds ? `<span>🛏 ${l.beds}</span><span>🛁 ${l.baths}</span>` : `<span>🏷 ${l.type}</span>`}<span style="margin-left:auto">${l.portal ? (l.days === 0 ? "Today" : l.days + "d ago") : "Rate-based"}</span></div>
     </div></div>`;
 }
@@ -197,6 +197,7 @@ function toggleFav(id, btn) {
   favs.has(id) ? favs.delete(id) : favs.add(id); store.set("ps_favs", [...favs]);
   btn.classList.toggle("on"); btn.textContent = favs.has(id) ? "♥" : "♡";
   toast(favs.has(id) ? "Saved to favourites" : "Removed from favourites");
+  if (window.favChanged) favChanged(id, favs.has(id), btn);
   if (window.onFavChange) onFavChange();
 }
 function openDetail(id) {
@@ -341,8 +342,11 @@ function submitPost(e) {
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2200) }
 
 /* account button state */
-fetch("/api/auth?action=me", {credentials: "same-origin"}).then(r => r.ok ? r.json() : null).then(d => {
+window._mePrefetch = fetch("/api/auth?action=me", {credentials: "same-origin"}).then(r => r.ok ? r.json() : null).catch(() => null);
+window._mePrefetch.then(d => {
+  if (d && d.user && typeof loadMe === "function") loadMe(); // syncs favourites for logged-in users
   const b = document.getElementById("acctBtn"); if (!b || !d || !d.user) return;
+  document.querySelectorAll(".hsign").forEach(x => x.style.display = "none");
   b.textContent = d.user.role === "admin" ? "Admin Panel" : "My Account"; b.href = d.user.role === "admin" ? "admin.html" : "dashboard.html";
 }).catch(() => {});
 

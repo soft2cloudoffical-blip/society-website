@@ -21,11 +21,13 @@
       <p style="color:var(--muted);font-size:14px;margin-bottom:14px">Tell us what you're looking for. Your message opens in WhatsApp so you get a quick reply.</p>
       <form class="form-grid" style="padding:0" id="cForm">
         <div class="field"><label>Your name</label><input name="name" required></div>
+        <div class="field"><label>Phone / WhatsApp</label><input name="phone" required placeholder="03xx xxxxxxx"></div>
+        <div class="field"><label>Email (optional)</label><input name="email" type="email"></div>
         <div class="field"><label>I want to</label><select name="want"><option>Buy a plot</option><option>Buy a house</option><option>Rent a property</option><option>Sell my property</option><option>Verify a plot / file</option><option>Advertise on the portal</option></select></div>
         <div class="field"><label>Society (optional)</label><input name="society" list="socList"></div>
         <div class="field"><label>Budget (optional)</label><input name="budget" placeholder="e.g. 80 Lakh"></div>
         <div class="field full"><label>Message</label><textarea name="msg" placeholder="Size, block, any details…"></textarea></div>
-        <div class="full"><button class="btn btn-wa" type="submit">Send on WhatsApp</button></div>
+        <div class="full"><button class="btn btn-primary" type="submit">Send message</button></div>
       </form></div>
     <div class="panel"><h3>Our office</h3><iframe class="map-frame" style="height:320px" loading="lazy" id="oMap" title="Office map"></iframe></div>
   </div>
@@ -39,6 +41,7 @@
 <script src="rates.js"></script>
 <script src="app.js"></script>
 <script src="herofx.js"></script>
+<script src="portal.js"></script>
 <script>
 layout("Contact");
 slider("banner", [
@@ -47,9 +50,12 @@ slider("banner", [
 ], {height: 300});
 $("cInfo").innerHTML = [["📞 Phone", `<a href="${telHref(CONFIG.phone)}">${CONFIG.phone}</a>`], ["💬 WhatsApp", `<a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">Chat with us</a>`], ["✉ Email", `<a href="mailto:${CONFIG.email}">${CONFIG.email}</a>`], ["📍 Office", esc(CONFIG.address)], ["🕘 Hours", "Mon – Sat, 9:00 AM – 7:00 PM"]].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("");
 $("oMap").src = `https://maps.google.com/maps?q=${encodeURIComponent(CONFIG.address)}&z=14&output=embed`;
-$("cForm").onsubmit = e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+$("cForm").onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
   const t = `Assalam o Alaikum, I'm ${f.name}. I want to: ${f.want}.${f.society ? " Society: " + f.society + "." : ""}${f.budget ? " Budget: " + f.budget + "." : ""}${f.msg ? "\n" + f.msg : ""}`;
-  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`, "_blank"); };
+  const btn = e.target.querySelector("button[type=submit], button"); if (btn) btn.disabled = true;
+  try { await api("leads", {method: "POST", body: {kind: "contact", name: f.name, phone: f.phone || "", email: f.email || "", message: t, ref_title: f.want}}); toast("✅ Message received — our desk will contact you"); e.target.reset(); }
+  catch (x) { toast("⚠️ " + x.message); }
+  if (btn) btn.disabled = false; };
 </script>
 </body>
 </html>

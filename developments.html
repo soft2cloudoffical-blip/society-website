@@ -65,6 +65,8 @@ $("dview").onclick = e => { const a = e.target.closest("a"); if (!a) return; e.p
 const SRC = {}; P.forEach(p => { const k = p.auth + "|" + p.srcN; if (!SRC[k]) SRC[k] = {a: p.auth, n: p.srcN, u: p.src, c: 0}; SRC[k].c++; });
 $("dsrc").innerHTML = Object.values(SRC).filter(s => !/Public information|Wikidata/.test(s.n)).map(s => `<a href="${s.u}" target="_blank" rel="noopener"><b>${esc(s.a)}</b> — ${esc(s.n)} <small style="color:var(--muted)">(${s.c} entries) ↗</small></a>`).join("") + `<div><b>Notable developments in 20 countries</b> — names and developers from public developer information and Wikipedia. <b>Not verified</b> by Globeazi; check the regulator on each profile.</div><a href="https://www.wikidata.org" target="_blank" rel="noopener"><b>Wikidata (CC0)</b> — ${P.filter(p => /Wikidata/.test(p.srcN || "")).length.toLocaleString()} housing estates, planned communities, business districts and economic zones in ${new Set(P.filter(p => /Wikidata/.test(p.srcN || "")).map(p => p.cc)).size} countries. Photos from Wikimedia Commons with their own licences. Not verified. ↗</a>`;
 
+persistFilters(["dq","dc","dcity","dt","ds"]);
+{ const h = document.querySelector("h1"); if (h) { h.insertAdjacentHTML("afterend", '<div id="saveS" style="margin-top:10px"></div>'); saveSearchButton($("saveS"), () => "Developments: " + ([$("dq").value, $("dc").selectedOptions[0] && $("dc").value ? $("dc").selectedOptions[0].text : "", $("dcity").value].filter(Boolean).join(" · ") || "all")); } }
 </script>
 </body>
 </html>

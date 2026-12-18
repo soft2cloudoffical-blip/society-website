@@ -19,7 +19,7 @@
 <section class="ghero-sub"><div class="wrap">
   <div class="crumbs"><a href="index.html">Home</a> › <a href="classifieds.html">Classifieds</a><span id="cbc"></span></div>
   <h1 id="ctitle">Classifieds</h1><p id="cdesc">Buy, sell and rent property, rooms, furniture and home services — posted directly by people in Pakistan.</p>
-  <div class="cl-hs"><input id="clq" placeholder="Search classifieds… e.g. hostel, sofa, plumber"><select id="clcity"><option value="">All cities</option><option>Lahore</option><option>Islamabad</option><option>Rawalpindi</option><option>Karachi</option><option>Faisalabad</option></select><button class="btn btn-gold" id="clgo">Search</button><a class="btn cl-post" href="post-ad.html">+ Post free ad</a></div>
+  <div class="cl-hs"><input id="clq" placeholder="Search classifieds… e.g. hostel, sofa, plumber"><select id="clcity"><option value="">All cities</option><option>Lahore</option><option>Islamabad</option><option>Rawalpindi</option><option>Karachi</option><option>Faisalabad</option></select><button class="btn btn-gold" id="clgo">Search</button><a class="btn cl-post" href="post-ad.html">+ Post free ad</a></div><div id="saveS" style="margin-top:10px"></div>
 </div></section>
 <section style="padding-top:18px"><div class="wrap">
   <div class="cltiles" id="cltiles"></div>
@@ -68,6 +68,7 @@ function draw() {
   $("clcount").textContent = A.length + (A.length === 1 ? " ad" : " ads") + (sub ? " · " + sub : "") + (city ? " · " + city : "");
   $("clnote").innerHTML = ex ? "ℹ️ Ads tagged <b>Example</b> show how listings in this section look. They have no contact details and disappear as soon as real ads are published." : "";
   CLIST = A; shown = 24; more();
+  const u = new URLSearchParams(); if (cat) u.set("c", cat.k); if (sub) u.set("s", sub); if (q) u.set("q", q); if (city) u.set("city", city); history.replaceState(null, "", "classifieds.html" + (u.toString() ? "?" + u : ""));
 }
 let CLIST = [], shown = 24;
 function more() {
@@ -79,6 +80,7 @@ $("clsort").onchange = draw; $("clmore").onclick = () => { shown += 24; more(); 
 $("clgo").onclick = () => { q = $("clq").value.trim(); city = $("clcity").value; draw(); };
 $("clq").onkeydown = e => { if (e.key === "Enter") $("clgo").click(); };
 side(); draw();
+saveSearchButton($("saveS"), () => "Classifieds: " + ([cat ? cat.s : "", sub, q, city].filter(Boolean).join(" · ") || "all"));
 clLoadReal().then(r => { if (r.length) { $("cltiles").innerHTML = clTiles(cat && cat.k); draw(); } });
 
 </script>

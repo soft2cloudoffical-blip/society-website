@@ -70,6 +70,7 @@
       <p style="color:var(--muted);font-size:14px">Our advisors can verify files, check NOC and handle transfer for this society.</p>
       <a class="btn btn-wa" id="advisorWa" target="_blank" rel="noopener">WhatsApp an Advisor</a>
     </div>
+    <div class="panel" id="slead"></div>
     <div class="panel">
       <h3 id="nearTitle">More in this area</h3>
       <div class="mini-list" id="near"></div>
@@ -125,6 +126,8 @@ if (s.w) c += `<a class="btn btn-outline" href="${esc(s.w)}" target="_blank" rel
 $("contact").innerHTML = c;
 $("advisorWa").insertAdjacentHTML("afterend", `<button class="btn btn-outline" style="width:100%;margin-top:10px" onclick="askAI('${esc(s.n).replace(/'/g, "")} — tell me about its LDA status, rates and what to check before buying')">✦ Ask Azi AI about this society</button>`);
 $("advisorWa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi, I want to buy property in " + s.n + ", Lahore.")}`;
+leadForm($("slead"), {kind: "society", ref_id: "lhr-" + s.id, ref_title: s.n, heading: "✉️ Ask about " + s.n, note: "Plot availability, file verification, transfer or NOC — our desk replies."});
+$("slead").insertAdjacentHTML("beforeend", reportLink({ref_id: "society:" + s.id, ref_title: s.n}));
 
 /* plot rates */
 const rg = rateGroup(s);

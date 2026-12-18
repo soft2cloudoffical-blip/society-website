@@ -17,17 +17,39 @@
 <body>
 <div class="wrap"><div class="dash">
   <nav class="side-nav">
-    <a data-p="ads" class="on">🕓 Ads to Review</a>
-    <a data-p="cl">📋 Classifieds to Review</a>
-    <a data-p="pay">💳 Payments</a>
-    <a href="dashboard.html">➕ Post an Ad</a>
+    <a data-p="ov" class="on">📊 Overview</a>
+    <a data-p="users">👥 Users &amp; Agents</a>
+    <a data-p="all">🏠 All Listings</a>
+    <a data-p="ads">🕓 Ads to Review <span class="nbadge" id="nAds"></span></a>
+    <a data-p="cl">📋 Classifieds to Review <span class="nbadge" id="nCl"></span></a>
+    <a data-p="dup">🧬 Duplicates <span class="nbadge" id="nDup"></span></a>
+    <a data-p="leads">📥 Leads &amp; Reports <span class="nbadge" id="nLeads"></span></a>
+    <a data-p="pay">💳 Payments <span class="nbadge" id="nPay"></span></a>
+    <a data-p="audit">🧾 Audit Log</a>
+    <a href="dashboard.html">👤 My account</a>
     <a id="logout">↩ Log out</a>
   </nav>
   <div>
-    <div class="panel"><div class="kicker">Admin panel</div><h2 id="hello">Admin</h2><p style="color:var(--muted);font-size:14px">Approve dealer ads and confirm payments. Check each payment in your JazzCash / Easypaisa / bank app before approving.</p></div>
-    <div class="tab-pane on" id="p-ads"><div class="panel"><h3>Ads waiting for review</h3><div id="pending"></div></div></div>
+    <div class="panel"><div class="kicker">Super admin</div><h2 id="hello">Admin</h2><p style="color:var(--muted);font-size:14px">Every approval, block, role change, feature and payment decision is recorded in the audit log. Check each payment in your JazzCash / Easypaisa / bank app before approving.</p></div>
+
+    <div class="tab-pane on" id="p-ov">
+      <div class="kpis" id="kpis"></div>
+      <div class="dgrid">
+        <div class="panel"><h3>New listings — last 30 days</h3><div id="chart" class="mchart"></div></div>
+        <div class="panel"><h3>Revenue (approved payments)</h3><div id="rev"></div></div>
+        <div class="panel"><h3>Users by account type</h3><div id="uroles"></div></div>
+        <div class="panel"><h3>Listings & leads by status</h3><div id="lstat"></div></div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="p-users"><div class="panel"><h3><span>Users &amp; agents</span><input id="uq" class="mini-s" placeholder="Search name, email, phone, agency…"></h3><div id="users"></div></div></div>
+    <div class="tab-pane" id="p-all"><div class="panel"><h3><span>All listings</span><select id="lf" class="mini"><option value="">All statuses</option><option value="active">Live</option><option value="pending">Under review</option><option value="rejected">Rejected</option><option value="sold">Sold</option></select></h3><div id="all"></div></div></div>
+    <div class="tab-pane" id="p-ads"><div class="panel"><h3>Ads waiting for review</h3><div id="pending"></div></div></div>
     <div class="tab-pane" id="p-cl"><div class="panel"><h3>Classified ads waiting for review</h3><div id="clpending"></div></div></div>
+    <div class="tab-pane" id="p-dup"><div class="panel"><h3>Possible duplicate listings</h3><p class="src">Groups of live or pending ads that share the same title and price, or the same phone, society, size and price. Open them, keep the original and reject the copies.</p><div id="dups"></div></div></div>
+    <div class="tab-pane" id="p-leads"><div class="panel"><h3><span>Leads &amp; reports</span><select id="leadScope" class="mini"><option value="desk">Desk inbox (projects, societies, price guides, reports, contact)</option><option value="all">All leads (incl. advertisers')</option></select></h3><div id="leads"></div></div></div>
     <div class="tab-pane" id="p-pay"><div class="panel"><h3>Payments (paid ads)</h3><div id="orders"></div></div></div>
+    <div class="tab-pane" id="p-audit"><div class="panel"><h3>Audit log</h3><div id="audit"></div></div></div>
   </div>
 </div></div>
 <script src="data.js"></script>
@@ -36,42 +58,126 @@
 <script src="herofx.js"></script>
 <script src="portal.js"></script>
 <script>
-layout("Dealers");
-function show(p) { document.querySelectorAll(".side-nav a[data-p]").forEach(a => a.classList.toggle("on", a.dataset.p === p)); document.querySelectorAll(".tab-pane").forEach(x => x.classList.toggle("on", x.id === "p-" + p)) }
+layout("Account");
+const ROLE = {buyer: "Buyer", agent: "Agent", dealer: "Dealer", developer: "Developer", admin: "Admin"};
+const loaders = {};
+function show(p) { document.querySelectorAll(".side-nav a[data-p]").forEach(a => a.classList.toggle("on", a.dataset.p === p)); document.querySelectorAll(".tab-pane").forEach(x => x.classList.toggle("on", x.id === "p-" + p)); history.replaceState(null, "", "#" + p); loaders[p] && loaders[p](); }
 document.querySelectorAll(".side-nav a[data-p]").forEach(a => a.onclick = () => show(a.dataset.p));
 $("logout").onclick = async () => { await api("auth?action=logout", {method: "POST"}); location.href = "index.html" };
 const st = s => `<span class="st ${s}">${s}</span>`;
-async function loadPending() {
-  const l = (await api("listings?pending=1")).listings;
+const red = 'style="background:#fde2e2;color:#991b1b"';
+const sum = (a, k = "n") => a.reduce((n, x) => n + (+x[k] || 0), 0);
+const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 6e4); return m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
+const bars = (rows, label, val) => { const mx = Math.max(1, ...rows.map(val)); return rows.map(r => `<div class="hbar"><span>${esc(label(r))}</span><div><i style="width:${Math.round(val(r) / mx * 100)}%"></i></div><b>${val(r).toLocaleString()}</b></div>`).join("") || `<p class="src">No data yet.</p>`; };
+
+/* ---------- overview ---------- */
+loaders.ov = async () => {
+  const o = await api("admin?what=overview");
+  const by = (a, s) => (a.find(x => x.status === s) || {}).n || 0;
+  $("kpis").innerHTML = [["Users", sum(o.users)], ["Verified", sum(o.users, "verified")], ["Live ads", by(o.listings, "active")], ["Awaiting review", by(o.listings, "pending") + by(o.classifieds, "pending")], ["Ad views", sum(o.listings, "views")], ["New leads", by(o.leads, "new")], ["Revenue (30 days)", "PKR " + (o.revenue30.amount || 0).toLocaleString()], ["Revenue (total)", "PKR " + sum(o.revenue, "amount").toLocaleString()]]
+    .map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${typeof v === "number" ? v.toLocaleString() : v}</b></div>`).join("");
+  const days = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); days.push(d.toISOString().slice(0, 10)); }
+  const m = Object.fromEntries(o.newListings.map(x => [x.d, x.n])), mx = Math.max(1, ...days.map(d => m[d] || 0));
+  $("chart").innerHTML = days.map(d => `<i title="${d}: ${m[d] || 0}" style="height:${Math.max(3, (m[d] || 0) / mx * 100)}%"></i>`).join("") + `<div class="mchart-l"><span>${days[0].slice(5)}</span><span>today</span></div>`;
+  $("rev").innerHTML = bars(o.revenue, r => (PLANS[r.plan] || {}).label || r.plan, r => +r.amount) + `<p class="src">${sum(o.revenue)} approved payments in total.</p>`;
+  $("uroles").innerHTML = bars(o.users, r => ROLE[r.role] || r.role, r => +r.n);
+  $("lstat").innerHTML = bars([...o.listings.map(x => ({k: "Ads · " + x.status, n: x.n})), ...o.classifieds.map(x => ({k: "Classifieds · " + x.status, n: x.n})), ...o.leads.map(x => ({k: "Leads · " + x.status, n: x.n}))], r => r.k, r => +r.n);
+};
+
+/* ---------- users ---------- */
+let uTimer;
+loaders.users = async () => {
+  const U = (await api("admin?what=users&q=" + encodeURIComponent($("uq").value.trim()))).users;
+  $("users").innerHTML = U.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>User</th><th>Type</th><th>Activity</th><th>Status</th><th></th></tr></thead><tbody>${U.map(x => `<tr>
+    <td><b>${esc(x.name)}</b>${x.verified ? ' <span class="vbadge">✔</span>' : ""}<br><small>${esc(x.email)}<br>${esc(x.phone || "")}${x.agency ? " · " + esc(x.agency) : ""}${x.city ? " · " + esc(x.city) : ""}</small></td>
+    <td><select onchange="setUser(${x.id},{role:this.value})">${Object.entries(ROLE).map(([k, v]) => `<option value="${k}" ${k === x.role ? "selected" : ""}>${v}</option>`).join("")}</select></td>
+    <td><small>${x.ads} ads · ${x.classifieds} classifieds · ${x.leads} leads<br>Joined ${fmtDate(x.created_at)}${x.last_login ? "<br>Last login " + ago(x.last_login) : ""}</small></td>
+    <td>${st(x.status)}</td>
+    <td style="white-space:nowrap">${x.role !== "buyer" ? `<button class="btn btn-sm btn-outline" onclick="setUser(${x.id},{verified:${!x.verified}})">${x.verified ? "Remove ✔" : "Verify ✔"}</button> ` : ""}${x.status === "blocked" ? `<button class="btn btn-sm btn-outline" onclick="setUser(${x.id},{status:'active'})">Unblock</button>` : `<button class="btn btn-sm" ${red} onclick="if(confirm('Block this user? Their live ads will be taken down.'))setUser(${x.id},{status:'blocked'})">Block</button>`} ${x.role !== "buyer" ? `<a class="btn btn-sm btn-outline" href="agent.html?id=${x.id}" target="_blank">Profile</a>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No users found.</div>`;
+};
+$("uq").oninput = () => { clearTimeout(uTimer); uTimer = setTimeout(loaders.users, 350); };
+async function setUser(id, b) { try { await api("admin?what=user", {method: "PATCH", body: {id, ...b}}); toast("Updated"); loaders.users(); } catch (x) { toast(x.message); loaders.users(); } }
+
+/* ---------- all listings ---------- */
+loaders.all = async () => {
+  const L = (await api("admin?what=listings&status=" + $("lf").value)).listings;
+  $("all").innerHTML = L.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>#</th><th>Ad</th><th>Advertiser</th><th>Price</th><th>Stats</th><th>Status</th><th></th></tr></thead><tbody>${L.map(x => `<tr>
+    <td>${x.id}</td><td><a href="property.html?id=${x.id}" target="_blank" style="font-weight:600">${esc(x.title)}</a><br><small>${esc(x.type)} · ${esc(x.society_name)}${x.city ? ", " + esc(x.city) : ""} · ${x.photos} photos · ${fmtDate(x.created_at)}</small></td>
+    <td>${esc(x.agency || x.dealer)}<br><small>${esc(x.phone || "")}</small></td><td><b>PKR ${pkr(+x.price)}</b>${x.currency && x.currency !== "PKR" ? `<br><small>${esc(x.currency)} ${(+x.orig_price).toLocaleString()}</small>` : ""}</td>
+    <td><small>${x.views} views<br>${x.leads} leads</small></td><td>${st(x.status)}${x.featured ? `<br><span class="st approved">★ till ${fmtDate(x.featured_until)}</span>` : ""}</td>
+    <td style="white-space:nowrap">${x.status !== "active" ? `<button class="btn btn-sm btn-primary" onclick="setAd(${x.id},'active')">Approve</button> ` : ""}${x.status !== "rejected" ? `<button class="btn btn-sm" ${red} onclick="setAd(${x.id},'rejected')">Reject</button> ` : ""}
+      ${x.featured ? `<button class="btn btn-sm btn-outline" onclick="feat(${x.id},0)">Unfeature</button>` : `<button class="btn btn-sm btn-gold" onclick="feat(${x.id})">★ Feature</button>`} <button class="btn btn-sm" ${red} onclick="delAd(${x.id})">Delete</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No listings.</div>`;
+};
+$("lf").onchange = loaders.all;
+async function feat(id, days) { if (days === undefined) { days = +prompt("Feature this ad for how many days?", "7"); if (!days) return; } await api("listings", {method: "PATCH", body: {id, featured_days: days}}); toast("Updated"); loaders.all(); }
+async function delAd(id) { if (!confirm("Delete ad #" + id + " permanently? This can't be undone.")) return; await api("listings?id=" + id, {method: "DELETE"}); toast("Deleted"); loaders.all(); counts(); }
+
+/* ---------- review queues ---------- */
+loaders.ads = async () => {
+  const l = (await api("listings?pending=1")).listings; $("nAds").textContent = l.length || "";
   $("pending").innerHTML = l.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Ad</th><th>Dealer</th><th>Price</th><th></th></tr></thead><tbody>${l.map(x => `<tr>
-    <td>${x.images && x.images[0] ? `<img src="${imgUrl(x.images[0])}" style="width:70px;height:52px;object-fit:cover;border-radius:6px;float:left;margin-right:10px">` : ""}<a href="property.html?id=${x.id}" target="_blank" style="font-weight:600">${esc(x.title)}</a><br><small style="color:var(--muted)">${esc(x.type)} · ${esc(x.society_name)} · ${sizeTxt(+x.marla)} · ${x.images ? x.images.length : 0} photos</small></td>
-    <td>${esc(x.dealer)}${x.agency ? `<br><small>${esc(x.agency)}</small>` : ""}<br><small>${esc(x.phone)}</small></td><td><b>${pkr(+x.price)}</b></td>
-    <td style="white-space:nowrap"><button class="btn btn-primary btn-sm" onclick="setAd(${x.id},'active')">Approve</button> <button class="btn btn-sm" style="background:#fde2e2;color:#991b1b" onclick="setAd(${x.id},'rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>`
+    <td>${x.images && x.images[0] ? `<img src="${imgUrl(x.images[0])}" style="width:70px;height:52px;object-fit:cover;border-radius:6px;float:left;margin-right:10px">` : ""}<a href="property.html?id=${x.id}" target="_blank" style="font-weight:600">${esc(x.title)}</a><br><small style="color:var(--muted)">${esc(x.type)} · ${esc(x.society_name)}${x.city ? ", " + esc(x.city) : ""} · ${sizeTxt(+x.marla)} · ${x.images ? x.images.length : 0} photos</small></td>
+    <td>${esc(x.dealer)}${x.dealer_verified ? ' <span class="vbadge">✔</span>' : ""}${x.agency ? `<br><small>${esc(x.agency)}</small>` : ""}<br><small>${esc(x.phone)}</small></td><td><b>${pkr(+x.price)}</b></td>
+    <td style="white-space:nowrap"><button class="btn btn-primary btn-sm" onclick="setAd(${x.id},'active')">Approve</button> <button class="btn btn-sm" ${red} onclick="setAd(${x.id},'rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>`
     : `<div class="empty">No ads waiting. 🎉</div>`;
-}
-async function loadOrders() {
-  const o = (await api("orders?all=1")).orders;
+};
+loaders.cl = async () => {
+  const l = (await api("classifieds?pending=1")).ads; $("nCl").textContent = l.length || "";
+  $("clpending").innerHTML = l.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Ad</th><th>Seller</th><th>Price</th><th></th></tr></thead><tbody>${l.map(x => `<tr>
+    <td><a href="ad.html?id=c${x.id}" target="_blank"><b>${esc(x.title)}</b></a><br><small>${esc(x.cat)} · ${esc(x.sub)} · ${esc(x.area)}, ${esc(x.city)} · ${(x.images || []).length} photos</small><br><small>${esc((x.description || "").slice(0, 140))}</small></td>
+    <td>${esc(x.seller)}<br><small>${esc(x.phone || "")}</small></td><td>PKR ${pkr(+x.price)} ${esc(x.unit || "")}</td>
+    <td style="white-space:nowrap"><button class="btn btn-primary btn-sm" onclick="setCl(${x.id},'active')">Approve</button> <button class="btn btn-sm" ${red} onclick="setCl(${x.id},'rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No classified ads waiting.</div>`;
+};
+async function setCl(id, status) { await api("classifieds", {method: "PATCH", body: {id, status}}); toast("Updated"); loaders.cl(); }
+async function setAd(id, status) { await api("listings", {method: "PATCH", body: {id, status}}); toast("Updated"); loaders.ads(); if ($("p-all").classList.contains("on")) loaders.all(); }
+
+/* ---------- duplicates ---------- */
+loaders.dup = async () => {
+  const G = (await api("admin?what=duplicates")).groups; $("nDup").textContent = G.length || "";
+  $("dups").innerHTML = G.length ? G.map(g => `<div class="lead"><div class="lead-h"><b>${esc(g.title)}</b> <small>${esc(g.reason)}</small></div><div class="lead-r">PKR ${pkr(+g.price)}</div>
+    <div class="lead-a">${g.ids.map(i => /^Classified/.test(g.reason) ? `<a class="btn btn-sm btn-outline" href="ad.html?id=c${i}" target="_blank">Classified #${i}</a> <button class="btn btn-sm" ${red} onclick="setCl(${i},'rejected');loaders.dup()">Reject #${i}</button>` : `<a class="btn btn-sm btn-outline" href="property.html?id=${i}" target="_blank">Ad #${i}</a> <button class="btn btn-sm" ${red} onclick="setAd(${i},'rejected');loaders.dup()">Reject #${i}</button>`).join(" ")}</div></div>`).join("") : `<div class="empty">No duplicates found. 🎉</div>`;
+};
+
+/* ---------- leads ---------- */
+let LEADS = [];
+loaders.leads = async () => {
+  LEADS = (await api("leads?all=1" + ($("leadScope").value === "desk" ? "&desk=1" : ""))).leads;
+  $("nLeads").textContent = LEADS.filter(d => d.status === "new" && !d.owner_id).length || "";
+  $("leads").innerHTML = LEADS.length ? LEADS.map(d => `<div class="lead ${d.status}"><div class="lead-h"><b>${esc(d.name)}</b> ${st(d.status)} <span class="st">${esc(d.kind)}</span> <small>${ago(d.created_at)}</small></div>
+    <div class="lead-r">${d.ref_url ? `<a href="${esc(d.ref_url)}" target="_blank">${esc(d.ref_title || d.ref_id || "")}</a>` : esc(d.ref_title || d.ref_id || "")}${d.owner_id ? ` · sent to <b>${esc(d.owner_name || "advertiser")}</b>` : " · desk"}</div>
+    ${d.message ? `<p>${esc(d.message)}</p>` : ""}
+    <div class="lead-a">${d.phone ? `<a class="btn btn-sm btn-primary" href="tel:${esc(d.phone)}">📞 ${esc(d.phone)}</a> <a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="https://wa.me/${String(d.phone).replace(/\D/g, "").replace(/^0/, "92")}">WhatsApp</a>` : ""} ${d.email ? `<a class="btn btn-sm btn-outline" href="mailto:${esc(d.email)}">✉ ${esc(d.email)}</a>` : ""}
+      <select onchange="setLead(${d.id},{status:this.value})">${["new", "contacted", "closed", "spam"].map(s => `<option ${s === d.status ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+    <textarea class="lead-n" placeholder="Internal note" onchange="setLead(${d.id},{note:this.value})">${esc(d.note || "")}</textarea></div>`).join("") : `<div class="empty">No leads yet.</div>`;
+};
+$("leadScope").onchange = loaders.leads;
+async function setLead(id, b) { await api("leads", {method: "PATCH", body: {id, admin: true, ...b}}); toast("Saved"); }
+
+/* ---------- payments ---------- */
+loaders.pay = async () => {
+  const o = (await api("orders?all=1")).orders; $("nPay").textContent = o.filter(x => x.status === "pending").length || "";
   $("orders").innerHTML = o.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Plan</th><th>Dealer</th><th>For</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>${o.map(x => `<tr>
     <td>${esc((PLANS[x.plan] || {}).label || x.plan)}<br><small>${fmtDate(x.created_at)}</small></td><td>${esc(x.name)}<br><small>${esc(x.phone)}<br>${esc(x.email)}</small></td>
     <td>${x.listing_title ? `<a href="property.html?id=${x.listing_id}" target="_blank">${esc(x.listing_title)}</a>` : `<b>${esc(x.banner_title || "")}</b><br><small>${esc((socById(x.society_id) || {}).n || "")}</small>`}</td>
     <td><b>PKR ${(+x.amount).toLocaleString()}</b><br><small>${esc(x.method)}: ${esc(x.txn_ref)}</small></td><td>${st(x.status)}${x.ends_at ? `<br><small>till ${fmtDate(x.ends_at)}</small>` : ""}</td>
-    <td style="white-space:nowrap">${x.status === "pending" ? `<button class="btn btn-primary btn-sm" onclick="setOrder(${x.id},'approved')">Payment received</button> <button class="btn btn-sm" style="background:#fde2e2;color:#991b1b" onclick="setOrder(${x.id},'rejected')">Reject</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+    <td style="white-space:nowrap">${x.status === "pending" ? `<button class="btn btn-primary btn-sm" onclick="setOrder(${x.id},'approved')">Payment received</button> <button class="btn btn-sm" ${red} onclick="setOrder(${x.id},'rejected')">Reject</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`
     : `<div class="empty">No payments yet.</div>`;
-}
-async function loadCl() {
-  const l = (await api("classifieds?pending=1")).ads;
-  $("clpending").innerHTML = l.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Ad</th><th>Seller</th><th>Price</th><th></th></tr></thead><tbody>${l.map(x => `<tr>
-    <td><a href="ad.html?id=c${x.id}" target="_blank"><b>${esc(x.title)}</b></a><br><small>${esc(x.cat)} · ${esc(x.sub)} · ${esc(x.area)}, ${esc(x.city)} · ${(x.images || []).length} photos</small><br><small>${esc((x.description || "").slice(0, 140))}</small></td>
-    <td>${esc(x.seller)}<br><small>${esc(x.phone || "")}</small></td><td>PKR ${pkr(+x.price)} ${esc(x.unit || "")}</td>
-    <td style="white-space:nowrap"><button class="btn btn-primary btn-sm" onclick="setCl(${x.id},'active')">Approve</button> <button class="btn btn-sm" style="background:#fde2e2;color:#991b1b" onclick="setCl(${x.id},'rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>` : `<p style="color:var(--muted)">No classified ads waiting.</p>`;
-}
-async function setCl(id, status) { await api("classifieds", {method: "PATCH", body: {id, status}}); toast("Updated"); loadCl() }
-async function setAd(id, status) { await api("listings", {method: "PATCH", body: {id, status}}); toast("Updated"); loadPending() }
-async function setOrder(id, status) { if (status === "approved" && !confirm("Have you checked this payment arrived in your account?")) return; await api("orders", {method: "PATCH", body: {id, status}}); toast("Updated"); loadOrders() }
+};
+async function setOrder(id, status) { if (status === "approved" && !confirm("Have you checked this payment arrived in your account?")) return; await api("orders", {method: "PATCH", body: {id, status}}); toast("Updated"); loaders.pay(); }
+
+/* ---------- audit ---------- */
+loaders.audit = async () => {
+  const A = (await api("admin?what=audit")).log;
+  $("audit").innerHTML = A.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>${A.map(x => `<tr><td><small>${new Date(x.created_at).toLocaleString("en-GB")}</small></td><td>${esc(x.actor_name || "")}</td><td><code>${esc(x.action)}</code></td><td>${esc(x.target || "")}</td><td><small>${x.meta ? esc(JSON.stringify(x.meta)) : ""}</small></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Nothing logged yet.</div>`;
+};
+
+async function counts() { await Promise.all([loaders.ads(), loaders.cl(), loaders.dup(), loaders.pay(), loaders.leads()].map(p => p.catch(() => {}))); }
 loadMe().then(u => {
   if (!u) { location.href = "login.html?next=admin.html"; return; }
   if (u.role !== "admin") { location.href = "dashboard.html"; return; }
-  $("hello").textContent = "Welcome, " + u.name; loadPending(); loadCl(); loadOrders();
+  $("hello").textContent = "Welcome, " + u.name;
+  loaders.ov(); counts();
+  const h = location.hash.slice(1); if (loaders[h]) show(h);
 });
 </script>
 </body>

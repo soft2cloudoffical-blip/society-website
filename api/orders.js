@@ -1,4 +1,4 @@
-const { sql, PLANS, currentUser, body, send, clean, isAdmin } = require("./_lib");
+const { sql, PLANS, currentUser, body, send, clean, isAdmin, audit } = require("./_lib");
 const q = (t, p = []) => sql.query(t, p);
 
 module.exports = async (req, res) => {
@@ -48,11 +48,12 @@ module.exports = async (req, res) => {
       const b = await body(req);
       const o = (await q(`SELECT * FROM orders WHERE id = $1`, [+b.id]))[0];
       if (!o) return send(res, 404, { error: "Order not found" });
-      if (b.status === "rejected") { await q(`UPDATE orders SET status = 'rejected' WHERE id = $1`, [o.id]); return send(res, 200, { ok: true }); }
+      if (b.status === "rejected") { await q(`UPDATE orders SET status = 'rejected' WHERE id = $1`, [o.id]); await audit(u, "order.reject", "order:" + o.id, { amount: o.amount }); return send(res, 200, { ok: true }); }
       if (b.status === "approved") {
         const days = PLANS[o.plan].days;
         await q(`UPDATE orders SET status = 'approved', starts_at = now(), ends_at = now() + ($2 || ' days')::interval WHERE id = $1`, [o.id, String(days)]);
         if (o.listing_id) await q(`UPDATE listings SET status = CASE WHEN status = 'pending' THEN 'active' ELSE status END, featured_until = GREATEST(COALESCE(featured_until, now()), now()) + ($2 || ' days')::interval WHERE id = $1`, [o.listing_id, String(days)]);
+        await audit(u, "order.approve", "order:" + o.id, { amount: o.amount, plan: o.plan });
         return send(res, 200, { ok: true });
       }
       return send(res, 400, { error: "Bad status" });

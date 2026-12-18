@@ -68,6 +68,7 @@ const [ck, sub] = (q.type || "").split("|"); const cat = CATS.find(c => c.k === 
   $("sbody").innerHTML = out;
 })();
 
+{ const h = document.querySelector("h1"); if (h) { h.insertAdjacentHTML("afterend", '<div id="saveS" style="margin-top:10px"></div>'); saveSearchButton($("saveS"), () => "Search: " + (document.title.split("|")[0].trim())); } }
 </script>
 </body>
 </html>

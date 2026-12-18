@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dealer Login & Sign Up – Globeazi</title>
+<title>Login & Sign Up – Globeazi</title>
 <link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
@@ -16,18 +16,25 @@
 <body>
 <div class="wrap">
   <div class="auth-box">
-    <div class="tabs"><button class="active" data-t="login" onclick="tab('login')">Login</button><button data-t="reg" onclick="tab('reg')">Create Dealer Account</button></div>
+    <div class="tabs"><button class="active" data-t="login" onclick="tab('login')">Login</button><button data-t="reg" onclick="tab('reg')">Create Account</button></div>
     <form id="fLogin">
-      <div><h2>Welcome back</h2><p style="color:var(--muted);font-size:14px">Log in to post and manage your property ads.</p></div>
+      <div><h2>Welcome back</h2><p style="color:var(--muted);font-size:14px">Log in to manage your ads, enquiries, favourites and saved searches.</p></div>
       <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
       <div class="field"><label>Password</label><input name="password" type="password" required autocomplete="current-password"></div>
       <div class="err" id="e1"></div>
       <button class="btn btn-primary" type="submit">Log in</button>
     </form>
     <form id="fReg" style="display:none">
-      <div><h2>Join as a dealer — free</h2><p style="color:var(--muted);font-size:14px">Post unlimited free ads. Upgrade any ad to Featured anytime.</p></div>
+      <div><h2>Create your free account</h2><p style="color:var(--muted);font-size:14px">Choose what describes you. You can post free ads with any account type.</p></div>
+      <div class="roles" id="roles">
+        <label><input type="radio" name="role" value="buyer"><b>🏠 Buyer / owner</b><small>Save favourites & searches, contact sellers, sell your own property</small></label>
+        <label><input type="radio" name="role" value="agent"><b>🧑‍💼 Agent</b><small>Individual property agent — leads inbox and public profile</small></label>
+        <label><input type="radio" name="role" value="dealer" checked><b>🏢 Dealer / agency</b><small>Estate agency — post many ads, promote them, manage leads</small></label>
+        <label><input type="radio" name="role" value="developer"><b>🏗️ Developer / builder</b><small>Housing societies & projects — showcase projects and get enquiries</small></label>
+      </div>
       <div class="field"><label>Your name</label><input name="name" required autocomplete="name"></div>
-      <div class="field"><label>Agency / company (optional)</label><input name="agency" placeholder="e.g. Al-Noor Estate"></div>
+      <div class="field" id="agencyF"><label id="agencyL">Agency / company</label><input name="agency" placeholder="e.g. Al-Noor Estate"></div>
+      <div class="field"><label>City</label><input name="city" placeholder="e.g. Lahore, Dubai, London"></div>
       <div class="field"><label>Mobile / WhatsApp</label><input name="phone" required placeholder="03xx xxxxxxx" autocomplete="tel"></div>
       <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
       <div class="field"><label>Password (min 8 characters)</label><input name="password" type="password" minlength="8" required autocomplete="new-password"></div>
@@ -42,7 +49,7 @@
 <script src="herofx.js"></script>
 <script src="portal.js"></script>
 <script>
-layout("Dealers");
+layout("Account");
 function tab(t) {
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.t === t));
   $("fLogin").style.display = t === "login" ? "" : "none"; $("fReg").style.display = t === "reg" ? "" : "none";
@@ -54,6 +61,9 @@ $("fLogin").onsubmit = async e => { e.preventDefault(); $("e1").textContent = ""
   try { go((await api("auth?action=login", {method: "POST", body: Object.fromEntries(new FormData(e.target))})).user) } catch (x) { $("e1").textContent = x.message } };
 $("fReg").onsubmit = async e => { e.preventDefault(); $("e2").textContent = "";
   try { go((await api("auth?action=register", {method: "POST", body: Object.fromEntries(new FormData(e.target))})).user) } catch (x) { $("e2").textContent = x.message } };
+function roleUI() { const r = (document.querySelector("#roles input:checked") || {}).value; $("agencyF").style.display = r === "buyer" ? "none" : ""; $("agencyL").textContent = r === "developer" ? "Company / developer name" : r === "agent" ? "Agency (optional)" : "Agency / company"; }
+document.querySelectorAll("#roles input").forEach(i => i.onchange = roleUI); roleUI();
+const qr = new URLSearchParams(location.search).get("role"); if (qr) { const i = document.querySelector(`#roles input[value="${qr}"]`); if (i) { i.checked = true; roleUI(); tab("reg"); } }
 loadMe().then(u => { if (u) go(u) });
 </script>
 </body>

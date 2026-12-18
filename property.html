@@ -30,7 +30,7 @@ function fromSample(s) {
 }
 function fromPortal(l) {
   return {sample: false, id: l.id, title: l.title, type: l.type, purpose: l.purpose, society_id: l.society_id, society_name: l.society_name, price: +l.price, marla: +l.marla, beds: l.beds, baths: l.baths,
-    description: l.description, features: [], gallery: (l.images || []).map(imgUrl), phone: l.phone, dealer: l.dealer, agency: l.agency, posted: new Date(l.created_at), views: l.views + 1, featured: l.featured, status: l.status};
+    description: l.description, features: [], gallery: (l.images || []).map(imgUrl), phone: l.phone, dealer: l.dealer, agency: l.agency, posted: new Date(l.created_at), views: l.views + 1, featured: l.featured, status: l.status, user_id: l.user_id, verified: l.dealer_verified, role: l.dealer_role, city: l.city, currency: l.currency, orig_price: +l.orig_price, area_value: +l.area_value, area_unit: l.area_unit};
 }
 (async () => {
   const id = new URLSearchParams(location.search).get("id") || "";
@@ -55,10 +55,10 @@ function fromPortal(l) {
       <div><div class="panel">
         <div class="kicker">${esc(l.type)} · ${l.purpose === "rent" ? "For Rent" : "For Sale"} ${l.featured ? '<span class="tag gold">★ Featured</span>' : ""}</div>
         <h1 style="font-size:28px;letter-spacing:-.5px">${esc(l.title)}</h1>
-        <div class="loc">📍 ${l.block ? esc(l.block) + ", " : ""}${esc(l.society_name)}, Lahore</div>
-        <div class="price" style="font-size:30px;margin-top:10px"><small>PKR</small> ${pkr(l.price)}${l.purpose === "rent" ? " <small>/ month</small>" : ""}${fxTag(l.price)}</div>
+        <div class="loc">📍 ${l.block ? esc(l.block) + ", " : ""}${esc(l.society_name)}${l.city ? (l.city !== l.society_name ? ", " + esc(l.city) : "") : ", Lahore"}</div>
+        <div class="price" style="font-size:30px;margin-top:10px">${l.currency && l.currency !== "PKR" ? `<small>${esc(l.currency)}</small> ${l.orig_price.toLocaleString()}${l.purpose === "rent" ? " <small>/ month</small>" : ""} <small style="font-size:14px;opacity:.75">≈ PKR ${pkr(l.price)}</small>` : `<small>PKR</small> ${pkr(l.price)}${l.purpose === "rent" ? " <small>/ month</small>" : ""}${fxTag(l.price)}`}</div>
         <div class="d-feats">
-          <div>Area<b>${l.sqft ? l.sqft.toLocaleString() + " sq ft" : sizeTxt(l.marla)}</b></div>${l.sqft ? `<div>Floor<b>${l.floor} of ${l.floors}</b></div><div>Status<b>${l.ready ? "Ready" : "Under construction"}</b></div>` : `<div>Covered / plot sq. ft<b>${Math.round(l.marla * 225).toLocaleString()}</b></div>`}
+          <div>Area<b>${l.sqft ? l.sqft.toLocaleString() + " sq ft" : l.area_value && l.area_unit && l.area_unit !== "marla" ? l.area_value.toLocaleString() + " " + ({kanal: "Kanal", sqft: "sq ft", sqyd: "sq yd", sqm: "sq m", acre: "acre"}[l.area_unit] || l.area_unit) : sizeTxt(l.marla)}</b></div>${l.sqft ? `<div>Floor<b>${l.floor} of ${l.floors}</b></div><div>Status<b>${l.ready ? "Ready" : "Under construction"}</b></div>` : `<div>Covered / plot sq. ft<b>${Math.round(l.marla * 225).toLocaleString()}</b></div>`}
           ${l.purpose === "buy" ? (l.sqft ? `<div>Price per sq ft<b>PKR ${Math.round(l.price / l.sqft).toLocaleString()}</b></div>` : `<div>Price per marla<b>PKR ${pkr(Math.round(perM))}</b></div>`) : ""}
           ${l.beds ? `<div>Bedrooms<b>${l.beds}</b></div>` : ""}${l.baths ? `<div>Bathrooms<b>${l.baths}</b></div>` : ""}
           <div>Purpose<b>${l.purpose === "rent" ? "Rent" : "Sale"}</b></div><div>Posted<b>${fmtDate(l.posted)}</b></div><div>Views<b>${l.views}</b></div>
@@ -76,18 +76,21 @@ function fromPortal(l) {
         <div class="result" id="eOut" style="margin-top:12px"></div><p class="src">Estimate only. Enter the rate your bank offers you.</p></div>
       </div>
       <aside><div class="panel contact-card" style="background:#fff">
-        <div style="display:flex;gap:12px;align-items:center"><div class="avatar">${esc((l.agency || l.dealer).split(" ").map(x => x[0]).join("").slice(0, 2))}</div><div><b>${esc(l.agency || l.dealer)}</b><br><small style="color:var(--muted)">${l.agency ? esc(l.dealer) : "Dealer"}</small></div></div>
+        <div style="display:flex;gap:12px;align-items:center"><div class="avatar">${esc((l.agency || l.dealer).split(" ").map(x => x[0]).join("").slice(0, 2))}</div><div><b>${esc(l.agency || l.dealer)}</b>${l.verified ? ' <span class="vbadge" title="Verified by Globeazi">✔ Verified</span>' : ""}<br><small style="color:var(--muted)">${l.agency ? esc(l.dealer) : "Dealer"}</small>${l.user_id ? `<br><a href="agent.html?id=${l.user_id}" style="font-size:13px;color:var(--green);font-weight:600">View profile & all ads →</a>` : ""}</div></div>
         <a class="btn btn-primary" href="tel:+${ph}">📞 Call now</a>
         <a class="btn btn-wa" href="https://wa.me/${ph}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
         <button class="btn btn-outline" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);toast('Link copied')">Share link</button>
         ${soc ? `<a class="btn btn-outline" href="society.html?id=${soc.id}">Society map & naksha</a>` : ""}
       </div>
+      <div class="panel" id="leadBox"></div>
       <div class="panel"><h3>Safety tips</h3><ul style="font-size:14px;color:var(--muted);padding-left:18px;line-height:1.8"><li>Visit the plot or house before paying anything.</li><li>Verify the file or registry at the society office.</li><li>Check the society on the LDA approved list.</li><li>Never pay a token to an unknown account.</li></ul><a href="guide.html" style="color:var(--green);font-weight:600;font-size:14px">Read the buyer guide →</a></div></aside>
     </div>`;
   const emi = () => { const P = l.price * (1 - (+$("eDown").value || 0) / 100), n = (+$("eYears").value || 1) * 12, i = (+$("eRate").value || 0) / 1200;
     const m = i ? P * i / (1 - Math.pow(1 + i, -n)) : P / n; $("eOut").innerHTML = `Loan PKR ${pkr(Math.round(P))}<big>PKR ${Math.round(m).toLocaleString("en-PK")} / month</big>for ${n / 12} years`; };
   if (l.purpose === "buy") { ["eDown", "eYears", "eRate"].forEach(i => $(i).oninput = emi); emi(); } else $("eOut").closest(".panel").remove();
   const sim = LISTINGS.filter(x => x.id !== l.id && x.type === l.type && x.purpose === l.purpose && (x.region === (soc || {}).a)).slice(0, 4);
+  leadForm($("leadBox"), {kind: l.sample ? "price-guide" : "listing", ref_id: String(l.id), ref_title: l.title, note: l.sample ? "This is a price guide. Our advisory desk will share units that are actually available." : "Your details go straight to the advertiser."});
+  $("leadBox").insertAdjacentHTML("beforeend", reportLink({ref_id: "listing:" + l.id, ref_title: l.title}));
   if (sim.length) { $("similar").innerHTML = sim.map(propertyCard).join(""); $("similarWrap").style.display = ""; }
 })();
 </script>
