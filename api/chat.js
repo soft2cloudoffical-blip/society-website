@@ -5,7 +5,7 @@ const KB = require("./_kb.json");
 // Any OpenAI-compatible provider works: set AI_BASE_URL + AI_API_KEY + AI_MODEL in Vercel env to switch.
 const MODEL = process.env.AI_MODEL || "anthropic/claude-haiku-5.5";
 const GATEWAY = process.env.AI_BASE_URL || "https://ai-gateway.vercel.sh/v1/chat/completions";
-const SITE = "https://primesociety-lahore.vercel.app";
+const SITE = "https://globeazi.vercel.app";
 
 async function gatewayToken(req) {
   if (process.env.AI_API_KEY) return process.env.AI_API_KEY;
