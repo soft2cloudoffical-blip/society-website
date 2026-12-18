@@ -1,4 +1,4 @@
-# PrimeSociety – LDA Approved Societies Lahore
+# Globeazi – LDA Approved Societies Lahore
 
 Property portal and directory of all 403 LDA approved housing schemes in Lahore, with Google Maps location, approved layout plans (naksha), contacts, and plot/house/file listings.
 

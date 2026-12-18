@@ -1,4 +1,4 @@
-// PrimeSociety AI assistant – Vercel AI Gateway (OpenAI-compatible API) with tool calling
+// Globeazi AI assistant – Vercel AI Gateway (OpenAI-compatible API) with tool calling
 const { sql, PLANS, body, send } = require("./_lib");
 const KB = require("./_kb.json");
 
@@ -90,7 +90,7 @@ async function runTool(name, a) {
   return { error: "unknown tool" };
 }
 
-const SYSTEM = `You are "Prime AI", the property advisor of PrimeSociety (${SITE}) — a Lahore property portal and directory of all 403 LDA (Lahore Development Authority) approved housing schemes.
+const SYSTEM = `You are "Azi AI", the property advisor of Globeazi (${SITE}) — a Lahore property portal and directory of all 403 LDA (Lahore Development Authority) approved housing schemes.
 
 Language: reply in the user's language and script — Roman Urdu, Urdu (اردو) or English. Be warm, professional and concise (short paragraphs or bullets, max ~180 words unless asked for detail). Use PKR with Lakh/Crore.
 

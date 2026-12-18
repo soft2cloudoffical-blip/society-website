@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Project profile | PrimeSociety</title>
+<title>Project profile | Globeazi</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
+<link rel="apple-touch-icon" href="img/brand/icon-180.png">
+<meta name="theme-color" content="#0b2447">
+<meta property="og:site_name" content="Globeazi">
+<meta property="og:image" content="https://primesociety-lahore.vercel.app/img/brand/og.jpg">
 <meta name="description" content="Society and development project profile: developer, approval source, location map and enquiries.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -47,7 +53,7 @@ if (p && p.url && p.url.startsWith("society.html")) location.replace(p.url);
 if (!p) { $("pname").textContent = "Project not found"; $("pdesc").textContent = "This profile does not exist. Browse the directory instead."; }
 else geo("countries.json").then(C => {
   const c = (C || []).find(x => x.i2 === p.cc) || {n: p.cc, f: flagOf(p.cc)};
-  document.title = p.n + " – " + p.city + ", " + c.n + " | PrimeSociety";
+  document.title = p.n + " – " + p.city + ", " + c.n + " | Globeazi";
   $("pbc").insertAdjacentHTML("beforeend", ` › <a href="country.html?c=${p.cc}">${esc(c.n)}</a> › <a href="developments.html?country=${p.cc}&city=${encodeURIComponent(p.city)}">${esc(p.city)}</a>`);
   $("ptags").innerHTML = `<span class="gpill">${c.f} ${esc(c.n)}</span><span class="gpill">${esc(p.type)}</span>${statusChip(p)}`;
   $("pname").textContent = p.n; $("ploc").textContent = [p.loc, p.city, p.st8, c.n].filter(Boolean).join(", ");
@@ -58,7 +64,7 @@ else geo("countries.json").then(C => {
   if (p.descSrc === "wiki") $("pdesc").insertAdjacentHTML("afterend", `<p class="src" style="margin:-8px 0 14px">Description: <a href="${p.wiki}" target="_blank" rel="noopener" style="color:var(--green)">Wikipedia</a> (CC BY-SA 4.0)</p>`);
   $("pkv").innerHTML = [["Country", c.f + " " + c.n], ["City", p.city], ["State / province", p.st8], ["Developer", p.dev || "Not published"], ["Project status", p.status], ["Total area", p.area || "Not published"], ["Category", resi], ["Authority", p.auth]].map(([k, v]) => `<div><small>${k}</small><b>${esc(v || "—")}</b></div>`).join("");
   const verified = ["CDA", "RDA", "FDA", "SBCA", "LDA"].includes(p.auth);
-  $("pappr").innerHTML = `<div class="note" style="margin-bottom:12px">${verified ? `Status as shown in the source below: <b>${esc(p.status)}</b>.` : `<b>Not verified by PrimeSociety.</b> ${esc(p.status)}.`}</div>
+  $("pappr").innerHTML = `<div class="note" style="margin-bottom:12px">${verified ? `Status as shown in the source below: <b>${esc(p.status)}</b>.` : `<b>Not verified by Globeazi.</b> ${esc(p.status)}.`}</div>
     <div class="reg">${p.src ? `<a href="${p.src}" target="_blank" rel="noopener"><b>Source:</b> ${esc(p.srcN)} ↗</a>` : ""}${p.src2 ? `<a href="${p.src2}" target="_blank" rel="noopener"><b>Published list (news report)</b> ↗</a>` : ""}${p.wiki && p.wiki !== p.src ? `<a href="${p.wiki}" target="_blank" rel="noopener"><b>Wikipedia:</b> ${esc(p.wdesc || "article")} ↗</a>` : ""}</div>
     <p class="src" style="margin-top:10px">Authority lists change. Confirm the current approval, layout plan and NOC directly with the authority before booking or paying.</p>`;
   $("pinfo").innerHTML = `<div class="kv"><div><small>Blocks &amp; phases</small><b>Not published yet</b></div><div><small>Property types</small><b>${resi === "Residential" ? "Plots, houses" : "Apartments, offices, retail"}</b></div><div><small>Price information</small><b>No verified prices yet</b></div><div><small>Payment plans</small><b>Ask the developer</b></div></div>

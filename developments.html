@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Societies & Developments Directory – Worldwide | PrimeSociety</title>
+<title>Societies & Developments Directory – Worldwide | Globeazi</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
+<link rel="apple-touch-icon" href="img/brand/icon-180.png">
+<meta name="theme-color" content="#0b2447">
+<meta property="og:site_name" content="Globeazi">
+<meta property="og:image" content="https://primesociety-lahore.vercel.app/img/brand/og.jpg">
 <meta name="description" content="Directory of housing societies, gated communities and real estate developments in Pakistan, UAE, Saudi Arabia, Qatar and more, with official approval sources.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -57,7 +63,7 @@ $("dview").onclick = e => { const a = e.target.closest("a"); if (!a) return; e.p
       dmap.on("click", "p", e => new maplibregl.Popup().setLngLat(e.features[0].geometry.coordinates).setHTML(`<b>${esc(e.features[0].properties.n)}</b><br><small>${esc(e.features[0].properties.c)}</small><br><a href="${e.features[0].properties.u}" style="color:#16407a;font-weight:700">View profile →</a>`).addTo(dmap));
       dmap.on("click", "c", e => dmap.easeTo({center: e.features[0].geometry.coordinates, zoom: dmap.getZoom() + 2})); setMapData(list()); }); } };
 const SRC = {}; P.forEach(p => { const k = p.auth + "|" + p.srcN; if (!SRC[k]) SRC[k] = {a: p.auth, n: p.srcN, u: p.src, c: 0}; SRC[k].c++; });
-$("dsrc").innerHTML = Object.values(SRC).filter(s => !/Public information|Wikidata/.test(s.n)).map(s => `<a href="${s.u}" target="_blank" rel="noopener"><b>${esc(s.a)}</b> — ${esc(s.n)} <small style="color:var(--muted)">(${s.c} entries) ↗</small></a>`).join("") + `<div><b>Notable developments in 20 countries</b> — names and developers from public developer information and Wikipedia. <b>Not verified</b> by PrimeSociety; check the regulator on each profile.</div><a href="https://www.wikidata.org" target="_blank" rel="noopener"><b>Wikidata (CC0)</b> — ${P.filter(p => /Wikidata/.test(p.srcN || "")).length.toLocaleString()} housing estates, planned communities, business districts and economic zones in ${new Set(P.filter(p => /Wikidata/.test(p.srcN || "")).map(p => p.cc)).size} countries. Photos from Wikimedia Commons with their own licences. Not verified. ↗</a>`;
+$("dsrc").innerHTML = Object.values(SRC).filter(s => !/Public information|Wikidata/.test(s.n)).map(s => `<a href="${s.u}" target="_blank" rel="noopener"><b>${esc(s.a)}</b> — ${esc(s.n)} <small style="color:var(--muted)">(${s.c} entries) ↗</small></a>`).join("") + `<div><b>Notable developments in 20 countries</b> — names and developers from public developer information and Wikipedia. <b>Not verified</b> by Globeazi; check the regulator on each profile.</div><a href="https://www.wikidata.org" target="_blank" rel="noopener"><b>Wikidata (CC0)</b> — ${P.filter(p => /Wikidata/.test(p.srcN || "")).length.toLocaleString()} housing estates, planned communities, business districts and economic zones in ${new Set(P.filter(p => /Wikidata/.test(p.srcN || "")).map(p => p.cc)).size} countries. Photos from Wikimedia Commons with their own licences. Not verified. ↗</a>`;
 
 </script>
 </body>

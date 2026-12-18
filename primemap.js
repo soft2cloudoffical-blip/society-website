@@ -1,4 +1,4 @@
-/* PrimeSociety interactive globe → Lahore map (MapLibre GL + OpenFreeMap tiles, free, no API key) */
+/* Globeazi interactive globe → Lahore map (MapLibre GL + OpenFreeMap tiles, free, no API key) */
 const LAHORE = [74.3, 31.45];
 function socFeatures() {
   return {type: "FeatureCollection", features: SOCIETIES.filter(s => s.g).map(s => {

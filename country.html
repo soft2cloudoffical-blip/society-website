@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Country – Real Estate | PrimeSociety</title>
+<title>Country – Real Estate | Globeazi</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
+<link rel="apple-touch-icon" href="img/brand/icon-180.png">
+<meta name="theme-color" content="#0b2447">
+<meta property="og:site_name" content="Globeazi">
+<meta property="og:image" content="https://primesociety-lahore.vercel.app/img/brand/og.jpg">
 <meta name="description" content="Country real estate overview: currency, units, regulators, states, cities, societies and developments.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -31,7 +37,7 @@
     <aside>
       <div class="panel" style="padding:0;overflow:hidden"><div id="cmap" style="height:340px"></div></div>
       <div class="panel"><h3><span>⚖ Who registers &amp; verifies property</span></h3><div class="reg" id="creg"></div>
-        <p class="src" style="margin-top:10px">Always confirm ownership, approvals and NOCs with the authority before you pay. PrimeSociety shows an approval only when an official source lists it.</p></div>
+        <p class="src" style="margin-top:10px">Always confirm ownership, approvals and NOCs with the authority before you pay. Globeazi shows an approval only when an official source lists it.</p></div>
       <div class="panel"><h3><span>📣 List here</span></h3><p style="font-size:14px;color:var(--muted);margin-bottom:12px">Are you an owner, agent or developer in this country? Publish your property or project.</p><button class="btn btn-primary" style="width:100%" onclick="openPost()">+ Post a property</button><a class="btn btn-outline" style="width:100%;margin-top:8px" href="contact.html">List a development project</a></div>
     </aside>
   </div>
@@ -53,7 +59,7 @@ const cc = (new URLSearchParams(location.search).get("c") || "PK").toUpperCase()
 globalSearch($("gsearch"), {cc});
 Promise.all([geo("countries.json"), geo("states.json"), geo("cities/" + cc + ".json"), geo("world.geojson")]).then(([C, S, CI, W]) => {
   const c = (C || []).find(x => x.i2 === cc); if (!c) { $("cname").textContent = "Country not found"; return; }
-  document.title = c.n + " Real Estate – Societies, Projects & Property | PrimeSociety";
+  document.title = c.n + " Real Estate – Societies, Projects & Property | Globeazi";
   $("cbc").textContent = c.n; $("cflag").textContent = c.f; $("cname").textContent = c.n + " real estate";
   $("csub").textContent = [c.nat && c.nat !== c.n ? c.nat : "", c.sub || c.reg, "Capital: " + (c.cap || "—")].filter(Boolean).join(" · ");
   const rate = c.cur === "PKR" ? null : fxConv(1, c.cur);

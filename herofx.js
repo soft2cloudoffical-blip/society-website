@@ -1,4 +1,4 @@
-/* ============ PrimeSociety coded header visuals (canvas, no photos) ============ */
+/* ============ Globeazi coded header visuals (canvas, no photos) ============ */
 (function () {
   const GOLD = "255,206,110", BLUE = "120,175,255", WHITE = "235,243,255";
   const rgba = (c, a) => `rgba(${c},${a})`;

@@ -1,8 +1,8 @@
 /* ============ PORTAL SETTINGS – edit payment details & prices here ============ */
 const PAYMENT = {
-  jazzcash: { title: "PrimeSociety", number: "0300 1234567" },
-  easypaisa: { title: "PrimeSociety", number: "0300 1234567" },
-  bank: { bank: "Meezan Bank", title: "PrimeSociety", iban: "PK00 MEZN 0000 0000 0000 0000" }
+  jazzcash: { title: "Globeazi", number: "0300 1234567" },
+  easypaisa: { title: "Globeazi", number: "0300 1234567" },
+  bank: { bank: "Meezan Bank", title: "Globeazi", iban: "PK00 MEZN 0000 0000 0000 0000" }
 };
 // Must match PLANS in api/_lib.js
 const PLANS = {

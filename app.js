@@ -1,10 +1,10 @@
 /* ================== EDIT YOUR BUSINESS DETAILS HERE ================== */
 const CONFIG = {
-  name: "PrimeSociety",
-  tagline: "One World. Every Property. One Platform.",
+  name: "Globeazi",
+  tagline: "Soar to every property, worldwide.",
   phone: "+92 300 1234567",
   whatsapp: "923001234567",          // country code + number, no +
-  email: "info@primesociety.pk",
+  email: "info@globeazi.com",
   address: "Office 12, Main Boulevard, Lahore"
 };
 /* ===================================================================== */
@@ -239,8 +239,25 @@ function layout(active) {
   const chev = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>';
   document.body.insertAdjacentHTML("afterbegin", `
   <header class="gh"><div class="wrap">
-    <a href="index.html" class="logo2"><svg width="46" height="42" viewBox="0 0 48 44" fill="none" stroke="#e3b54c" stroke-width="2.4" stroke-linejoin="round"><path d="M3 41h42"/><path d="M6 41V22l9-7v26"/><path d="M15 41V12l12-9 12 9v29"/><path d="M39 41V24l6 4v13"/><path d="M21 17h3M30 17h3M21 23h3M30 23h3M21 29h3M30 29h3M9 27h2M9 33h2"/><path d="M24 41v-6h6v6"/></svg>
-      <span><b>Prime<em>Society</em></b><small>One World. Every Property. One Platform.</small></span></a>
+    <a href="index.html" class="logo2"><svg class="gz-logo" width="50" height="50" viewBox="0 0 100 100" aria-hidden="true">
+<defs><linearGradient id="gzh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".55" stop-color="#e3b54c"/><stop offset="1" stop-color="#b8821f"/></linearGradient>
+<clipPath id="czh"><circle cx="50" cy="50" r="44.5"/></clipPath></defs>
+<circle cx="50" cy="50" r="46" fill="#0b2447"/>
+<g clip-path="url(#czh)" fill="none" stroke="#5b8fe0" stroke-width="1.3" opacity=".5"><ellipse cx="50" cy="50" rx="20" ry="44"/><path d="M6 50h88M10 30h80M10 70h80"/></g>
+<g clip-path="url(#czh)">
+<path fill="url(#gzh)" d="M20 100C14 82 14 62 21 46 28 29 41 19 56 18c7 0 13 2 17 7l1 3 1 14c-3 1-6 2-8 5-2 5-1 10 2 14-7 8-10 22-9 39z"/>
+<path fill="#0b2447" d="M25 47c2-15 14-26 30-26 7 0 13 2 17 6l-1 4c-5 0-9 2-11 6-3 6-1 12 4 16l-6 17c-6-4-9-10-9-17-3 4-7 5-12 4-6-2-12-6-12-10z"/>
+<path fill="#06132a" d="M47 30c5-3 12-4 19-2l4 3-22 2z"/>
+<circle cx="62" cy="38" r="6.6" fill="url(#gzh)"/><circle cx="62" cy="38" r="4.2" fill="#06132a"/><circle cx="63.6" cy="36.4" r="1.3" fill="#fff"/>
+<path fill="url(#gzh)" d="M68 25c9-1 16 5 17 14 0 5-1 9-3 14-1-4-3-6-6-7l-8-1z"/>
+<path fill="none" stroke="#06132a" stroke-width="1.6" stroke-linecap="round" d="M68 44.5c4-.5 8 0 11 2"/>
+<path fill="#06132a" d="M82.5 46c1 3 1 5 0 7-1-2-2-3-3.5-4z" opacity=".75"/>
+<path fill="none" stroke="#06132a" stroke-width="1.2" d="M71 26.5c1 3 1 6 0 9" opacity=".6"/>
+</g>
+<circle cx="50" cy="50" r="46" fill="none" stroke="url(#gzh)" stroke-width="3"/>
+</svg>
+
+      <span><b>Globe<em>azi</em></b><small>Soar to every property, worldwide.</small></span></a>
     <nav id="nav"><ul>${NAV.map(([h, t, sub]) => `<li class="${sub ? "dd" : ""}"><a href="${h}" class="${t === act ? "active" : ""}">${t}${sub ? " " + chev : ""}</a>${sub ? `<div class="ddm">${sub.map(([sh, st]) => `<a href="${sh}">${st}</a>`).join("")}</div>` : ""}</li>`).join("")}</ul></nav>
     <div class="hdr-r notranslate">
       <div class="hpref"><button class="hsel" id="prefBtn" type="button" aria-label="Language, currency and theme"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><b id="prefLang">EN</b>${chev}</button>
@@ -261,7 +278,24 @@ function layout(active) {
   const wa = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi, I found you on " + CONFIG.name)}`;
   document.body.insertAdjacentHTML("beforeend", `
   <footer><div class="wrap"><div class="foot-grid">
-    <div><a href="index.html" class="logo2" style="margin-bottom:14px"><svg width="40" height="37" viewBox="0 0 48 44" fill="none" stroke="#e3b54c" stroke-width="2.4" stroke-linejoin="round"><path d="M3 41h42"/><path d="M6 41V22l9-7v26"/><path d="M15 41V12l12-9 12 9v29"/><path d="M39 41V24l6 4v13"/><path d="M21 17h3M30 17h3M21 23h3M30 23h3M21 29h3M30 29h3M9 27h2M9 33h2"/><path d="M24 41v-6h6v6"/></svg><span><b>Prime<em>Society</em></b></span></a>
+    <div><a href="index.html" class="logo2" style="margin-bottom:14px"><svg class="gz-logo" width="44" height="44" viewBox="0 0 100 100" aria-hidden="true">
+<defs><linearGradient id="gzf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".55" stop-color="#e3b54c"/><stop offset="1" stop-color="#b8821f"/></linearGradient>
+<clipPath id="czf"><circle cx="50" cy="50" r="44.5"/></clipPath></defs>
+<circle cx="50" cy="50" r="46" fill="#0b2447"/>
+<g clip-path="url(#czf)" fill="none" stroke="#5b8fe0" stroke-width="1.3" opacity=".5"><ellipse cx="50" cy="50" rx="20" ry="44"/><path d="M6 50h88M10 30h80M10 70h80"/></g>
+<g clip-path="url(#czf)">
+<path fill="url(#gzf)" d="M20 100C14 82 14 62 21 46 28 29 41 19 56 18c7 0 13 2 17 7l1 3 1 14c-3 1-6 2-8 5-2 5-1 10 2 14-7 8-10 22-9 39z"/>
+<path fill="#0b2447" d="M25 47c2-15 14-26 30-26 7 0 13 2 17 6l-1 4c-5 0-9 2-11 6-3 6-1 12 4 16l-6 17c-6-4-9-10-9-17-3 4-7 5-12 4-6-2-12-6-12-10z"/>
+<path fill="#06132a" d="M47 30c5-3 12-4 19-2l4 3-22 2z"/>
+<circle cx="62" cy="38" r="6.6" fill="url(#gzf)"/><circle cx="62" cy="38" r="4.2" fill="#06132a"/><circle cx="63.6" cy="36.4" r="1.3" fill="#fff"/>
+<path fill="url(#gzf)" d="M68 25c9-1 16 5 17 14 0 5-1 9-3 14-1-4-3-6-6-7l-8-1z"/>
+<path fill="none" stroke="#06132a" stroke-width="1.6" stroke-linecap="round" d="M68 44.5c4-.5 8 0 11 2"/>
+<path fill="#06132a" d="M82.5 46c1 3 1 5 0 7-1-2-2-3-3.5-4z" opacity=".75"/>
+<path fill="none" stroke="#06132a" stroke-width="1.2" d="M71 26.5c1 3 1 6 0 9" opacity=".6"/>
+</g>
+<circle cx="50" cy="50" r="46" fill="none" stroke="url(#gzf)" stroke-width="3"/>
+</svg>
+<span><b>Globe<em>azi</em></b></span></a>
       <p style="font-size:14px;max-width:320px">${CONFIG.tagline} Explore properties, societies and developments in 250 countries — including all ${SOCIETIES.length} LDA approved schemes of Lahore with maps and nakshas.</p></div>
     <div><h5>Areas</h5><ul>${AREAS.slice(0, 6).map(a => `<li><a href="societies.html?area=${encodeURIComponent(a)}">${a}</a></li>`).join("")}</ul></div>
     <div><h5>Explore</h5><ul><li><a href="countries.html">Countries</a></li><li><a href="developments.html">Societies &amp; Developments</a></li><li><a href="explore.html">World Map</a></li><li><a href="classifieds.html">Classifieds</a></li><li><a href="properties.html">All Properties</a></li><li><a href="societies.html">LDA Societies</a></li><li><a href="rates.html">Plot Rates</a></li><li><a href="tools.html">Property Tools</a></li><li><a href="guide.html">Buyer Guide</a></li><li><a href="login.html#register">Dealer Sign Up</a></li><li><a href="contact.html">Contact</a></li></ul></div>
@@ -334,7 +368,7 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
   restart();
 }
 
-/* ---------- Prime AI assistant widget ---------- */
+/* ---------- Azi AI assistant widget ---------- */
 (function () {
   const KEY = "ps_chat";
   const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || [] } catch (e) { return [] } };
@@ -347,9 +381,9 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
     .replace(/^\s*[-•*]\s+(.+)$/gm, "<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`).replace(/\n/g, "<br>").replace(/<\/li><br>/g, "</li>").replace(/<ul><br>/g, "<ul>");
   const SUGG = ["What is the 5 Marla rate in Lake City?", "Is Etihad Town LDA approved?", "Societies on Raiwind Road with site plans", "Where can I get 5 Marla for 1 crore?", "Cost to build a 10 Marla house?", "How do I post my ad?"];
   document.body.insertAdjacentHTML("beforeend", `
-    <button class="ai-fab" id="aiFab" aria-label="Ask Prime AI"><span>✦</span><b>Ask Prime AI</b></button>
-    <div class="ai-box" id="aiBox" role="dialog" aria-label="Prime AI assistant">
-      <div class="ai-head"><div class="ai-av">✦</div><div><b>Prime AI</b><small>Property advisor · knows all 403 LDA societies</small></div><button id="aiNew" title="New chat">⟲</button><button id="aiX" aria-label="Close">×</button></div>
+    <button class="ai-fab" id="aiFab" aria-label="Ask Azi AI"><span>✦</span><b>Ask Azi AI</b></button>
+    <div class="ai-box" id="aiBox" role="dialog" aria-label="Azi AI assistant">
+      <div class="ai-head"><div class="ai-av">✦</div><div><b>Azi AI</b><small>Property advisor · knows all 403 LDA societies</small></div><button id="aiNew" title="New chat">⟲</button><button id="aiX" aria-label="Close">×</button></div>
       <div class="ai-body" id="aiBody"></div>
       <div class="ai-sugg" id="aiSugg">${SUGG.map(s => `<button>${esc(s)}</button>`).join("")}</div>
       <div class="ai-voice" id="aiVoiceBar"><button type="button" id="aiLang" title="Voice language">🎙 اردو</button><button type="button" id="aiSpeakToggle" title="Read answers aloud">🔊 Awaaz: ON</button><span id="aiVoiceMsg"></span></div>
@@ -358,7 +392,7 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
     </div>`);
   const box = $("aiBox"), bodyEl = $("aiBody");
   function render() {
-    bodyEl.innerHTML = `<div class="ai-msg bot">Assalam o Alaikum! 👋 I'm <b>Prime AI</b>. Ask me about any LDA approved society in Lahore — status, map, naksha, plot rates, dealer ads, or calculations.</div>` +
+    bodyEl.innerHTML = `<div class="ai-msg bot">Assalam o Alaikum! 👋 I'm <b>Azi AI</b>. Ask me about any LDA approved society in Lahore — status, map, naksha, plot rates, dealer ads, or calculations.</div>` +
       msgs.map((m, i) => `<div class="ai-msg ${m.role === "user" ? "me" : "bot"}">${m.role === "user" ? esc(m.content) : md(m.content) + `<button class="ai-say" data-i="${i}" title="Sunein">🔊</button>`}</div>`).join("") + (busy ? `<div class="ai-msg bot typing"><i></i><i></i><i></i></div>` : "");
     $("aiSugg").style.display = msgs.length ? "none" : "";
     bodyEl.scrollTop = bodyEl.scrollHeight;

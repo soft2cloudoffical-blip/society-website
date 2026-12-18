@@ -1,4 +1,4 @@
-// Shared helpers for the PrimeSociety API (Vercel Node functions)
+// Shared helpers for the Globeazi API (Vercel Node functions)
 const { neon } = require("@neondatabase/serverless");
 const crypto = require("crypto");
 
