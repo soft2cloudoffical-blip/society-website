@@ -678,3 +678,17 @@ body.home .rtable td small{margin-left:6px;color:#8fa2c4}
 .pimg{border-radius:14px;overflow:hidden;position:relative;height:360px;background:#0e2147 center/cover;margin-bottom:6px}
 .pimg figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:11.5px;color:#e6ecf5;background:linear-gradient(transparent,rgba(5,14,32,.85))}
 .pimg figcaption a{color:#ffd77a}
+/* ---- live photo hero ---- */
+body.home .ghero.hero2{background:#06122e;overflow:hidden}
+.ghero-img{position:absolute;max-width:none;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%);mask-image:linear-gradient(90deg,transparent 0,#000 18%)}
+body.home .hero2 #gglobe.gglobe-live{position:absolute;z-index:1;right:auto;border-radius:50%;pointer-events:none}
+.gglobe-live .maplibregl-canvas{outline:none}
+body.home .hero2 .stars{z-index:0}
+body.home .hero2 .ghero-in,body.home .hero2 .gsearch,body.home .hero2 .gcats{position:relative;z-index:3}
+body.home .hero2 .ghero-in{padding-top:70px;padding-bottom:40px}
+body.home .hero2 .gcats .gcat{background:rgba(9,24,56,.82)}
+@media(max-width:900px){body.home .hero2 .ghero-in{padding-top:300px;padding-bottom:0}body.home .hero2 #gglobe{display:block}}
+.ghero-img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(180deg,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18%),linear-gradient(180deg,#000 82%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
+@media(max-width:900px){body.home .hero2 .ghero-in{padding-top:58vw}.ghero-img{-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 80%,transparent 100%)}}
+body.home .hero2 #gglobe.gglobe-live{border-radius:0}
+body.home .hero2 #gglobe canvas{display:block}

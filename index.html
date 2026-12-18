@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="home">
-<section class="ghero" id="ghero"><div class="stars"></div><div id="gglobe"></div><canvas id="gsky"></canvas>
+<section class="ghero hero2" id="ghero"><div class="stars"></div><img class="ghero-img" id="gimg" src="img/hero-world-1920.jpg" srcset="img/hero-world-1280.jpg 1280w, img/hero-world-1920.jpg 1920w, img/hero-world-2560.jpg 2560w" sizes="(max-width:900px) 170vw, 74vw" alt="" fetchpriority="high"><div id="gglobe" class="gglobe-live"></div>
   <div class="wrap">
     <div class="ghero-in">
       <h1>Discover Properties.<br><em>Explore Opportunities.</em><br>Anywhere in the World.</h1>
@@ -137,8 +137,7 @@
 <script>
 layout("Home");
 globalSearch($("gsearch")); catTiles($("gcats"));
-worldGlobe($("gglobe"), {night: true, points: false, ocean: "#0a2452", zoom: innerWidth < 900 ? 1 : 1.75, center: [-35, 30]});
-heroSkyline($("gsky"));
+liveHero($("ghero"), $("gimg"), $("gglobe"), $("gsearch"));
 (function () {
   const P = allProjects();
   const pick = []; const want = [l => l.type === "House" && l.purpose !== "rent", l => l.type === "Flat" && l.purpose === "rent", l => l.type === "House" && l.purpose !== "rent" && l.marla <= 12, l => l.type === "Flat" && l.highrise && l.purpose !== "rent"];

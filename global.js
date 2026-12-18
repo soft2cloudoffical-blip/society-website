@@ -260,3 +260,103 @@ function heroSkyline(cv) {
     ctx.putImageData(cv._base, 0, 0); const t = (now - t0) / 1000;
     lights.forEach(([x, y], i) => { if (Math.sin(t * 1.3 + i * 1.7) > .3) { ctx.fillStyle = "rgba(255,240,200,1)"; ctx.fillRect(x - .5, y - .5, 3.4, 4); } }); })(performance.now());
 }
+
+/* ---------- live hero: Canva photo + real rotating globe placed exactly on the photo's globe ---------- */
+const HERO_IMG = {w: 2560, h: 1440, cx: 1839.6, cy: 797.4, R: 717.2, base: .815};
+function slerpArc(a, b, n = 64) {
+  const toV = ([lng, lat]) => { const p = lat * Math.PI / 180, l = lng * Math.PI / 180; return [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)]; };
+  const A = toV(a), B = toV(b), d = Math.acos(Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2])) || 1e-6, out = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, s1 = Math.sin((1 - t) * d) / Math.sin(d), s2 = Math.sin(t * d) / Math.sin(d);
+    const v = [s1 * A[0] + s2 * B[0], s1 * A[1] + s2 * B[1], s1 * A[2] + s2 * B[2]];
+    out.push([Math.atan2(v[1], v[0]) * 180 / Math.PI, Math.atan2(v[2], Math.hypot(v[0], v[1])) * 180 / Math.PI]); }
+  return out;
+}
+function heroData() {
+  const HUB = [74.3436, 31.5497]; const by = {};
+  allProjects().forEach(p => { if (!p.g || p.city === "Lahore") return; const k = p.cc + "|" + p.city; (by[k] ||= {cc: p.cc, city: p.city, n: 0, pts: []}); by[k].n++; by[k].pts.push([p.g[1], p.g[0]]); });
+  const best = {}; Object.values(by).forEach(c => { if (!best[c.cc] || c.n > best[c.cc].n) best[c.cc] = c; });
+  const pk = Object.values(by).filter(c => c.cc === "PK").sort((a, b) => b.n - a.n).slice(0, 4);
+  const dest = [...pk, ...Object.values(best).filter(c => c.cc !== "PK")].map(c => {
+    const pt = [c.pts.reduce((s, p) => s + p[0], 0) / c.pts.length, c.pts.reduce((s, p) => s + p[1], 0) / c.pts.length];
+    const total = allProjects().filter(p => p.cc === c.cc).length;
+    return {cc: c.cc, city: c.city, n: c.cc === "PK" ? c.n : total, pt};
+  });
+  return {HUB, dest, lahoreN: allProjects().filter(p => p.city === "Lahore").length};
+}
+function liveHero(sec, img, el, searchEl) {
+  const D = heroData(); const K = 1.55; // canvas is bigger than the globe so arcs can fly out into space
+  let R = 300, side = 600, api = null;
+  function place() {
+    const W = sec.clientWidth, mob = W < 900;
+    const iw = mob ? W * 1.55 : Math.max(900, W * .74), ih = iw * HERO_IMG.h / HERO_IMG.w, s = iw / HERO_IMG.w;
+    const sTop = searchEl.offsetTop;
+    const top = mob ? -ih * .04 : Math.min(0, sTop - HERO_IMG.base * ih + 14);
+    const left = mob ? W * .5 - HERO_IMG.cx * s : W - iw;
+    img.style.width = iw + "px"; img.style.height = ih + "px"; img.style.top = top + "px"; img.style.right = (W - left - iw) + "px";
+    const cx = left + HERO_IMG.cx * s, cy = top + HERO_IMG.cy * s; R = HERO_IMG.R * s * .985; side = Math.round(R * 2 * K);
+    Object.assign(el.style, {left: (cx - side / 2) + "px", top: (cy - side / 2) + "px", width: side + "px", height: side + "px"});
+    const fadeA = ((cy + R * .1) - (cy - side / 2)) / side * 100, fadeB = ((cy + R * .36) - (cy - side / 2)) / side * 100;
+    el.style.webkitMaskImage = el.style.maskImage = `linear-gradient(to bottom, #000 ${fadeA}%, transparent ${fadeB}%)`;
+    if (api) api.resize(side, R);
+  }
+  if (img.complete) place(); else img.addEventListener("load", place); place();
+  addEventListener("resize", () => { clearTimeout(place.t); place.t = setTimeout(place, 120); });
+  import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js").then(THREE => {
+    const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, powerPreference: "high-performance"});
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setClearColor(0x000000, 0);
+    el.appendChild(renderer.domElement);
+    const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10); cam.position.z = 5;
+    const world = new THREE.Group(); world.rotation.x = .36; scene.add(world);
+    const spin = new THREE.Group(); world.add(spin);
+    const tl = new THREE.TextureLoader();
+    const tLights = tl.load("img/earth-lights.jpg"), tDay = tl.load("img/earth-day.jpg");
+    [tLights, tDay].forEach(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; });
+    const mat = new THREE.ShaderMaterial({transparent: true, uniforms: {L: {value: tLights}, Dy: {value: tDay}},
+      vertexShader: "varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv=uv; vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }",
+      fragmentShader: "uniform sampler2D L; uniform sampler2D Dy; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vec3 l=texture2D(L,vUv).rgb; vec3 g=texture2D(L,vUv,2.6).rgb; vec3 d=texture2D(Dy,vUv).rgb; float lum=max(l.r,max(l.g,l.b)); float glum=max(g.r,max(g.g,g.b)); float land=smoothstep(.02,.12,(d.r+d.g)*.5-d.b*.55); vec3 ocean=vec3(.012,.035,.10)+d*vec3(.02,.05,.12); vec3 ground=vec3(.09,.135,.24)+d*vec3(.03,.035,.06); float yel=l.r-l.b*.85; float gyel=g.r-g.b*.85; vec3 c=mix(ocean,ground,land); c+=vec3(1.,.77,.38)*smoothstep(.012,.2,yel)*(.7+lum)*2.6; c+=vec3(1.,.64,.26)*smoothstep(.004,.09,gyel)*1.7; float f=1.-max(dot(normalize(vN),vec3(0.,0.,1.)),0.); c+=pow(f,2.4)*vec3(.22,.5,1.15)*1.25; float a=smoothstep(0.,.10,1.-f); gl_FragColor=vec4(c,a); }"});
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), mat); spin.add(globe);
+    const v3 = (lng, lat, r = 1) => { const ph = (lng + 180) * Math.PI / 180, th = (90 - lat) * Math.PI / 180; return new THREE.Vector3(-Math.cos(ph) * Math.sin(th) * r, Math.cos(th) * r, Math.sin(ph) * Math.sin(th) * r); };
+    // arcs
+    const arcMat = (seed, pk) => new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {t: {value: 0}, s: {value: seed}, c: {value: new THREE.Color(pk ? 0xffd77a : 0x9fcaff)}},
+      vertexShader: "varying float u; void main(){ u=uv.x; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+      fragmentShader: "uniform float t; uniform float s; uniform vec3 c; varying float u; void main(){ float p=fract(u-t*.32+s); float head=smoothstep(.82,1.,p)*(1.-step(.995,p)); float a=.55+head*1.8; vec3 col=mix(c,vec3(1.),head*.8); gl_FragColor=vec4(col*a,a); }"});
+    const hub = v3(D.HUB[0], D.HUB[1]), mats = [];
+    D.dest.forEach((d, i) => {
+      const b = v3(d.pt[0], d.pt[1]), ang = hub.angleTo(b), lift = 1 + .12 + ang * .32;
+      const mid = hub.clone().add(b).normalize().multiplyScalar(lift);
+      const c1 = hub.clone().lerp(mid, .55).normalize().multiplyScalar(lift * .97), c2 = b.clone().lerp(mid, .55).normalize().multiplyScalar(lift * .97);
+      const curve = new THREE.CubicBezierCurve3(hub.clone().multiplyScalar(1.003), c1, c2, b.clone().multiplyScalar(1.003));
+      const m = arcMat(i * .137, d.cc === "PK"); mats.push(m);
+      spin.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 90, d.cc === "PK" ? .0055 : .0048, 6, false), m));
+      const gm = new THREE.MeshBasicMaterial({color: d.cc === "PK" ? 0xffc65a : 0x6fb0ff, transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false});
+      spin.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 60, .016, 6, false), gm));
+    });
+    // glowing city dots
+    const dotTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.25, "rgba(255,240,200,.9)"); gr.addColorStop(1, "rgba(255,210,120,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+    const labels = [];
+    const mkLabel = (text, hubL) => { const c = document.createElement("canvas"), g = c.getContext("2d"), fs = 44; g.font = `700 ${fs}px Poppins, Arial, sans-serif`; const w = Math.ceil(g.measureText(text).width) + 36; c.width = w; c.height = fs + 28;
+      g.font = `700 ${fs}px Poppins, Arial, sans-serif`; g.fillStyle = hubL ? "rgba(227,181,76,.95)" : "rgba(6,18,46,.78)"; const r = 18; g.beginPath(); g.roundRect(0, 0, w, c.height, r); g.fill(); g.strokeStyle = hubL ? "#fff3cf" : "rgba(159,202,255,.7)"; g.lineWidth = 3; g.stroke();
+      g.fillStyle = hubL ? "#0b1a33" : "#ffffff"; g.textBaseline = "middle"; g.fillText(text, 18, c.height / 2 + 2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, depthTest: false})); sp.userData.aspect = w / c.height; return sp; };
+    const pts = [{pt: D.HUB, t: `Lahore · ${D.lahoreN}`, hub: 1}, ...[...D.dest].sort((a, b) => b.n - a.n).map(d => ({pt: d.pt, t: `${d.city} · ${d.n}`, hub: 0}))];
+    pts.forEach(p => { const pos = v3(p.pt[0], p.pt[1], 1.006);
+      const dot = new THREE.Sprite(new THREE.SpriteMaterial({map: dotTex, color: p.hub ? 0xffd77a : 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); dot.position.copy(pos); dot.scale.setScalar(p.hub ? .085 : .05); spin.add(dot);
+      const lb = mkLabel(p.t, p.hub); lb.position.copy(v3(p.pt[0], p.pt[1], 1.06)); spin.add(lb); labels.push({lb, base: pos, hub: p.hub}); });
+    function resize(sd, r) { renderer.setSize(sd, sd, false); renderer.domElement.style.width = renderer.domElement.style.height = "100%"; const h = (sd / 2) / r; cam.left = -h; cam.right = h; cam.top = h; cam.bottom = -h; cam.updateProjectionMatrix(); labels.forEach(o => { const H = (o.hub ? 24 : 19) / r; o.lb.scale.set(H * o.lb.userData.aspect, H, 1); o.lb.center.set(.5, -.35); }); }
+    api = {resize}; resize(side, R);
+    spin.rotation.y = -1.95; // Atlantic, Europe and Africa face the viewer first, with arcs from Lahore crossing to the Americas
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches, tmp = new THREE.Vector3(); let last = performance.now();
+    (function loop(now) {
+      requestAnimationFrame(loop); if (document.hidden) { last = now; return; }
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!still) spin.rotation.y += dt * .07;
+      mats.forEach(m => m.uniforms.t.value = now / 1000);
+      const placed = [];
+      labels.forEach(o => { tmp.copy(o.base).applyMatrix4(spin.matrixWorld); const vis = Math.max(0, Math.min(1, (tmp.z - .25) * 3));
+        const w = o.lb.scale.x, h = o.lb.scale.y, x = tmp.x, y = tmp.y + h * .9; let hit = false;
+        if (vis > 0) for (const q of placed) if (Math.abs(q.x - x) < (q.w + w) / 2 + .01 && Math.abs(q.y - y) < (q.h + h) / 2 + .004) { hit = true; break; }
+        const target = vis > 0 && !hit ? vis : 0; o.op = (o.op || 0) + (target - (o.op || 0)) * .15; o.lb.material.opacity = o.op; if (target > 0) placed.push({x, y, w, h}); });
+      renderer.render(scene, cam);
+    })(last);
+  }).catch(() => {});
+}
