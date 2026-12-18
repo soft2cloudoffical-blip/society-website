@@ -39,6 +39,7 @@
     <a data-p="subs">💎 Subscriptions</a>
     <a data-p="plans">🏷️ Packages &amp; Pricing</a>
     <a data-p="settings">⚙️ Billing Settings <span class="nbadge" id="nSet"></span></a>
+    <a data-p="backup">💾 Backup</a>
     <a data-p="audit">🧾 Audit Log</a>
     <a href="dashboard.html">👤 My account</a>
     <a id="logout">↩ Log out</a>
@@ -61,6 +62,10 @@
     <div class="tab-pane" id="p-ads"><div class="panel"><h3>Ads waiting for review</h3><div id="pending"></div></div></div>
     <div class="tab-pane" id="p-cl"><div class="panel"><h3>Classified ads waiting for review</h3><div id="clpending"></div></div></div>
     <div class="tab-pane" id="p-proj"><div class="panel"><h3>Developer projects waiting for review</h3><p class="src">Check the approval / NOC reference against the authority's list before approving. The project page also shows whether the name matches an official list.</p><div id="projPending"></div></div></div>
+    <div class="tab-pane" id="p-backup"><div class="panel"><h3>Download a full backup</h3>
+      <p>Saves every table — users, ads, photos, leads, orders, plans, settings, projects — into one <b>.json</b> file on this computer. It includes scrambled password hashes (not the passwords themselves) so logins keep working after a restore — <b>keep the file private</b>. Take one at least once a week and keep it somewhere safe (Google Drive, USB).</p>
+      <div id="bkTables" class="src"></div><button class="btn btn-primary" id="bkGo">💾 Download backup now</button> <span id="bkMsg"></span>
+      <p class="src" style="margin-top:14px">The database host (Neon) also keeps its own short restore history. See docs/HANDOVER.md in the code for how to restore.</p></div></div>
     <div class="tab-pane" id="p-dup"><div class="panel"><h3>Possible duplicate listings</h3><p class="src">Groups of live or pending ads that share the same title and price, or the same phone, society, size and price. Open them, keep the original and reject the copies.</p><div id="dups"></div></div></div>
     <div class="tab-pane" id="p-leads"><div class="panel"><h3><span>Leads &amp; reports</span><select id="leadScope" class="mini"><option value="desk">Desk inbox (projects, societies, price guides, reports, contact)</option><option value="all">All leads (incl. advertisers')</option></select></h3><div id="leads"></div></div></div>
     <div class="tab-pane" id="p-pay"><div class="panel"><h3>Payments (paid ads)</h3><div id="orders"></div></div></div>
@@ -182,6 +187,21 @@ loaders.proj = async () => {
     <td style="white-space:nowrap"><button class="btn btn-primary btn-sm" onclick="setProj(${p.id},'active')">Approve</button> <button class="btn btn-sm" ${red} onclick="setProj(${p.id},'rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No projects waiting.</div>`;
 };
 async function setProj(id, status) { await api("projects", {method: "PATCH", body: {id, status}}); toast("Updated"); loaders.proj(); }
+
+/* ---------- backup ---------- */
+loaders.backup = async () => { const r = await api("admin?what=backup_tables"); $("bkTables").innerHTML = r.tables.map(t => `${t.table}: <b>${t.rows}</b>`).join(" · "); };
+$("bkGo").onclick = async () => {
+  const b = $("bkGo"); b.disabled = true; const out = {app: "Globeazi", version: 1, exported_at: new Date().toISOString(), tables: {}};
+  try {
+    const {tables} = await api("admin?what=backup_tables");
+    for (const t of tables) { out.tables[t.table] = []; let off = 0, more = true;
+      while (more) { $("bkMsg").textContent = `Saving ${t.table} (${off}/${t.rows})…`; const r = await api(`admin?what=backup&table=${t.table}&offset=${off}`); out.tables[t.table].push(...r.rows); off += r.rows.length; more = r.more; } }
+    const blob = new Blob([JSON.stringify(out)], {type: "application/json"}), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `globeazi-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    $("bkMsg").textContent = `✔ Backup downloaded (${(blob.size / 1048576).toFixed(2)} MB)`;
+  } catch (e) { $("bkMsg").textContent = "⚠️ " + e.message; }
+  b.disabled = false;
+};
 
 /* ---------- duplicates ---------- */
 loaders.dup = async () => {

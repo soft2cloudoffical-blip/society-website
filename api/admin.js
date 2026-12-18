@@ -62,6 +62,22 @@ module.exports = async (req, res) => {
         res.setHeader("Content-Type", "text/csv; charset=utf-8"); res.setHeader("Content-Disposition", "attachment; filename=globeazi-orders.csv");
         res.statusCode = 200; res.end([cols.join(","), ...r.map(x => cols.map(c => cell(x[c])).join(","))].join("\n")); return;
       }
+      // ---- backup: every table as JSON, page by page (admin only; includes password hashes so a restore keeps logins working) ----
+      const BK = ["users", "listings", "images", "classifieds", "cl_images", "leads", "favorites", "saved_searches", "plans", "subscriptions", "orders", "settings", "dev_projects", "dp_images", "audit_log"];
+      const BIN = {images: 1, cl_images: 1, dp_images: 1};
+      if (what === "backup_tables") {
+        const out = []; for (const t of BK) { const [r] = await q(`SELECT count(*)::int AS n FROM ${t}`); out.push({ table: t, rows: r.n, binary: !!BIN[t] }); }
+        await audit(u, "backup.start", "all", { tables: out.length }); return send(res, 200, { tables: out, at: new Date().toISOString() });
+      }
+      if (what === "backup") {
+        const t = String(req.query.table || ""); if (!BK.includes(t)) return send(res, 400, { error: "Unknown table" });
+        const off = Math.max(0, parseInt(req.query.offset) || 0), lim = BIN[t] ? 20 : 1000;
+        const cols = (await q(`SELECT column_name, data_type FROM information_schema.columns WHERE table_schema='public' AND table_name=$1 ORDER BY ordinal_position`, [t]))
+          .map(c => c.data_type === "bytea" ? `encode(${c.column_name}, 'base64') AS ${c.column_name}` : c.column_name);
+        const hasId = cols.includes("id"), order = hasId ? "id" : "1";
+        const rows = await q(`SELECT ${cols.join(", ")} FROM ${t} ORDER BY ${order} LIMIT ${lim} OFFSET ${off}`);
+        return send(res, 200, { table: t, offset: off, rows, more: rows.length === lim });
+      }
       if (what === "audit") return send(res, 200, { log: await q(`SELECT id, actor_name, action, target, meta, created_at FROM audit_log ORDER BY created_at DESC LIMIT 400`) });
       return send(res, 400, { error: "Unknown request" });
     }
