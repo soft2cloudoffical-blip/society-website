@@ -219,7 +219,7 @@
   const cat = new URLSearchParams(location.search).get("c");
   const CATFX = {projects: "cranes", investment: "chart", commercial: "towers", residential: "homes", apartments: "towers", land: "plots", hospitality: "towers", societies: "plots"};
   const CL_FX = {property: "homes", rooms: "towers", home: "wire", services: "cranes"};
-  const PAGEFX = {properties: "homes", apartments: "towers", societies: "plots", rates: "chart", overseas: "arcs", tools: "blueprint", design: "wire", guide: "shield", contact: "signal", countries: "dotglobe", country: "dotglobe", developments: "isocity", project: "isocity", search: "radar", classifieds: (CL_FX[cat] || "isocity"), ad: "isocity", "post-ad": "blueprint", pricing: "chart", category: CATFX[cat] || "cranes"};
+  const PAGEFX = {properties: "homes", apartments: "towers", societies: "plots", rates: "chart", overseas: "arcs", tools: "blueprint", design: "wire", guide: "shield", contact: "signal", countries: "dotglobe", country: "dotglobe", developments: "isocity", project: "isocity", search: "radar", classifieds: (CL_FX[cat] || "isocity"), ad: "isocity", "post-ad": "blueprint", pricing: "chart", devprojects: "cranes", devproject: "isocity", compare: "chart", category: CATFX[cat] || "cranes"};
   window.PAGE_FX = PAGEFX[page] || null;
   window.attachHeaderFx = function () {
     if (!window.PAGE_FX) return;

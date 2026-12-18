@@ -12,6 +12,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<!--seo-->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/brand/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+<meta name="description" content="Property for sale or rent — price, size, photos and seller contact on Globeazi.">
+<!--/seo-->
 </head>
 <body>
 <div class="wrap" style="margin-top:26px" id="root"><div class="empty">Loading…</div></div>
@@ -91,6 +99,10 @@ function fromPortal(l) {
   const sim = LISTINGS.filter(x => x.id !== l.id && x.type === l.type && x.purpose === l.purpose && (x.region === (soc || {}).a)).slice(0, 4);
   leadForm($("leadBox"), {kind: l.sample ? "price-guide" : "listing", ref_id: String(l.id), ref_title: l.title, note: l.sample ? "This is a price guide. Our advisory desk will share units that are actually available." : "Your details go straight to the advertiser."});
   $("leadBox").insertAdjacentHTML("beforeend", reportLink({ref_id: "listing:" + l.id, ref_title: l.title}));
+  $("leadBox").insertAdjacentHTML("afterend", `<div class="panel" style="margin-top:14px;display:flex;gap:8px;align-items:center;justify-content:space-between"><span>⇄ Compare with other properties</span><button class="btn btn-sm btn-outline cmpb2" onclick="toggleCmp('${l.id}');this.textContent=cmpHas('${l.id}')?'✓ Added — compare now':'+ Add to compare';if(cmpHas('${l.id}'))location.href='compare.html'">${cmpHas(l.id) ? "✓ In compare list" : "+ Add to compare"}</button></div>`);
+  { const ld = {"@context": "https://schema.org", "@type": "RealEstateListing", name: l.title, url: location.href, datePosted: l.posted && l.posted.toISOString ? l.posted.toISOString() : undefined, image: imgs.slice(0, 3).map(x => new URL(x, location.href).href),
+      offers: {"@type": "Offer", price: l.price, priceCurrency: "PKR", availability: "https://schema.org/InStock"}, address: {"@type": "PostalAddress", addressLocality: l.city || "Lahore", streetAddress: l.society_name}};
+    const s = document.createElement("script"); s.type = "application/ld+json"; s.textContent = JSON.stringify(ld); document.head.appendChild(s); }
   if (sim.length) { $("similar").innerHTML = sim.map(propertyCard).join(""); $("similarWrap").style.display = ""; }
 })();
 </script>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Developer projects & payment plans | Globeazi</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
+<link rel="apple-touch-icon" href="img/brand/icon-180.png">
+<meta name="theme-color" content="#0b2447">
+<meta property="og:site_name" content="Globeazi">
+<meta property="og:image" content="https://globeazi.vercel.app/img/brand/og.jpg">
+<meta name="description" content="New housing societies and building projects from developers, with unit prices and instalment plans.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+<!--seo-->
+<link rel="canonical" href="https://globeazi.vercel.app/devprojects.html">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/brand/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+<!--/seo-->
+</head>
+<body>
+<section class="ghero-sub"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> › Developer projects</div>
+  <h1>Developer projects &amp; payment plans</h1><p>New societies, towers and communities posted by their developers — with unit prices and instalment plans. Each one is checked against the official lists we hold.</p>
+  <div class="cl-hs"><input id="dq" placeholder="Project, developer or area…"><input id="dcity" placeholder="City"><button class="btn btn-gold" id="dgo">Search</button><a class="btn cl-post" href="dashboard.html#projects">+ List your project</a></div></div></section>
+<section style="padding-top:18px"><div class="wrap"><div class="cl-bar"><b id="dn"></b><span id="saveS"></span></div><div class="pgrid" id="dg"><div class="empty-g">Loading…</div></div>
+  <div class="cl-cta"><div><h3>Are you a developer or builder?</h3><p>Showcase your project with units, payment plan, master plan and photos. Enquiries go straight to your inbox.</p></div><a class="btn btn-gold" href="login.html?role=developer#register">Create a developer account</a></div></div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="herofx.js"></script>
+<script src="portal.js"></script>
+
+<script src="data/directory.js"></script>
+<script src="global.js"></script>
+
+<script>
+layout("Projects");
+
+const dpImg = id => "/api/projects?image=" + id;
+const money = (n, c) => !n ? "" : (c && c !== "PKR" ? c + " " + (+n).toLocaleString() : "PKR " + pkr(+n));
+const norm = s => String(s || "").toLowerCase().replace(/\b(housing|scheme|society|town|city|phase|the|pvt|ltd|private|limited)\b/g, "").replace(/[^a-z0-9]/g, "");
+// look for the same name in the official lists (LDA, CDA, GDA, MDA, QDA, SBCA …)
+function officialMatch(p) {
+  const key = norm(p.name); if (key.length < 4) return null;
+  return allProjects().find(x => x.cc === (p.country || "PK") && norm(x.n) === key && (!x.city || !p.city || x.city.toLowerCase() === p.city.toLowerCase() || x.cc !== "PK")) || null;
+}
+function planSchedule(price, pl) {
+  const down = Math.round(price * (pl.down_pct || 0) / 100), poss = Math.round(price * (pl.possession_pct || 0) / 100), ball = Math.round(price * (pl.balloon_pct || 0) / 100);
+  const n = pl.months ? Math.max(1, Math.floor(pl.months / (pl.every || 1))) : 0, rest = price - down - poss - ball, inst = n ? Math.round(rest / n) : 0;
+  return {down, poss, ball, n, inst, every: pl.every || 1, rest};
+}
+function projectCardDev(p) {
+  return `<a class="pc dpc" href="devproject.html?id=${p.id}"><div class="pc-img" style="${p.cover ? `background-image:url('${dpImg(p.cover)}')` : ""}">${p.cover ? "" : `<span class="pc-ph">🏗️</span>`}<span class="dp-stage">${esc(p.stage || p.kind || "")}</span></div>
+    <div class="pc-body"><h4>${esc(p.name)}</h4><div class="pc-meta">📍 ${esc([p.location, p.city].filter(Boolean).join(", "))}</div>
+    <div class="pc-meta">${p.price_min ? "From <b>" + money(p.price_min, p.currency) + "</b>" : ""}${p.plan && p.plan.months ? ` · ${p.plan.months}-month plan` : ""}</div>
+    <div class="pc-meta">by ${esc(p.agency || p.developer)}${p.dev_verified ? ' <span class="vbadge">✔</span>' : ""}</div></div></a>`;
+}
+
+persistFilters(["dq", "dcity"]);
+async function go() {
+  const qs = new URLSearchParams(); if ($("dq").value.trim()) qs.set("q", $("dq").value.trim()); if ($("dcity").value.trim()) qs.set("city", $("dcity").value.trim());
+  let L = []; try { L = (await api("projects?" + qs)).projects; } catch (e) {}
+  $("dn").textContent = L.length + (L.length === 1 ? " project" : " projects");
+  $("dg").innerHTML = L.length ? L.map(projectCardDev).join("") : `<div class="empty-g">No developer projects listed yet${qs.toString() ? " for this search" : ""}. Developers can add theirs from their account.<br><a href="developments.html">Browse 5,000+ societies & developments from official lists →</a></div>`;
+}
+$("dgo").onclick = go; $("dq").onkeydown = $("dcity").onkeydown = e => { if (e.key === "Enter") go(); };
+saveSearchButton($("saveS"), () => "Developer projects: " + ([$("dq").value, $("dcity").value].filter(Boolean).join(" · ") || "all"));
+go();
+
+</script>
+</body>
+</html>

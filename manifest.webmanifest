@@ -1,0 +1,42 @@
+{
+ "name": "Globeazi \u2014 Property worldwide",
+ "short_name": "Globeazi",
+ "description": "Soar to every property, worldwide.",
+ "start_url": "/?source=pwa",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#0b2447",
+ "theme_color": "#0b2447",
+ "icons": [
+  {
+   "src": "/img/brand/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/img/brand/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/img/brand/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Properties",
+   "url": "/properties.html"
+  },
+  {
+   "name": "Classifieds",
+   "url": "/classifieds.html"
+  },
+  {
+   "name": "My account",
+   "url": "/dashboard.html"
+  }
+ ]
+}

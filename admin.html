@@ -13,6 +13,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<!--seo-->
+<link rel="canonical" href="https://globeazi.vercel.app/admin.html">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/brand/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex, follow">
+<meta name="description" content="Globeazi admin panel.">
+<!--/seo-->
 </head>
 <body>
 <div class="wrap"><div class="dash">
@@ -22,6 +31,7 @@
     <a data-p="all">🏠 All Listings</a>
     <a data-p="ads">🕓 Ads to Review <span class="nbadge" id="nAds"></span></a>
     <a data-p="cl">📋 Classifieds to Review <span class="nbadge" id="nCl"></span></a>
+    <a data-p="proj">🏗️ Projects to Review <span class="nbadge" id="nProj"></span></a>
     <a data-p="dup">🧬 Duplicates <span class="nbadge" id="nDup"></span></a>
     <a data-p="leads">📥 Leads &amp; Reports <span class="nbadge" id="nLeads"></span></a>
     <a data-p="pay">💳 Payments <span class="nbadge" id="nPay"></span></a>
@@ -50,6 +60,7 @@
     <div class="tab-pane" id="p-all"><div class="panel"><h3><span>All listings</span><select id="lf" class="mini"><option value="">All statuses</option><option value="active">Live</option><option value="pending">Under review</option><option value="rejected">Rejected</option><option value="sold">Sold</option></select></h3><div id="all"></div></div></div>
     <div class="tab-pane" id="p-ads"><div class="panel"><h3>Ads waiting for review</h3><div id="pending"></div></div></div>
     <div class="tab-pane" id="p-cl"><div class="panel"><h3>Classified ads waiting for review</h3><div id="clpending"></div></div></div>
+    <div class="tab-pane" id="p-proj"><div class="panel"><h3>Developer projects waiting for review</h3><p class="src">Check the approval / NOC reference against the authority's list before approving. The project page also shows whether the name matches an official list.</p><div id="projPending"></div></div></div>
     <div class="tab-pane" id="p-dup"><div class="panel"><h3>Possible duplicate listings</h3><p class="src">Groups of live or pending ads that share the same title and price, or the same phone, society, size and price. Open them, keep the original and reject the copies.</p><div id="dups"></div></div></div>
     <div class="tab-pane" id="p-leads"><div class="panel"><h3><span>Leads &amp; reports</span><select id="leadScope" class="mini"><option value="desk">Desk inbox (projects, societies, price guides, reports, contact)</option><option value="all">All leads (incl. advertisers')</option></select></h3><div id="leads"></div></div></div>
     <div class="tab-pane" id="p-pay"><div class="panel"><h3>Payments (paid ads)</h3><div id="orders"></div></div></div>
@@ -163,6 +174,15 @@ loaders.cl = async () => {
 async function setCl(id, status) { await api("classifieds", {method: "PATCH", body: {id, status}}); toast("Updated"); loaders.cl(); }
 async function setAd(id, status) { await api("listings", {method: "PATCH", body: {id, status}}); toast("Updated"); loaders.ads(); if ($("p-all").classList.contains("on")) loaders.all(); }
 
+/* ---------- developer projects ---------- */
+loaders.proj = async () => {
+  const L = (await api("projects?pending=1")).projects; $("nProj").textContent = L.length || "";
+  $("projPending").innerHTML = L.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Project</th><th>Developer</th><th>Approval (stated)</th><th></th></tr></thead><tbody>${L.map(p => `<tr>
+    <td><a href="devproject.html?id=${p.id}" target="_blank" style="font-weight:600">${esc(p.name)}</a><br><small>${esc(p.kind || "")} · ${esc([p.location, p.city].filter(Boolean).join(", "))}</small></td><td>${esc(p.agency || p.developer)}${p.dev_verified ? ' <span class="vbadge">✔</span>' : ""}</td><td>${esc(p.authority || "—")}</td>
+    <td style="white-space:nowrap"><button class="btn btn-primary btn-sm" onclick="setProj(${p.id},'active')">Approve</button> <button class="btn btn-sm" ${red} onclick="setProj(${p.id},'rejected')">Reject</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No projects waiting.</div>`;
+};
+async function setProj(id, status) { await api("projects", {method: "PATCH", body: {id, status}}); toast("Updated"); loaders.proj(); }
+
 /* ---------- duplicates ---------- */
 loaders.dup = async () => {
   const G = (await api("admin?what=duplicates")).groups; $("nDup").textContent = G.length || "";
@@ -263,7 +283,7 @@ loaders.audit = async () => {
   $("audit").innerHTML = A.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>${A.map(x => `<tr><td><small>${new Date(x.created_at).toLocaleString("en-GB")}</small></td><td>${esc(x.actor_name || "")}</td><td><code>${esc(x.action)}</code></td><td>${esc(x.target || "")}</td><td><small>${x.meta ? esc(JSON.stringify(x.meta)) : ""}</small></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Nothing logged yet.</div>`;
 };
 
-async function counts() { await Promise.all([loaders.ads(), loaders.cl(), loaders.dup(), loaders.pay(), loaders.leads()].map(p => p.catch(() => {}))); }
+async function counts() { await Promise.all([loaders.ads(), loaders.cl(), loaders.proj(), loaders.dup(), loaders.pay(), loaders.leads()].map(p => p.catch(() => {}))); }
 loadMe().then(u => {
   if (!u) { location.href = "login.html?next=admin.html"; return; }
   if (u.role !== "admin") { location.href = "dashboard.html"; return; }

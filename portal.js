@@ -78,7 +78,7 @@ function leadForm(el, o) {
     try {
       const r = await api("leads", {method: "POST", body: {...Object.fromEntries(new FormData(f)), kind: o.kind, ref_id: o.ref_id, ref_title: o.ref_title, ref_url: location.pathname.slice(1) + location.search}});
       m.innerHTML = r.routed === "owner" ? "✅ Sent to the advertiser. They will contact you directly." : "✅ Received by our desk. We will get back to you.";
-      f.querySelector("textarea").value = "";
+      f.querySelector("textarea").value = ""; try { window.va && window.va("event", {name: "Lead", data: {kind: o.kind}}); } catch (e) {}
     } catch (x) { m.textContent = "⚠️ " + x.message; }
     b.disabled = false;
   };

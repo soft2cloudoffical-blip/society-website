@@ -186,7 +186,8 @@ function propertyCard(l) {
   const badge = (l.featured ? '<span class="badge gold">★ Featured</span>' : l.purpose === "rent" ? '<span class="badge rent">For Rent</span>' : l.type === "File" ? '<span class="badge">File</span>' : '<span class="badge">For Sale</span>') + (l.portal ? '' : '<span class="badge sample">Price guide</span>');
   return `<div class="card" onclick="openDetail('${l.id}')">
     <div class="img"><img src="${l.img}" alt="${esc(l.title)}" loading="lazy" onerror="this.style.display='none'">${badge}
-      <button class="fav ${favs.has(String(l.id)) ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${l.id}',this)" aria-label="Save">${favs.has(String(l.id)) ? "♥" : "♡"}</button></div>
+      <button class="fav ${favs.has(String(l.id)) ? "on" : ""}" onclick="event.stopPropagation();toggleFav('${l.id}',this)" aria-label="Save">${favs.has(String(l.id)) ? "♥" : "♡"}</button>
+      <button class="cmpb ${cmpHas(l.id) ? "on" : ""}" onclick="event.stopPropagation();event.preventDefault();toggleCmp('${l.id}',this)" title="Compare" aria-label="Compare">⇄</button></div>
     <div class="body"><div class="price">${l.currency && l.currency !== "PKR" && l.orig_price ? `<small>${esc(l.currency)}</small> ${(+l.orig_price).toLocaleString()}${l.purpose === "rent" ? " <small>/ month</small>" : ""} <small>≈ PKR ${pkr(l.price)}</small>` : `<small>PKR</small> ${pkr(l.price)}${l.purpose === "rent" ? ' <small>/ month</small>' : ""}${fxTag(l.price)}`}</div>
       <h4>${esc(l.title)}</h4><div class="loc">📍 ${esc(l.area)}${l.city ? (l.city !== l.area ? ", " + esc(l.city) : "") : ", Lahore"}</div>
       <div class="meta"><span>📐 ${l.sqft ? l.sqft.toLocaleString() + " sq ft" : sizeTxt(l.marla)}</span>${l.beds ? `<span>🛏 ${l.beds}</span><span>🛁 ${l.baths}</span>` : `<span>🏷 ${l.type}</span>`}<span style="margin-left:auto">${l.portal ? (l.days === 0 ? "Today" : l.days + "d ago") : "Rate-based"}</span></div>
@@ -228,7 +229,7 @@ function layout(active) {
     ["index.html", "Home"],
     ["properties.html", "Properties", [["properties.html", "All properties"], ["properties.html?purpose=buy", "For sale"], ["properties.html?purpose=rent", "For rent"], ["apartments.html", "Apartments"], ["category.html?c=commercial", "Commercial"], ["category.html?c=land", "Land & plots"], ["dashboard.html#post", "+ Post a property"]]],
     ["developments.html", "Societies", [["developments.html", "Societies & Developments"], ["societies.html", "Lahore LDA societies"], ["map.html", "Lahore society map"], ["rates.html", "Plot rates"], ["lahore.html", "Lahore overview"]]],
-    ["category.html?c=projects", "Projects", [["category.html?c=projects", "All projects"], ["category.html?c=projects&s=New%20Housing%20Projects", "New housing projects"], ["category.html?c=projects&s=Master-Planned%20Communities", "Master-planned communities"], ["category.html?c=projects&s=Smart%20Cities", "Smart cities"], ["category.html?c=projects&s=Waterfront%20Developments", "Waterfront developments"], ["category.html?c=projects&s=Mixed-Use%20Projects", "Mixed-use projects"]]],
+    ["category.html?c=projects", "Projects", [["devprojects.html", "🏗️ Developer projects & payment plans"], ["dashboard.html#projects", "+ List your project"], ["category.html?c=projects", "All projects"], ["category.html?c=projects&s=New%20Housing%20Projects", "New housing projects"], ["category.html?c=projects&s=Master-Planned%20Communities", "Master-planned communities"], ["category.html?c=projects&s=Smart%20Cities", "Smart cities"], ["category.html?c=projects&s=Waterfront%20Developments", "Waterfront developments"], ["category.html?c=projects&s=Mixed-Use%20Projects", "Mixed-use projects"]]],
     ["category.html?c=investment", "Investment", [["category.html?c=investment", "Investment opportunities"], ["overseas.html", "Overseas buyers"], ["tools.html#t7", "Rental yield calculator"], ["tools.html#t10", "Investment calculator"], ["category.html?c=hospitality", "Hotels & resorts"]]],
     ["classifieds.html", "Classifieds", [["classifieds.html", "All classifieds"], ["classifieds.html?c=property", "🏠 Property for sale & rent"], ["classifieds.html?c=rooms", "🛏️ Rooms, hostels & PG"], ["classifieds.html?c=home", "🛋️ Home & furniture"], ["classifieds.html?c=services", "🛠️ Construction & services"], ["post-ad.html", "+ Post a free ad"]]],
     ["countries.html", "Countries", [["countries.html", "All countries"], ["explore.html", "World map"], ["country.html?c=PK", "🇵🇰 Pakistan"], ["country.html?c=AE", "🇦🇪 United Arab Emirates"], ["country.html?c=SA", "🇸🇦 Saudi Arabia"], ["country.html?c=GB", "🇬🇧 United Kingdom"], ["country.html?c=TR", "🇹🇷 Turkey"]]],
@@ -339,6 +340,26 @@ function submitPost(e) {
   e.target.reset(); closeModal("post"); toast("✔ Your property is live!");
   if (window.onNewListing) onNewListing(l); else location.href = "index.html#listings";
 }
+/* ---------- property comparison (up to 4) ---------- */
+const cmpKey = id => String(id).replace(/^p(\d+)$/, "$1");
+let CMP = (() => { try { return JSON.parse(localStorage.getItem("ps_cmp") || "[]"); } catch (e) { return []; } })();
+const cmpHas = id => CMP.includes(cmpKey(id));
+function toggleCmp(id, btn) {
+  const k = cmpKey(id);
+  if (CMP.includes(k)) CMP = CMP.filter(x => x !== k);
+  else { if (CMP.length >= 4) { toast("You can compare up to 4 properties"); return; } CMP.push(k); }
+  try { localStorage.setItem("ps_cmp", JSON.stringify(CMP)); } catch (e) {}
+  document.querySelectorAll(".cmpb").forEach(b => { const on = b.getAttribute("onclick").includes(`'${id}'`) ? CMP.includes(k) : null; if (on !== null) b.classList.toggle("on", on); });
+  if (btn) btn.classList.toggle("on", CMP.includes(k)); cmpTray();
+}
+function cmpTray() {
+  let t = document.getElementById("cmpTray");
+  if (!CMP.length || location.pathname.endsWith("compare.html")) { if (t) t.remove(); return; }
+  if (!t) { t = document.createElement("div"); t.id = "cmpTray"; document.body.appendChild(t); }
+  t.innerHTML = `<span>⇄ <b>${CMP.length}</b> of 4 selected to compare</span><a class="btn btn-gold btn-sm" href="compare.html">Compare now</a><button class="btn btn-sm btn-outline" onclick="CMP=[];try{localStorage.setItem('ps_cmp','[]')}catch(e){};document.querySelectorAll('.cmpb').forEach(b=>b.classList.remove('on'));cmpTray()">Clear</button>`;
+}
+document.addEventListener("DOMContentLoaded", cmpTray); if (document.readyState !== "loading") setTimeout(cmpTray, 0);
+
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2200) }
 
 /* account button state */
@@ -618,3 +639,19 @@ function skylineFx(cv, o = {}) {
   }
   requestAnimationFrame(frame);
 }
+
+/* canonical for pages that depend on ?id= (keeps only the meaningful parameter) */
+if (!document.querySelector('link[rel="canonical"]')) { const q = new URLSearchParams(location.search), keep = new URLSearchParams(); ["id", "cc", "c", "s"].forEach(k => q.get(k) && keep.set(k, q.get(k)));
+  const l = document.createElement("link"); l.rel = "canonical"; l.href = "https://globeazi.vercel.app" + location.pathname + (keep.toString() ? "?" + keep : ""); document.head.appendChild(l); }
+/* ---------- PWA: offline support + "Install app" ---------- */
+if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+let _installEv = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); _installEv = e; if (document.getElementById("gzInstall")) return;
+  let dismissed = false; try { dismissed = localStorage.getItem("gz_inst_no") === "1"; } catch (x) {} if (dismissed) return;
+  const b = document.createElement("div"); b.id = "gzInstall";
+  b.innerHTML = `<img src="/img/brand/icon-192.png" alt=""><span><b>Install Globeazi</b><br><small>Open it like an app, works offline</small></span><button class="btn btn-gold btn-sm" id="gzInstYes">Install</button><button class="gzx" aria-label="Close" id="gzInstNo">✕</button>`;
+  document.body.appendChild(b);
+  document.getElementById("gzInstYes").onclick = async () => { b.remove(); _installEv.prompt(); try { await _installEv.userChoice; } catch (x) {} _installEv = null; };
+  document.getElementById("gzInstNo").onclick = () => { b.remove(); try { localStorage.setItem("gz_inst_no", "1"); } catch (x) {} };
+});

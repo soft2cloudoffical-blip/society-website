@@ -14,6 +14,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="style.css">
+<!--seo-->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/brand/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+<!--/seo-->
 </head>
 <body>
 <section class="ghero-sub cl-adh"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> › <a href="properties.html">Properties</a> › Profile</div></div></section>
@@ -26,7 +33,7 @@
 
 <script src="data/directory.js"></script>
 <script src="global.js"></script>
-
+<script src="devcommon.js"></script>
 <script>
 layout("Properties");
 
@@ -43,8 +50,10 @@ layout("Properties");
     ${p.bio ? `<p>${esc(p.bio)}</p>` : ""}${p.website ? `<a href="${esc(p.website)}" target="_blank" rel="noopener nofollow" style="color:var(--green);font-weight:600">🌐 Website ↗</a>` : ""}
     ${p.verified ? "" : `<p class="src">This advertiser has not been verified by Globeazi yet. Check documents before paying anything.</p>`}</div>
     <div class="panel" id="aglead" style="min-width:280px;margin:0"></div></div>
+    <div id="agproj"></div>
     <div class="ghead" style="margin-top:26px"><h2>Ads by ${esc(p.agency || p.name)}</h2></div>
     <div class="grid">${ads.length ? ads.map(propertyCard).join("") : `<div class="empty-g">No live ads right now.</div>`}</div>`;
+  api("projects?user=" + p.id).then(r => { if (r.projects.length) $("agproj").innerHTML = `<div class="ghead" style="margin-top:26px"><h2>Projects by ${esc(p.agency || p.name)}</h2></div><div class="pgrid">${r.projects.map(projectCardDev).join("")}</div>`; }).catch(() => {});
   leadForm($("aglead"), {kind: "contact", ref_id: "user:" + p.id, ref_title: "Profile: " + (p.agency || p.name), heading: "✉️ Contact via Globeazi", note: "Our desk passes your message on."});
 })();
 

@@ -1,6 +1,6 @@
 const { sql, currentUser, body, send, clean, isAdmin, audit, ipOf } = require("./_lib");
 const q = (t, p = []) => sql.query(t, p);
-const KINDS = ["listing", "classified", "project", "society", "price-guide", "report", "contact"];
+const KINDS = ["listing", "classified", "project", "society", "price-guide", "report", "contact", "devproject"];
 const STATUSES = ["new", "contacted", "closed", "spam"];
 
 module.exports = async (req, res) => {
@@ -21,6 +21,7 @@ module.exports = async (req, res) => {
       let owner = null, title = clean(b.ref_title, 200);
       if (kind === "listing") { const r = await q(`SELECT user_id, title FROM listings WHERE id = $1 AND status = 'active'`, [+b.ref_id]); if (!r.length) return send(res, 404, { error: "This ad is no longer available." }); owner = r[0].user_id; title = r[0].title; }
       if (kind === "classified") { const r = await q(`SELECT user_id, title FROM classifieds WHERE id = $1 AND status = 'active'`, [+String(b.ref_id).replace(/^c/, "")]); if (!r.length) return send(res, 404, { error: "This ad is no longer available." }); owner = r[0].user_id; title = r[0].title; }
+      if (kind === "devproject") { const r = await q(`SELECT user_id, name FROM dev_projects WHERE id = $1 AND status = 'active'`, [+b.ref_id]); if (!r.length) return send(res, 404, { error: "This project is no longer listed." }); owner = r[0].user_id; title = r[0].name; }
       if (kind === "contact" && /^user:\d+$/.test(b.ref_id || "")) { const r = await q(`SELECT id FROM users WHERE id = $1 AND status = 'active' AND role <> 'buyer'`, [+b.ref_id.slice(5)]); if (r.length) owner = r[0].id; }
       const r = await q(`INSERT INTO leads (kind, ref_id, ref_title, ref_url, owner_id, sender_id, name, phone, email, message, ip) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
         [kind, clean(b.ref_id, 80) || null, title || null, /^\/?[\w.\-?=&%#\/]*$/.test(b.ref_url || "") ? clean(b.ref_url, 300) : null, owner, u ? u.id : null, name, phone || null, email || null, message || null, ip]);

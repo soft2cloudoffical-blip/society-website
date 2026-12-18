@@ -13,6 +13,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<!--seo-->
+<link rel="canonical" href="https://globeazi.vercel.app/dashboard.html">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/brand/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+<meta name="robots" content="noindex, follow">
+<meta name="description" content="Your Globeazi account — ads, leads, favourites and billing.">
+<!--/seo-->
 </head>
 <body>
 <div class="wrap"><div class="dash">
@@ -20,6 +30,7 @@
     <a data-p="home" class="on">📊 Overview</a>
     <a data-p="ads">📋 My Ads</a>
     <a data-p="post" id="postNav">➕ Post New Ad</a>
+    <a data-p="projects" id="projNav" style="display:none">🏗️ My Projects</a>
     <a data-p="leads">📥 Leads &amp; Enquiries <span class="nbadge" id="leadN"></span></a>
     <a data-p="favs">♥ Favourites</a>
     <a data-p="searches">🔖 Saved Searches</a>
@@ -68,6 +79,38 @@
         <div class="full"><button class="btn btn-primary" type="submit" id="adBtn">Publish Ad</button> <button class="btn btn-outline" type="button" id="adCancel" style="display:none">Cancel edit</button></div>
       </form>
     </div></div>
+
+    <div class="tab-pane" id="p-projects">
+      <div class="panel"><h3><span>My projects</span><button class="btn btn-primary btn-sm" onclick="editProj()">+ Add a project</button></h3><div id="projList"></div></div>
+      <div class="panel" id="projFormBox" style="display:none"><h3 id="projH">Add a project</h3>
+        <form class="form-grid" style="padding:0" id="projF">
+          <div class="field full"><label>Project name</label><input name="name" required maxlength="120" placeholder="e.g. Green Valley Residencia"></div>
+          <div class="field"><label>Type</label><select name="kind"><option>Housing society</option><option>Apartment tower</option><option>Commercial</option><option>Mixed use</option><option>Farmhouses</option><option>Villas</option></select></div>
+          <div class="field"><label>Stage</label><select name="stage"><option>Pre-launch</option><option>Booking open</option><option>Under construction</option><option>Possession started</option><option>Completed</option></select></div>
+          <div class="field"><label>Country</label><select name="country" id="pjCountry"></select></div>
+          <div class="field"><label>City</label><input name="city" required></div>
+          <div class="field full"><label>Location / road</label><input name="location" placeholder="e.g. Main Raiwind Road, near Thokar"></div>
+          <div class="field"><label>Approving authority</label><input name="authority" placeholder="e.g. LDA, RDA, DLD Dubai"></div>
+          <div class="field"><label>Approval / NOC reference</label><input name="approval_ref" placeholder="Letter no. and date"></div>
+          <div class="field"><label>Map latitude (optional)</label><input name="lat" type="number" step="any"></div>
+          <div class="field"><label>Map longitude (optional)</label><input name="lng" type="number" step="any"></div>
+          <div class="field full"><label>Units &amp; prices</label><div id="unitRows"></div><button type="button" class="btn btn-outline btn-sm" onclick="addUnit()">+ Add unit type</button> <select name="currency" id="pjCur" class="mini"></select></div>
+          <div class="field"><label>Down payment %</label><input name="down_pct" type="number" min="0" max="100" step="0.5"></div>
+          <div class="field"><label>Instalment period (months)</label><input name="months" type="number" min="0" max="240"></div>
+          <div class="field"><label>Instalments every</label><select name="every"><option value="1">Month</option><option value="3">Quarter</option><option value="6">6 months</option></select></div>
+          <div class="field"><label>Balloon payments %</label><input name="balloon_pct" type="number" min="0" max="100" step="0.5"></div>
+          <div class="field"><label>On possession %</label><input name="possession_pct" type="number" min="0" max="100" step="0.5"></div>
+          <div class="field"><label>Plan note</label><input name="plan_note" maxlength="300" placeholder="e.g. 4 half-yearly balloons"></div>
+          <div class="field full"><label>Amenities (comma separated)</label><input name="amenities" placeholder="Gated, Mosque, Park, School, Underground electricity"></div>
+          <div class="field full"><label>Description</label><textarea name="description" maxlength="5000"></textarea></div>
+          <div class="field"><label>Website</label><input name="website" placeholder="https://"></div>
+          <div class="field"><label>YouTube / Vimeo video</label><input name="video" placeholder="https://youtube.com/…"></div>
+          <div class="field"><label>Photos (up to 12)</label><input type="file" accept="image/*" multiple id="pjPhotos"><div class="thumbs" id="pjThumbs"></div></div>
+          <div class="field"><label>Master plan / site plan images</label><input type="file" accept="image/*" multiple id="pjPlans"><div class="thumbs" id="pjPlanThumbs"></div></div>
+          <div class="full err" id="pjErr"></div>
+          <div class="full"><button class="btn btn-primary" id="pjBtn">Save project</button> <button type="button" class="btn btn-outline" onclick="$('projFormBox').style.display='none'">Cancel</button></div>
+        </form></div>
+    </div>
 
     <div class="tab-pane" id="p-leads"><div class="panel"><h3><span>Leads &amp; Enquiries</span><select id="leadF" class="mini"><option value="">All</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option><option value="spam">Spam</option></select></h3><div id="leads"></div></div></div>
     <div class="tab-pane" id="p-favs"><div class="panel"><h3>Favourites</h3><div id="favList"></div></div></div>
@@ -214,7 +257,7 @@ async function markSold(id) { await api("listings", {method: "PATCH", body: {id,
 async function delAd(id) { if (!confirm("Delete this ad permanently? This can't be undone.")) return; await api("listings?id=" + id, {method: "DELETE"}); loadAds(); loadBilling() }
 
 /* ---------- leads ---------- */
-const kindName = {listing: "Your ad", classified: "Your classified", contact: "Your profile", project: "Project", society: "Society", "price-guide": "Price guide", report: "Report"};
+const kindName = {devproject: "Your project", listing: "Your ad", classified: "Your classified", contact: "Your profile", project: "Project", society: "Society", "price-guide": "Price guide", report: "Report"};
 async function loadLeads() { leads = (await api("leads")).leads; drawLeads(); stats(); }
 function drawLeads() {
   const f = $("leadF").value, L = leads.filter(d => !f || d.status === f);
@@ -310,11 +353,50 @@ async function loadOrders() {
     : `<div class="empty">No invoices yet.</div>`;
 }
 
+/* ---------- developer projects ---------- */
+let myProj = [], pjEdit = null, pjPhotos = [], pjPlans = [];
+$("pjCountry").innerHTML = CL.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join(""); $("pjCur").innerHTML = CURRENCIES.map(c => `<option>${c}</option>`).join("");
+function addUnit(u = {}) { const r = document.createElement("div"); r.className = "unit-row"; r.innerHTML = `<input placeholder="Unit (e.g. 5 Marla plot)" class="u-type" value="${esc(u.type || "")}"><input placeholder="Size" class="u-size" value="${esc(u.size || "")}"><input placeholder="Price" type="number" class="u-price" value="${u.price || ""}"><input placeholder="Note" class="u-note" value="${esc(u.note || "")}"><button type="button" class="btn btn-sm btn-outline" onclick="this.parentNode.remove()">✕</button>`; $("unitRows").appendChild(r); }
+async function loadProjects() {
+  myProj = (await api("projects?mine=1")).projects;
+  $("projList").innerHTML = myProj.length ? `<div class="tbl-wrap"><table class="rtable"><tbody>${myProj.map(p => `<tr><td><a href="devproject.html?id=${p.id}" target="_blank" style="font-weight:600">${esc(p.name)}</a><br><small>${esc(p.kind || "")} · ${esc(p.city)} · ${p.views} views</small></td><td>${statusChip(p.status)}</td>
+    <td style="white-space:nowrap;text-align:right"><button class="btn btn-sm btn-outline" onclick="editProj(${p.id})">Edit</button> ${p.status !== "archived" ? `<button class="btn btn-sm btn-outline" onclick="archProj(${p.id})">Archive</button> ` : ""}<button class="btn btn-sm" style="background:#fde2e2;color:#991b1b" onclick="delProj(${p.id})">Delete</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">No projects yet. Add your society, tower or community with units, prices and payment plan.</div>`;
+}
+async function editProj(id) {
+  const f = $("projF"); f.reset(); $("unitRows").innerHTML = ""; pjPhotos = []; pjPlans = []; $("pjThumbs").innerHTML = $("pjPlanThumbs").innerHTML = ""; $("pjErr").textContent = "";
+  pjEdit = id ? (await api("projects?id=" + id)).project : null;
+  if (pjEdit) {
+    const p = pjEdit, pl = p.plan || {};
+    Object.entries({name: p.name, kind: p.kind, stage: p.stage, country: p.country, city: p.city, location: p.location, authority: p.authority, approval_ref: p.approval_ref, lat: p.lat, lng: p.lng, currency: p.currency, down_pct: pl.down_pct, months: pl.months, every: pl.every, balloon_pct: pl.balloon_pct, possession_pct: pl.possession_pct, plan_note: pl.note, amenities: (p.amenities || []).join(", "), description: p.description, website: p.website, video: p.video})
+      .forEach(([k, v]) => { if (f[k] && v != null) f[k].value = v; });
+    (p.units || []).forEach(addUnit); $("pjThumbs").innerHTML = (p.images || []).map(i => `<img src="/api/projects?image=${i}">`).join(""); $("pjPlanThumbs").innerHTML = (p.plans || []).map(i => `<img src="/api/projects?image=${i}">`).join("");
+  } else { f.country.value = (ME && ME.country) || "PK"; f.city.value = (ME && ME.city) || ""; addUnit(); }
+  $("projH").textContent = pjEdit ? "Edit " + pjEdit.name : "Add a project"; $("projFormBox").style.display = ""; $("projFormBox").scrollIntoView({behavior: "smooth"});
+}
+$("pjPhotos").onchange = async e => { pjPhotos = []; for (const f of [...e.target.files].slice(0, 12)) { try { pjPhotos.push(await resizeImage(f)) } catch (x) {} } $("pjThumbs").innerHTML = pjPhotos.map(p => `<img src="${p}">`).join(""); };
+$("pjPlans").onchange = async e => { pjPlans = []; for (const f of [...e.target.files].slice(0, 4)) { try { pjPlans.push(await resizeImage(f, 2000)) } catch (x) {} } $("pjPlanThumbs").innerHTML = pjPlans.map(p => `<img src="${p}">`).join(""); };
+$("projF").onsubmit = async e => {
+  e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), btn = $("pjBtn"); btn.disabled = true; $("pjErr").textContent = "";
+  const units = [...document.querySelectorAll(".unit-row")].map(r => ({type: r.querySelector(".u-type").value, size: r.querySelector(".u-size").value, price: +r.querySelector(".u-price").value || 0, note: r.querySelector(".u-note").value})).filter(u => u.type.trim());
+  const b = {...f, units, plan: {down_pct: f.down_pct, months: f.months, every: f.every, balloon_pct: f.balloon_pct, possession_pct: f.possession_pct, note: f.plan_note}};
+  try {
+    let id; if (pjEdit) { b.id = pjEdit.id; await api("projects", {method: "PATCH", body: b}); id = pjEdit.id; } else id = (await api("projects", {method: "POST", body: b})).id;
+    let n = 0; for (const d of pjPhotos) { btn.textContent = `Uploading ${++n}/${pjPhotos.length + pjPlans.length}…`; await api("projects?img=1", {method: "POST", body: {project_id: id, data: d}}); }
+    for (const d of pjPlans) { btn.textContent = `Uploading ${++n}/${pjPhotos.length + pjPlans.length}…`; await api("projects?img=1", {method: "POST", body: {project_id: id, data: d, tag: "plan"}}); }
+    toast("✔ Project saved" + (ME.verified ? "" : " — it goes live after review")); $("projFormBox").style.display = "none"; loadProjects();
+  } catch (x) { $("pjErr").innerHTML = esc(x.message) + (/upgrade/i.test(x.message) ? ` <a href="#" onclick="show('billing');return false">See packages →</a>` : ""); }
+  btn.disabled = false; btn.textContent = "Save project";
+};
+async function archProj(id) { await api("projects", {method: "PATCH", body: {id, archive: true}}); loadProjects(); }
+async function delProj(id) { if (!confirm("Delete this project and its photos permanently? This can't be undone.")) return; await api("projects?id=" + id, {method: "DELETE"}); loadProjects(); }
+
 /* ---------- header & stats ---------- */
 function head() {
   $("hello").textContent = "Welcome, " + ME.name; $("roleK").textContent = ROLE[ME.role] + (ME.agency ? " · " + ME.agency : "");
   $("verif").innerHTML = ME.verified ? '<span class="vbadge">✔ Verified account</span>' : "";
   $("adminNav").style.display = ME.role === "admin" ? "" : "none";
+  $("projNav").style.display = ["developer", "dealer", "admin"].includes(ME.role) ? "" : "none";
   fillProfile();
 }
 function stats() {
@@ -328,7 +410,7 @@ loadMe().then(async u => {
   if (!u) { location.href = "login.html?next=" + encodeURIComponent("dashboard.html" + location.hash); return; }
   head(); resetForm();
   await loadPlans().catch(() => {}); renderPlans();
-  await Promise.all([loadBilling(), loadAds(), loadOrders(), loadLeads()]);
+  await Promise.all([loadBilling(), loadAds(), loadOrders(), loadLeads(), ["developer", "dealer", "admin"].includes(ME.role) ? loadProjects() : null]);
   const h = location.hash.slice(1); if ([...document.querySelectorAll(".side-nav a[data-p]")].some(a => a.dataset.p === h)) show(h);
 });
 </script>
