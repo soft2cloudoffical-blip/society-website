@@ -34,6 +34,7 @@
 <script src="portal.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
 <script src="data/directory.js"></script>
+<script src="data/directory-world.js"></script>
 <script src="global.js"></script>
 
 <script>
@@ -52,6 +53,7 @@ else geo("countries.json").then(C => {
   const resi = /commercial|business|financial/i.test(p.type) ? "Commercial (with residences)" : /mixed/i.test(p.type) ? "Residential & commercial" : "Residential";
   $("pdesc").textContent = p.desc || (p.cc !== "PK" ? `${p.n} is a ${p.type.toLowerCase()} development in ${p.city}, ${c.n}${p.dev ? ", by " + p.dev : ""}.` : null) || `${p.n} is a ${p.type.toLowerCase()} in ${p.city}${p.loc ? " (" + p.loc + ")" : ""}, listed by ${p.auth === "CDA" ? "the Capital Development Authority" : p.auth === "RDA" ? "the Rawalpindi Development Authority" : p.auth === "FDA" ? "the Faisalabad Development Authority" : p.auth === "SBCA" ? "the Sindh Building Control Authority" : p.auth}.`;
   if (p.img) $("pphoto").innerHTML = `<figure class="pimg" style="background-image:url('${p.img}')"><figcaption>Photo: ${esc(p.imgArt || "Wikimedia Commons")} · ${esc(p.imgLic || "")} · <a href="${p.imgFile || p.img}" target="_blank" rel="noopener">source</a></figcaption></figure>`;
+  if (p.descSrc === "wd") $("pdesc").insertAdjacentHTML("afterend", `<p class="src" style="margin:-8px 0 14px">Description: <a href="https://www.wikidata.org/wiki/${p.wd}" target="_blank" rel="noopener" style="color:var(--green)">Wikidata</a> (CC0)</p>`);
   if (p.descSrc === "wiki") $("pdesc").insertAdjacentHTML("afterend", `<p class="src" style="margin:-8px 0 14px">Description: <a href="${p.wiki}" target="_blank" rel="noopener" style="color:var(--green)">Wikipedia</a> (CC BY-SA 4.0)</p>`);
   $("pkv").innerHTML = [["Country", c.f + " " + c.n], ["City", p.city], ["State / province", p.st8], ["Developer", p.dev || "Not published"], ["Project status", p.status], ["Total area", p.area || "Not published"], ["Category", resi], ["Authority", p.auth]].map(([k, v]) => `<div><small>${k}</small><b>${esc(v || "—")}</b></div>`).join("");
   const verified = ["CDA", "RDA", "FDA", "SBCA", "LDA"].includes(p.auth);

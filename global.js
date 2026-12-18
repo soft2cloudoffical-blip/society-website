@@ -66,7 +66,7 @@ function allProjects() {
     auth: "LDA", status: s.s, ok: /approved/i.test(s.s) ? 1 : 0, loc: s.l, dev: "", web: s.w || "", ph: s.p || "", g: s.g,
     src: "https://www.lda.gop.pk", srcN: "LDA approved private housing schemes list", url: "society.html?id=" + s.id, naksha: !!s.k,
   })) : [];
-  return [...lhr, ...(typeof DIRECTORY !== "undefined" ? DIRECTORY : [])];
+  return [...lhr, ...(typeof DIRECTORY !== "undefined" ? DIRECTORY : []), ...(typeof DIRECTORY_WORLD !== "undefined" ? DIRECTORY_WORLD : [])];
 }
 const projUrl = p => p.url || "project.html?id=" + encodeURIComponent(p.id);
 function statusChip(p) {
@@ -276,7 +276,8 @@ function heroData() {
   allProjects().forEach(p => { if (!p.g || p.city === "Lahore") return; const k = p.cc + "|" + p.city; (by[k] ||= {cc: p.cc, city: p.city, n: 0, pts: []}); by[k].n++; by[k].pts.push([p.g[1], p.g[0]]); });
   const best = {}; Object.values(by).forEach(c => { if (!best[c.cc] || c.n > best[c.cc].n) best[c.cc] = c; });
   const pk = Object.values(by).filter(c => c.cc === "PK").sort((a, b) => b.n - a.n).slice(0, 4);
-  const dest = [...pk, ...Object.values(best).filter(c => c.cc !== "PK")].map(c => {
+  const totals = {}; allProjects().forEach(p => totals[p.cc] = (totals[p.cc] || 0) + 1);
+  const dest = [...pk, ...Object.values(best).filter(c => c.cc !== "PK").sort((a, b) => (totals[b.cc] || 0) - (totals[a.cc] || 0)).slice(0, 22)].map(c => {
     const pt = [c.pts.reduce((s, p) => s + p[0], 0) / c.pts.length, c.pts.reduce((s, p) => s + p[1], 0) / c.pts.length];
     const total = allProjects().filter(p => p.cc === c.cc).length;
     return {cc: c.cc, city: c.city, n: c.cc === "PK" ? c.n : total, pt};
