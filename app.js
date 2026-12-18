@@ -288,6 +288,7 @@ function layout(active) {
   initGlobal();
   document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open") }));
   document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open")) });
+  if (window.attachHeaderFx) setTimeout(attachHeaderFx, 0);
 }
 function openPost() { location.href = "dashboard.html#post" }
 function closeModal(id) { $(id).classList.remove("open") }
@@ -314,10 +315,13 @@ function slider(el, slides, {height = 380, interval = 5500} = {}) {
   if (typeof el === "string") el = document.getElementById(el);
   if (!el || !slides.length) return;
   el.classList.add("slider"); el.style.height = height + "px";
-  el.innerHTML = slides.map((s, i) => `<div class="slide ${i ? "" : "on"}" style="background-image:url('${s.img}')">
+  const coded = el.id === "banner" && window.PAGE_FX && window.heroFx;
+  if (coded) el.classList.add("coded");
+  el.innerHTML = (coded ? '<canvas class="hfx"></canvas>' : "") + slides.map((s, i) => `<div class="slide ${i ? "" : "on"}" style="${coded ? "" : `background-image:url('${s.img}')`}">
       <div class="slide-ov"><div class="wrap">${s.kicker ? `<div class="pill">${s.kicker}</div>` : ""}<h2>${s.title}</h2>${s.text ? `<p>${s.text}</p>` : ""}
       ${s.cta ? `<div class="slide-cta">${s.cta.map(([t, h], j) => `<a class="btn ${j ? "btn-ghost" : "btn-gold"}" href="${h}">${t}</a>`).join("")}</div>` : ""}</div></div></div>`).join("") +
     (slides.length > 1 ? `<button class="sl-arrow l" aria-label="Previous">‹</button><button class="sl-arrow r" aria-label="Next">›</button><div class="sl-dots">${slides.map((_, i) => `<button class="${i ? "" : "on"}" aria-label="Slide ${i + 1}"></button>`).join("")}</div>` : "");
+  if (coded) heroFx(el.querySelector("canvas.hfx"), window.PAGE_FX);
   if (slides.length < 2) return;
   let cur = 0, t;
   const go = n => { const ss = el.querySelectorAll(".slide"), ds = el.querySelectorAll(".sl-dots button"); ss[cur].classList.remove("on"); ds[cur].classList.remove("on"); cur = (n + ss.length) % ss.length; ss[cur].classList.add("on"); ds[cur].classList.add("on"); restart() };
