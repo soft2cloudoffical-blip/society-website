@@ -748,3 +748,7 @@ body.dark .clc-p,body.dark .ad-p{color:#ffd77a}
 .ad-seller{margin-top:14px;font-size:14px;color:var(--muted,#667)}
 body.home .clc-p{color:#ffd77a}body.home .clc-m{color:#a9b8d4}
 .globe-cta.home .gc-btns{flex-wrap:wrap;gap:8px}.globe-cta.home .gc-btns .btn{padding:12px 15px;font-size:14px}
+@media(max-width:1660px) and (min-width:1241px){header.gh nav ul{gap:0}header.gh nav li>a{padding:9px 7px;font-size:13.6px}header.gh nav li>a svg{width:8px}.logo2 small{display:none}header.gh .wrap{gap:10px}.hlogin,.hsign{padding-left:12px!important;padding-right:12px!important}}
+@media(max-width:1440px) and (min-width:1241px){.hicon{display:none}header.gh nav li>a{padding:8px 6px;font-size:13.2px}.logo2 b{font-size:21px}.logo2 svg{width:38px}}
+@media(max-width:1340px) and (min-width:1241px){header.gh nav li>a{padding:8px 5px;font-size:12.6px}.hpref #prefLang{display:none}}
+@media(min-width:1661px){header.gh nav ul{gap:0}header.gh nav li>a{padding:10px 9px}header.gh .wrap{gap:14px}}
