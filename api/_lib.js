@@ -63,6 +63,17 @@ const ROLES = { buyer: "Buyer / owner", agent: "Agent", dealer: "Dealer / agency
 async function audit(actor, action, target, meta) {
   try { await sql.query(`INSERT INTO audit_log (actor_id, actor_name, action, target, meta) VALUES ($1,$2,$3,$4,$5)`, [actor ? actor.id : null, actor ? actor.name : "system", action, target ? String(target) : null, meta ? JSON.stringify(meta) : null]); } catch (e) { console.error("audit", e); }
 }
+// ---------- billing helpers ----------
+async function getSetting(key) { const r = await sql.query(`SELECT value FROM settings WHERE key = $1`, [key]); return r.length ? r[0].value : {}; }
+async function getPlan(code) { const r = await sql.query(`SELECT * FROM plans WHERE code = $1`, [code]); return r[0] || null; }
+// the user's current subscription (or the Free plan) with usage
+async function billingOf(u) {
+  const sub = (await sql.query(`SELECT s.*, p.name, p.max_ads, p.featured_credits, p.perks, p.price FROM subscriptions s JOIN plans p ON p.code = s.plan_code
+    WHERE s.user_id = $1 AND s.status = 'active' AND s.ends_at > now() ORDER BY s.ends_at DESC LIMIT 1`, [u.id]))[0];
+  const plan = sub || Object.assign(await getPlan("free") || { code: "free", name: "Free", max_ads: 5, featured_credits: 0 }, { plan_code: "free", credits_left: 0, ends_at: null });
+  const used = (await sql.query(`SELECT count(*)::int AS n FROM listings WHERE user_id = $1 AND status IN ('active','pending')`, [u.id]))[0].n;
+  return { plan_code: plan.plan_code || plan.code, name: plan.name, max_ads: isAdmin(u) ? null : plan.max_ads, used_ads: used, credits_left: plan.credits_left || 0, ends_at: plan.ends_at, sub_id: sub ? sub.id : null, perks: plan.perks || [] };
+}
 const ipOf = req => String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || null;
 
-module.exports = { sql, PLANS, ADMINS, ROLES, sign, hashPass, checkPass, currentUser, setToken, body, send, clean, isAdmin, audit, ipOf };
+module.exports = { sql, PLANS, ADMINS, ROLES, sign, hashPass, checkPass, currentUser, setToken, body, send, clean, isAdmin, audit, ipOf, getSetting, getPlan, billingOf };

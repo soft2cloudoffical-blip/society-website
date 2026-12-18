@@ -1,5 +1,5 @@
 // Super admin: overview, users, all listings, duplicate detection, audit log
-const { sql, ROLES, currentUser, body, send, clean, isAdmin, audit } = require("./_lib");
+const { sql, ROLES, currentUser, body, send, clean, isAdmin, audit, getSetting, getPlan } = require("./_lib");
 const q = (t, p = []) => sql.query(t, p);
 
 module.exports = async (req, res) => {
@@ -44,10 +44,81 @@ module.exports = async (req, res) => {
           UNION ALL SELECT 'Classified: same title & price', array_agg(id ORDER BY id), min(title), min(price) FROM classifieds WHERE status IN ('active','pending') GROUP BY lower(title), price HAVING count(*) > 1`);
         return send(res, 200, { groups: r });
       }
+      if (what === "plans") return send(res, 200, { plans: await q(`SELECT * FROM plans ORDER BY sort, code`) });
+      if (what === "settings") return send(res, 200, { payment: await getSetting("payment"), business: await getSetting("business") });
+      if (what === "subscriptions") return send(res, 200, { subs: await q(`SELECT s.*, p.name AS plan_name, u.name, u.email, u.agency, u.role, (s.status = 'active' AND s.ends_at > now()) AS current FROM subscriptions s JOIN plans p ON p.code = s.plan_code JOIN users u ON u.id = s.user_id ORDER BY s.created_at DESC LIMIT 500`) });
+      if (what === "revenue") {
+        const [months, byPlan, outstanding] = await Promise.all([
+          q(`SELECT to_char(date_trunc('month', paid_at), 'YYYY-MM') AS m, coalesce(kind, 'boost') AS kind, count(*)::int AS n, sum(coalesce(total, amount))::int AS total FROM orders WHERE status = 'approved' AND paid_at > now() - interval '12 months' GROUP BY 1, 2 ORDER BY 1`),
+          q(`SELECT plan, coalesce(plan_name, plan) AS name, count(*)::int AS n, sum(coalesce(total, amount))::int AS total FROM orders WHERE status = 'approved' GROUP BY 1, 2 ORDER BY 4 DESC`),
+          q(`SELECT count(*)::int AS n, coalesce(sum(coalesce(total, amount)), 0)::int AS total FROM orders WHERE status = 'pending'`)]);
+        const mrr = (await q(`SELECT coalesce(sum(p.price * 30.0 / greatest(p.period_days, 1)), 0)::int AS mrr, count(*)::int AS n FROM subscriptions s JOIN plans p ON p.code = s.plan_code WHERE s.status = 'active' AND s.ends_at > now() AND p.price > 0`))[0];
+        return send(res, 200, { months, byPlan, outstanding: outstanding[0], mrr });
+      }
+      if (what === "orders_csv") {
+        const r = await q(`SELECT o.id, o.invoice_no, o.created_at, o.paid_at, o.status, o.plan, coalesce(o.plan_name, o.plan) AS plan_name, o.kind, o.amount, o.tax, coalesce(o.total, o.amount) AS total, o.method, o.txn_ref, u.name, u.email, u.phone, u.agency FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.id`);
+        const cols = ["id", "invoice_no", "created_at", "paid_at", "status", "plan", "plan_name", "kind", "amount", "tax", "total", "method", "txn_ref", "name", "email", "phone", "agency"];
+        const cell = v => { v = v == null ? "" : v instanceof Date ? v.toISOString() : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+        res.setHeader("Content-Type", "text/csv; charset=utf-8"); res.setHeader("Content-Disposition", "attachment; filename=globeazi-orders.csv");
+        res.statusCode = 200; res.end([cols.join(","), ...r.map(x => cols.map(c => cell(x[c])).join(","))].join("\n")); return;
+      }
       if (what === "audit") return send(res, 200, { log: await q(`SELECT id, actor_name, action, target, meta, created_at FROM audit_log ORDER BY created_at DESC LIMIT 400`) });
       return send(res, 400, { error: "Unknown request" });
     }
 
+    if ((req.method === "PATCH" || req.method === "POST") && what === "plan") {
+      const b = await body(req), code = clean(b.code, 40).toLowerCase().replace(/[^a-z0-9_]/g, "");
+      if (!code) return send(res, 400, { error: "Plan code needed" });
+      const old = await getPlan(code);
+      if (req.method === "POST" && old) return send(res, 409, { error: "A plan with this code exists" });
+      if (req.method === "PATCH" && !old) return send(res, 404, { error: "Plan not found" });
+      const kind = ["subscription", "boost", "banner"].includes(b.kind) ? b.kind : (old ? old.kind : "subscription");
+      const aud = (Array.isArray(b.audience) ? b.audience : String(b.audience || "").split(",")).map(x => x.trim()).filter(x => ROLES[x]);
+      const perks = (Array.isArray(b.perks) ? b.perks : String(b.perks || "").split("\n")).map(x => clean(x, 120)).filter(Boolean).slice(0, 12);
+      const v = [code, kind, clean(b.name, 60) || (old && old.name) || code, aud, Math.max(0, Math.round(+b.price || 0)), Math.max(1, Math.round(+b.period_days || 30)), b.max_ads === "" || b.max_ads == null ? null : Math.max(0, +b.max_ads), Math.max(0, +b.featured_credits || 0), JSON.stringify(perks), clean(b.description, 300) || null, b.active !== false && b.active !== "false", +b.sort || 0];
+      if (code === "free") { v[4] = 0; v[10] = true; }
+      await q(`INSERT INTO plans (code, kind, name, audience, price, period_days, max_ads, featured_credits, perks, description, active, sort) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+        ON CONFLICT (code) DO UPDATE SET kind = $2, name = $3, audience = $4, price = $5, period_days = $6, max_ads = $7, featured_credits = $8, perks = $9, description = $10, active = $11, sort = $12, updated_at = now()`, v);
+      await audit(u, old ? "plan.update" : "plan.create", "plan:" + code, { price: v[4], max_ads: v[6], credits: v[7], active: v[10] });
+      return send(res, 200, { ok: true });
+    }
+    if (req.method === "PATCH" && what === "settings") {
+      const b = await body(req), key = b.key;
+      if (key === "payment") {
+        const s = x => clean(x || "", 60);
+        const val = { enabled: !!b.value.enabled, jazzcash: { title: s(b.value.jazzcash && b.value.jazzcash.title), number: s(b.value.jazzcash && b.value.jazzcash.number) }, easypaisa: { title: s(b.value.easypaisa && b.value.easypaisa.title), number: s(b.value.easypaisa && b.value.easypaisa.number) }, bank: { bank: s(b.value.bank && b.value.bank.bank), title: s(b.value.bank && b.value.bank.title), iban: clean((b.value.bank && b.value.bank.iban) || "", 40).toUpperCase() } };
+        await q(`INSERT INTO settings (key, value) VALUES ('payment', $1) ON CONFLICT (key) DO UPDATE SET value = $1, updated_at = now()`, [JSON.stringify(val)]);
+        await audit(u, "settings.payment", "settings:payment", { enabled: val.enabled, jazzcash: !!val.jazzcash.number, easypaisa: !!val.easypaisa.number, bank: !!val.bank.iban });
+        return send(res, 200, { ok: true });
+      }
+      if (key === "business") {
+        const v = b.value || {};
+        const val = { name: clean(v.name, 80) || "Globeazi", address: clean(v.address, 200), email: clean(v.email, 120), phone: clean(v.phone, 30), ntn: clean(v.ntn, 30), invoice_prefix: clean(v.invoice_prefix, 8).replace(/[^\w-]/g, "") || "GZ", tax_percent: Math.max(0, Math.min(50, +v.tax_percent || 0)), tax_label: clean(v.tax_label, 30) || "Tax" };
+        await q(`INSERT INTO settings (key, value) VALUES ('business', $1) ON CONFLICT (key) DO UPDATE SET value = $1, updated_at = now()`, [JSON.stringify(val)]);
+        await audit(u, "settings.business", "settings:business");
+        return send(res, 200, { ok: true });
+      }
+      return send(res, 400, { error: "Unknown setting" });
+    }
+    if (req.method === "PATCH" && what === "subscription") {
+      const b = await body(req);
+      if (b.grant) { // give a package to a user without payment (e.g. paid offline, trial, partner)
+        const plan = await getPlan(b.plan); const t = (await q(`SELECT id FROM users WHERE id = $1`, [+b.user_id]))[0];
+        if (!plan || plan.kind !== "subscription" || !t) return send(res, 400, { error: "Choose a user and a package" });
+        const days = Math.max(1, Math.min(3650, +b.days || plan.period_days));
+        await q(`UPDATE subscriptions SET status = 'replaced' WHERE user_id = $1 AND status = 'active' AND ends_at > now()`, [t.id]);
+        await q(`INSERT INTO subscriptions (user_id, plan_code, ends_at, credits_left) VALUES ($1, $2, now() + ($3 || ' days')::interval, $4)`, [t.id, plan.code, String(days), plan.featured_credits]);
+        await audit(u, "subscription.grant", "user:" + t.id, { plan: plan.code, days });
+        return send(res, 200, { ok: true });
+      }
+      const s = (await q(`SELECT * FROM subscriptions WHERE id = $1`, [+b.id]))[0];
+      if (!s) return send(res, 404, { error: "Subscription not found" });
+      if (b.cancel) await q(`UPDATE subscriptions SET status = 'cancelled' WHERE id = $1`, [s.id]);
+      if (+b.extend_days) await q(`UPDATE subscriptions SET ends_at = GREATEST(ends_at, now()) + ($2 || ' days')::interval, status = 'active' WHERE id = $1`, [s.id, String(Math.min(3650, +b.extend_days))]);
+      if (+b.add_credits) await q(`UPDATE subscriptions SET credits_left = greatest(0, credits_left + $2) WHERE id = $1`, [s.id, Math.round(+b.add_credits)]);
+      await audit(u, "subscription.update", "subscription:" + s.id, { cancel: !!b.cancel, extend_days: +b.extend_days || undefined, add_credits: +b.add_credits || undefined });
+      return send(res, 200, { ok: true });
+    }
     if (req.method === "PATCH" && what === "user") {
       const b = await body(req);
       const t = (await q(`SELECT id, role, email FROM users WHERE id = $1`, [+b.id]))[0];

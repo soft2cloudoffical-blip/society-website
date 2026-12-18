@@ -1,4 +1,4 @@
-const { sql, currentUser, body, send, clean, isAdmin, audit } = require("./_lib");
+const { sql, currentUser, body, send, clean, isAdmin, audit, billingOf } = require("./_lib");
 
 const TYPES = ["Plot", "House", "Flat", "Commercial", "File", "Farm House"];
 const UNITS = { marla: 1, kanal: 20, sqft: 1 / 225, sqyd: 1 / 25, sqm: 1 / 20.9, acre: 160 };
@@ -67,6 +67,8 @@ module.exports = async (req, res) => {
     if (req.method === "POST") {
       const b = await body(req), a = readAd(b, u);
       if (a.error) return send(res, 400, a);
+      const bill = await billingOf(u);
+      if (bill.max_ads !== null && bill.max_ads !== undefined && bill.used_ads >= bill.max_ads) return send(res, 402, { error: `Your ${bill.name} plan allows ${bill.max_ads} live ads and you have ${bill.used_ads}. Mark some as sold, or upgrade your package in Plans & Billing.`, upgrade: true });
       const today = (await q(`SELECT count(*)::int AS n FROM listings WHERE user_id = $1 AND created_at > now() - interval '1 day'`, [u.id]))[0].n;
       if (today >= 25 && !isAdmin(u)) return send(res, 429, { error: "Daily limit of 25 new ads reached." });
       // same title & price, or same phone + society + size + price, already listed → possible duplicate
@@ -97,6 +99,14 @@ module.exports = async (req, res) => {
         return send(res, 200, { ok: true });
       }
       if (!own && !isAdmin(u)) return send(res, 403, { error: "Not your ad" });
+      if (b.use_credit) {
+        if (l.status !== "active") return send(res, 400, { error: "Only live ads can be featured." });
+        const sub = (await q(`UPDATE subscriptions SET credits_left = credits_left - 1 WHERE id = (SELECT id FROM subscriptions WHERE user_id = $1 AND status = 'active' AND ends_at > now() AND credits_left > 0 ORDER BY ends_at DESC LIMIT 1) RETURNING id, credits_left`, [u.id]))[0];
+        if (!sub) return send(res, 400, { error: "You have no featured credits left. Buy a featured boost or upgrade your package." });
+        await q(`UPDATE listings SET featured_until = GREATEST(COALESCE(featured_until, now()), now()) + interval '7 days' WHERE id = $1`, [l.id]);
+        await audit(u, "listing.feature_credit", "listing:" + l.id, { credits_left: sub.credits_left });
+        return send(res, 200, { ok: true, credits_left: sub.credits_left });
+      }
       if (b.sold) { await q(`UPDATE listings SET status = 'sold', updated_at = now() WHERE id = $1`, [l.id]); await audit(u, "listing.sold", "listing:" + l.id); return send(res, 200, { ok: true }); }
       if (b.edit) {
         const a = readAd(b, u);

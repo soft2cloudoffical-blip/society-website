@@ -25,8 +25,9 @@
     <a data-p="searches">🔖 Saved Searches</a>
     <a data-p="sent">📤 Enquiries I Sent</a>
     <a data-p="profile">👤 Profile &amp; Security</a>
-    <a data-p="promote">⭐ Promote / Paid Ads</a>
-    <a data-p="orders">🧾 My Payments</a>
+    <a data-p="billing">💎 Plans &amp; Billing</a>
+    <a data-p="promote">⭐ Feature an Ad</a>
+    <a data-p="orders">🧾 Invoices</a>
     <a href="admin.html" id="adminNav" style="display:none">🛡️ Admin panel</a>
     <a id="logout">↩ Log out</a>
   </nav>
@@ -94,8 +95,14 @@
         <h3 style="margin-top:22px">Verification</h3><div id="verBox"></div></div>
     </div></div>
 
+    <div class="tab-pane" id="p-billing">
+      <div class="panel"><h3>Your package</h3><div id="curPlan"></div></div>
+      <div class="panel"><h3>Packages</h3><p class="src">Prices are monthly unless stated. Renewing the same package adds 30 days and new featured credits.</p><div class="pkgs" id="pkgs"></div></div>
+    </div>
+
     <div class="tab-pane" id="p-promote"><div class="panel">
-      <h3>Promote with Paid Ads</h3>
+      <h3 id="payH">Feature an ad or buy a package</h3>
+      <div id="creditBox"></div>
       <div class="plans" id="plans"></div>
       <form class="form-grid" style="padding:0" id="payForm">
         <div class="field full" id="selListing"><label>Which ad to feature?</label><select name="listing_id" id="pListing"></select></div>
@@ -107,11 +114,11 @@
         <div class="field"><label>Paid with</label><select name="method"><option>JazzCash</option><option>Easypaisa</option><option>Bank Transfer</option></select></div>
         <div class="field"><label>Transaction ID / reference</label><input name="txn_ref" required minlength="4" placeholder="From your payment SMS / receipt"></div>
         <div class="full err" id="payErr"></div>
-        <div class="full"><button class="btn btn-gold" type="submit">Submit Payment for Approval</button></div>
+        <div class="full"><button class="btn btn-gold" type="submit" id="payBtn">Submit Payment for Approval</button></div>
       </form>
     </div></div>
 
-    <div class="tab-pane" id="p-orders"><div class="panel"><h3>My Payments</h3><div id="myOrders"></div></div></div>
+    <div class="tab-pane" id="p-orders"><div class="panel"><h3>Invoices</h3><div id="myOrders"></div></div></div>
   </div>
 </div></div>
 <datalist id="socList"></datalist>
@@ -184,8 +191,8 @@ $("adForm").onsubmit = async e => {
     }
     for (let i = 0; i < photos.length; i++) { btn.textContent = `Uploading photo ${i + 1}/${photos.length}…`; await api("img", {method: "POST", body: {listing_id: r.id, data: photos[i]}}) }
     toast(editing ? (r.status === "pending" ? "✔ Saved — the ad goes back to review" : "✔ Changes saved") : (r.status === "active" ? "✔ Ad is live!" : "✔ Ad submitted — it goes live after review"));
-    resetForm(); await loadAds(); show("ads");
-  } catch (x) { $("adErr").textContent = x.message }
+    resetForm(); await Promise.all([loadAds(), loadBilling()]); show("ads");
+  } catch (x) { $("adErr").innerHTML = esc(x.message) + (/upgrade/i.test(x.message) ? ` <a href="#" onclick="show('billing');return false">See packages →</a>` : "") }
   btn.disabled = false; btn.textContent = label;
 };
 
@@ -196,15 +203,15 @@ async function loadAds() {
   $("myAds").innerHTML = myAds.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Ad</th><th>Price</th><th>Status</th><th>Views</th><th>Leads</th><th></th></tr></thead><tbody>${myAds.map(l => `<tr>
     <td><a href="property.html?id=${l.id}" style="font-weight:600">${esc(l.title)}</a><br><small style="color:var(--muted)">${esc(l.society_name)}${l.city && l.city !== l.society_name ? ", " + esc(l.city) : ""} · ${l.area_value ? (+l.area_value).toLocaleString() + " " + esc(l.area_unit) : sizeTxt(+l.marla)} · ${l.images ? l.images.length : 0} photos</small></td>
     <td><b>${money(l)}</b></td><td>${statusChip(l.status)}${l.featured ? `<br><span class="st approved" style="margin-top:4px">★ Featured till ${fmtDate(l.featured_until)}</span>` : ""}</td><td>${l.views}</td><td>${l.leads ? `<a href="#" onclick="show('leads');return false"><b>${l.leads}</b></a>` : 0}</td>
-    <td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="editAd(${l.id})">Edit</button> ${l.status === "active" ? `<button class="btn btn-outline btn-sm" onclick="markSold(${l.id})">Mark sold</button> ` : ""}<button class="btn btn-sm" style="background:#fde2e2;color:#991b1b" onclick="delAd(${l.id})">Delete</button></td></tr>`).join("")}</tbody></table></div>`
+    <td style="white-space:nowrap"><button class="btn btn-outline btn-sm" onclick="editAd(${l.id})">Edit</button> ${l.status === "active" ? `<button class="btn btn-outline btn-sm" onclick="markSold(${l.id})">Mark sold</button> ` : ""}${l.status === "active" && BILL && BILL.credits_left ? `<button class="btn btn-gold btn-sm" onclick="useCredit(${l.id})">★ Use credit</button> ` : ""}<button class="btn btn-sm" style="background:#fde2e2;color:#991b1b" onclick="delAd(${l.id})">Delete</button></td></tr>`).join("")}</tbody></table></div>`
     : `<div class="empty">You have no ads yet. <a href="#" onclick="resetForm();show('post');return false" style="color:var(--green);font-weight:600">Post your first ad →</a></div>`;
   $("pListing").innerHTML = myAds.filter(l => l.status !== "rejected" && l.status !== "sold").map(l => `<option value="${l.id}">${esc(l.title)} — ${esc(l.society_name)}</option>`).join("") || `<option value="">Post an ad first</option>`;
   const top = [...myAds].sort((a, b) => b.views - a.views).slice(0, 5);
   $("homePerf").innerHTML = top.length ? top.map(l => { const mx = Math.max(1, top[0].views); return `<div class="perf"><div><a href="property.html?id=${l.id}">${esc(l.title)}</a><small>${l.views} views · ${l.leads} leads</small></div><div class="bar"><i style="width:${Math.round(l.views / mx * 100)}%"></i></div></div>`; }).join("") : `<p class="src">Views and leads for your ads will show here.</p>`;
   stats();
 }
-async function markSold(id) { await api("listings", {method: "PATCH", body: {id, sold: true}}); loadAds() }
-async function delAd(id) { if (!confirm("Delete this ad permanently? This can't be undone.")) return; await api("listings?id=" + id, {method: "DELETE"}); loadAds() }
+async function markSold(id) { await api("listings", {method: "PATCH", body: {id, sold: true}}); loadAds(); loadBilling() }
+async function delAd(id) { if (!confirm("Delete this ad permanently? This can't be undone.")) return; await api("listings?id=" + id, {method: "DELETE"}); loadAds(); loadBilling() }
 
 /* ---------- leads ---------- */
 const kindName = {listing: "Your ad", classified: "Your classified", contact: "Your profile", project: "Project", society: "Society", "price-guide": "Price guide", report: "Report"};
@@ -252,28 +259,55 @@ $("profF").onsubmit = async e => { e.preventDefault(); try { ME = (await api("au
 $("pwF").onsubmit = async e => { e.preventDefault(); try { await api("auth?action=update", {method: "POST", body: {...Object.fromEntries(new FormData(e.target))}}); e.target.reset(); toast("✔ Password changed"); } catch (x) { toast(x.message) } };
 
 /* ---------- payments ---------- */
+let BILL = null;
+async function loadBilling() {
+  const r = await api("orders?billing=1"); BILL = r.billing;
+  const lim = BILL.max_ads == null ? "Unlimited" : BILL.max_ads, pct = BILL.max_ads ? Math.min(100, Math.round(BILL.used_ads / BILL.max_ads * 100)) : 0;
+  $("curPlan").innerHTML = `<div class="curp"><div><div class="kicker">${BILL.plan_code === "free" ? "Free plan" : "Active package"}</div><h2 style="margin:4px 0">${esc(BILL.name)}</h2>
+    ${BILL.ends_at ? `<small>Renews / ends on <b>${fmtDate(BILL.ends_at)}</b></small>` : `<small>No expiry</small>`}</div>
+    <div class="usage"><small>Live & pending ads</small><b>${BILL.used_ads} / ${lim}</b><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="usage"><small>Featured credits left</small><b>${BILL.credits_left}</b><small>Each credit features one live ad for 7 days</small></div></div>
+    ${(BILL.perks || []).length ? `<ul class="perks">${BILL.perks.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${r.subscriptions.length ? `<details style="margin-top:10px"><summary>Package history</summary><div class="tbl-wrap"><table class="rtable"><tbody>${r.subscriptions.map(s => `<tr><td>${esc(s.name)}</td><td>${fmtDate(s.starts_at)} – ${fmtDate(s.ends_at)}</td><td>${esc(s.status)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}`;
+  $("creditBox").innerHTML = BILL.credits_left ? `<div class="paybox">💎 You have <b>${BILL.credits_left}</b> featured credit${BILL.credits_left > 1 ? "s" : ""} in your package — use them free from <a href="#" onclick="show('ads');return false">My Ads → ★ Use credit</a>.</div>` : "";
+  drawPkgs(); stats();
+}
+function drawPkgs() {
+  const subs = PLAN_LIST.filter(p => p.kind === "subscription" && (!p.audience.length || p.audience.includes(ME.role) || ME.role === "admin"));
+  $("pkgs").innerHTML = subs.map(p => `<div class="pkg ${BILL && BILL.plan_code === p.code ? "on" : ""}"><b>${esc(p.name)}</b><big>${p.price ? "PKR " + p.price.toLocaleString() : "Free"}${p.price ? `<small>/${p.period_days === 30 ? "month" : p.period_days + " days"}</small>` : ""}</big>
+    <ul>${(p.perks || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    ${BILL && BILL.plan_code === p.code ? (p.price ? `<button class="btn btn-outline" onclick="buy('${p.code}')">Renew</button>` : `<span class="st active">Current plan</span>`) : p.price ? `<button class="btn btn-gold" onclick="buy('${p.code}')">Choose ${esc(p.name)}</button>` : ""}</div>`).join("") || `<p class="src">No packages for your account type yet.</p>`;
+}
+function buy(code) { plan = code; renderPlans(); show("promote"); $("payH").scrollIntoView({behavior: "smooth"}); }
 function renderPlans() {
-  $("plans").innerHTML = Object.entries(PLANS).map(([k, p]) => `<div class="plan ${k === plan ? "on" : ""}" onclick="plan='${k}';renderPlans()"><b>${p.label}</b><big>PKR ${p.amount.toLocaleString()}</big><p>${p.desc}</p></div>`).join("");
-  const banner = PLANS[plan].kind === "banner";
-  $("selListing").style.display = banner ? "none" : ""; document.querySelectorAll(".banner-f").forEach(x => x.style.display = banner ? "" : "none");
-  $("payInfo").innerHTML = `<b>Step 1:</b> Send <b>PKR ${PLANS[plan].amount.toLocaleString()}</b> to any of these accounts:<br>
-    📱 JazzCash: <b>${PAYMENT.jazzcash.number}</b> (${PAYMENT.jazzcash.title})<br>📱 Easypaisa: <b>${PAYMENT.easypaisa.number}</b> (${PAYMENT.easypaisa.title})<br>
-    🏦 ${PAYMENT.bank.bank}: <b>${PAYMENT.bank.iban}</b> (${PAYMENT.bank.title})<br><b>Step 2:</b> Enter the transaction ID below. Your ad is upgraded as soon as we confirm the payment.`;
+  const ok = PLAN_LIST.filter(p => p.price > 0 && (p.kind !== "subscription" || !p.audience.length || p.audience.includes(ME.role) || ME.role === "admin") && (p.kind !== "banner" || ME.role !== "buyer"));
+  if (!PLANS[plan] || !ok.some(p => p.code === plan)) plan = (ok.find(p => p.kind === "boost") || ok[0] || {}).code;
+  $("plans").innerHTML = ok.map(p => `<div class="plan ${p.code === plan ? "on" : ""}" onclick="plan='${p.code}';renderPlans()"><b>${esc(p.name)}</b><big>PKR ${p.price.toLocaleString()}</big><p>${esc(p.description || (p.perks || []).join(" · "))}</p><small class="pk">${{subscription: "Package", boost: "Featured boost", banner: "Banner"}[p.kind]}</small></div>`).join("");
+  if (!plan) return;
+  const P = PLANS[plan], banner = P.kind === "banner";
+  $("selListing").style.display = P.kind === "listing" ? "" : "none"; document.querySelectorAll(".banner-f").forEach(x => x.style.display = banner ? "" : "none");
+  $("payInfo").innerHTML = payInstructions(withTax(P.amount));
+  $("payForm").querySelectorAll("select[name=method], input[name=txn_ref]").forEach(x => x.closest(".field").style.display = PAYMENT ? "" : "none");
+  $("payBtn").style.display = PAYMENT ? "" : "none";
 }
 $("payForm").onsubmit = async e => {
   e.preventDefault(); $("payErr").textContent = "";
   try {
     const b = Object.fromEntries(new FormData(e.target)); b.plan = plan;
     if (PLANS[plan].kind === "banner") { const s = SOCIETIES.find(x => x.n.toLowerCase() === $("bSoc").value.trim().toLowerCase()); if (!s) throw new Error("Choose the society from the list."); b.society_id = s.id }
-    await api("orders", {method: "POST", body: b}); e.target.reset(); toast("✔ Payment submitted for approval"); await loadOrders(); show("orders");
+    const r = await api("orders", {method: "POST", body: b}); e.target.reset(); toast("✔ Payment submitted — invoice " + r.invoice_no); await loadOrders(); show("orders");
   } catch (x) { $("payErr").textContent = x.message }
 };
+async function useCredit(id) {
+  try { const r = await api("listings", {method: "PATCH", body: {id, use_credit: true}}); toast(`★ Featured for 7 days — ${r.credits_left} credit(s) left`); await Promise.all([loadAds(), loadBilling()]); } catch (x) { toast(x.message) }
+}
 async function loadOrders() {
   const o = (await api("orders")).orders;
-  $("myOrders").innerHTML = o.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Plan</th><th>For</th><th>Amount</th><th>Txn ID</th><th>Status</th></tr></thead><tbody>${o.map(x => `<tr>
-    <td>${esc((PLANS[x.plan] || {}).label || x.plan)}<br><small style="color:var(--muted)">${fmtDate(x.created_at)}</small></td><td>${esc(x.listing_title || (socById(x.society_id) || {}).n || "")}</td>
-    <td><b>PKR ${(+x.amount).toLocaleString()}</b></td><td>${esc(x.method)}: ${esc(x.txn_ref)}</td><td>${statusChip(x.status)}${x.ends_at ? `<br><small>till ${fmtDate(x.ends_at)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>`
-    : `<div class="empty">No payments yet.</div>`;
+  $("myOrders").innerHTML = o.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Invoice</th><th>Item</th><th>For</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${o.map(x => `<tr>
+    <td><b>${esc(x.invoice_no || "#" + x.id)}</b><br><small style="color:var(--muted)">${fmtDate(x.created_at)}</small></td><td>${esc(x.plan_name || (PLANS[x.plan] || {}).label || x.plan)}</td><td>${esc(x.listing_title || (socById(x.society_id) || {}).n || (x.kind === "subscription" ? "Your account" : ""))}</td>
+    <td><b>PKR ${(+(x.total || x.amount)).toLocaleString()}</b><br><small>${esc(x.method)}: ${esc(x.txn_ref)}</small></td><td>${statusChip(x.status === "approved" ? "approved" : x.status)}${x.status === "approved" ? " <small>paid</small>" : x.status === "pending" ? " <small>awaiting check</small>" : ""}${x.ends_at ? `<br><small>till ${fmtDate(x.ends_at)}</small>` : ""}</td>
+    <td><a class="btn btn-sm btn-outline" href="invoice.html?id=${x.id}" target="_blank">View / print</a></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">No invoices yet.</div>`;
 }
 
 /* ---------- header & stats ---------- */
@@ -284,16 +318,17 @@ function head() {
   fillProfile();
 }
 function stats() {
-  const items = [["Ads", myAds.length], ["Live", myAds.filter(l => l.status === "active").length], ["Views", myAds.reduce((n, l) => n + l.views, 0)], ["New leads", leads.filter(d => d.status === "new").length], ["Leads total", leads.length]];
-  $("stats").innerHTML = items.map(([k, v]) => `<div><b>${v.toLocaleString()}</b><small>${k}</small></div>`).join("");
-  const st = [[!!ME.phone && !!ME.city, "Complete your profile", "profile"], [myAds.length > 0, "Post your first ad", "post"], [ME.verified || ME.role === "buyer", "Get verified", "profile"], [myAds.some(l => l.featured), "Feature an ad to reach more buyers", "promote"]];
+  const items = [["Plan", BILL ? BILL.name : "…"], ["Ads", myAds.length], ["Live", myAds.filter(l => l.status === "active").length], ["Views", myAds.reduce((n, l) => n + l.views, 0)], ["New leads", leads.filter(d => d.status === "new").length], ["Leads total", leads.length]];
+  $("stats").innerHTML = items.map(([k, v]) => `<div><b>${typeof v === "number" ? v.toLocaleString() : esc(v)}</b><small>${k}</small></div>`).join("");
+  const st = [[!!ME.phone && !!ME.city, "Complete your profile", "profile"], [myAds.length > 0, "Post your first ad", "post"], [ME.verified || ME.role === "buyer", "Get verified", "profile"], [myAds.some(l => l.featured), "Feature an ad to reach more buyers", "promote"], [BILL && BILL.plan_code !== "free", "Pick a package", "billing"]];
   $("steps").innerHTML = st.map(([done, t, p]) => `<a href="#" onclick="${p === "post" ? "resetForm();" : ""}show('${p}');return false" class="${done ? "done" : ""}">${done ? "✅" : "⬜"} ${t}</a>`).join("");
 }
 
 loadMe().then(async u => {
   if (!u) { location.href = "login.html?next=" + encodeURIComponent("dashboard.html" + location.hash); return; }
-  head(); resetForm(); renderPlans();
-  await Promise.all([loadAds(), loadOrders(), loadLeads()]);
+  head(); resetForm();
+  await loadPlans().catch(() => {}); renderPlans();
+  await Promise.all([loadBilling(), loadAds(), loadOrders(), loadLeads()]);
   const h = location.hash.slice(1); if ([...document.querySelectorAll(".side-nav a[data-p]")].some(a => a.dataset.p === h)) show(h);
 });
 </script>

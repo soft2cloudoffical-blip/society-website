@@ -25,6 +25,10 @@
     <a data-p="dup">🧬 Duplicates <span class="nbadge" id="nDup"></span></a>
     <a data-p="leads">📥 Leads &amp; Reports <span class="nbadge" id="nLeads"></span></a>
     <a data-p="pay">💳 Payments <span class="nbadge" id="nPay"></span></a>
+    <a data-p="revenue">📈 Revenue</a>
+    <a data-p="subs">💎 Subscriptions</a>
+    <a data-p="plans">🏷️ Packages &amp; Pricing</a>
+    <a data-p="settings">⚙️ Billing Settings <span class="nbadge" id="nSet"></span></a>
     <a data-p="audit">🧾 Audit Log</a>
     <a href="dashboard.html">👤 My account</a>
     <a id="logout">↩ Log out</a>
@@ -49,6 +53,34 @@
     <div class="tab-pane" id="p-dup"><div class="panel"><h3>Possible duplicate listings</h3><p class="src">Groups of live or pending ads that share the same title and price, or the same phone, society, size and price. Open them, keep the original and reject the copies.</p><div id="dups"></div></div></div>
     <div class="tab-pane" id="p-leads"><div class="panel"><h3><span>Leads &amp; reports</span><select id="leadScope" class="mini"><option value="desk">Desk inbox (projects, societies, price guides, reports, contact)</option><option value="all">All leads (incl. advertisers')</option></select></h3><div id="leads"></div></div></div>
     <div class="tab-pane" id="p-pay"><div class="panel"><h3>Payments (paid ads)</h3><div id="orders"></div></div></div>
+    <div class="tab-pane" id="p-revenue">
+      <div class="kpis" id="rkpis"></div>
+      <div class="dgrid"><div class="panel"><h3>Monthly revenue (last 12 months)</h3><div id="rmonths"></div></div><div class="panel"><h3>Revenue by package / product</h3><div id="rplans"></div></div></div>
+      <div class="panel"><h3>Export</h3><p class="src">Download every order with invoice number, amounts, tax, method and transaction ID — for your accountant.</p><a class="btn btn-outline" href="/api/admin?what=orders_csv">⬇ Download orders (CSV)</a></div>
+    </div>
+    <div class="tab-pane" id="p-subs"><div class="panel"><h3>Subscriptions</h3>
+      <form id="grantF" class="form-grid" style="padding:0;margin-bottom:14px"><div class="field"><label>Give a package — user ID</label><input name="user_id" type="number" required placeholder="From Users tab"></div><div class="field"><label>Package</label><select name="plan" id="grantPlan"></select></div><div class="field"><label>Days</label><input name="days" type="number" value="30" min="1"></div><div class="field" style="align-self:end"><button class="btn btn-outline">Give package</button></div></form>
+      <div id="subs"></div></div></div>
+    <div class="tab-pane" id="p-plans"><div class="panel"><h3>Packages &amp; pricing</h3><p class="src">Changes apply to new purchases right away. "Max live ads" empty = unlimited. Audience = which account types can buy it (buyer, agent, dealer, developer). One perk per line.</p><div id="plansEd"></div>
+      <details style="margin-top:14px"><summary><b>+ Add a new package / product</b></summary><div id="newPlan"></div></details></div></div>
+    <div class="tab-pane" id="p-settings"><div class="dgrid">
+      <div class="panel"><h3>Payment accounts</h3><p class="src">Buyers see these when they upgrade. Payments stay switched off until you enter at least one real account and tick “Accept payments”.</p>
+        <form id="payF" class="form-grid" style="padding:0;grid-template-columns:1fr 1fr">
+          <div class="field full"><label class="chk"><input type="checkbox" name="enabled"> Accept payments on the website</label></div>
+          <div class="field"><label>JazzCash number</label><input name="jc_number"></div><div class="field"><label>JazzCash account title</label><input name="jc_title"></div>
+          <div class="field"><label>Easypaisa number</label><input name="ep_number"></div><div class="field"><label>Easypaisa account title</label><input name="ep_title"></div>
+          <div class="field"><label>Bank name</label><input name="bk_bank"></div><div class="field"><label>Account title</label><input name="bk_title"></div>
+          <div class="field full"><label>IBAN</label><input name="bk_iban" placeholder="PK.."></div>
+          <div class="full"><button class="btn btn-primary">Save payment accounts</button></div></form></div>
+      <div class="panel"><h3>Business details on invoices</h3>
+        <form id="bizF" class="form-grid" style="padding:0;grid-template-columns:1fr 1fr">
+          <div class="field"><label>Business name</label><input name="name"></div><div class="field"><label>NTN (optional)</label><input name="ntn"></div>
+          <div class="field full"><label>Address</label><input name="address"></div>
+          <div class="field"><label>Email</label><input name="email"></div><div class="field"><label>Phone</label><input name="phone"></div>
+          <div class="field"><label>Invoice prefix</label><input name="invoice_prefix" maxlength="8"></div><div class="field"><label>Tax %</label><input name="tax_percent" type="number" min="0" max="50" step="0.5"></div>
+          <div class="field"><label>Tax label</label><input name="tax_label" placeholder="e.g. Sales tax on services"></div>
+          <div class="full"><button class="btn btn-primary">Save business details</button></div></form></div>
+    </div></div>
     <div class="tab-pane" id="p-audit"><div class="panel"><h3>Audit log</h3><div id="audit"></div></div></div>
   </div>
 </div></div>
@@ -157,13 +189,73 @@ async function setLead(id, b) { await api("leads", {method: "PATCH", body: {id, 
 loaders.pay = async () => {
   const o = (await api("orders?all=1")).orders; $("nPay").textContent = o.filter(x => x.status === "pending").length || "";
   $("orders").innerHTML = o.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>Plan</th><th>Dealer</th><th>For</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>${o.map(x => `<tr>
-    <td>${esc((PLANS[x.plan] || {}).label || x.plan)}<br><small>${fmtDate(x.created_at)}</small></td><td>${esc(x.name)}<br><small>${esc(x.phone)}<br>${esc(x.email)}</small></td>
-    <td>${x.listing_title ? `<a href="property.html?id=${x.listing_id}" target="_blank">${esc(x.listing_title)}</a>` : `<b>${esc(x.banner_title || "")}</b><br><small>${esc((socById(x.society_id) || {}).n || "")}</small>`}</td>
-    <td><b>PKR ${(+x.amount).toLocaleString()}</b><br><small>${esc(x.method)}: ${esc(x.txn_ref)}</small></td><td>${st(x.status)}${x.ends_at ? `<br><small>till ${fmtDate(x.ends_at)}</small>` : ""}</td>
-    <td style="white-space:nowrap">${x.status === "pending" ? `<button class="btn btn-primary btn-sm" onclick="setOrder(${x.id},'approved')">Payment received</button> <button class="btn btn-sm" ${red} onclick="setOrder(${x.id},'rejected')">Reject</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+    <td><b>${esc(x.invoice_no || "#" + x.id)}</b><br>${esc(x.plan_name || (PLANS[x.plan] || {}).label || x.plan)}<br><small>${fmtDate(x.created_at)}</small></td><td>${esc(x.name)}<br><small>${esc(x.phone)}<br>${esc(x.email)}</small></td>
+    <td>${x.listing_title ? `<a href="property.html?id=${x.listing_id}" target="_blank">${esc(x.listing_title)}</a>` : x.kind === "subscription" ? "Account package" : `<b>${esc(x.banner_title || "")}</b><br><small>${esc((socById(x.society_id) || {}).n || "")}</small>`}</td>
+    <td><b>PKR ${(+(x.total || x.amount)).toLocaleString()}</b><br><small>${esc(x.method)}: ${esc(x.txn_ref)}</small></td><td>${st(x.status)}${x.ends_at ? `<br><small>till ${fmtDate(x.ends_at)}</small>` : ""}</td>
+    <td style="white-space:nowrap">${x.status === "pending" ? `<button class="btn btn-primary btn-sm" onclick="setOrder(${x.id},'approved')">Payment received</button> <button class="btn btn-sm" ${red} onclick="setOrder(${x.id},'rejected')">Reject</button>` : ""} <a class="btn btn-sm btn-outline" href="invoice.html?id=${x.id}" target="_blank">Invoice</a></td></tr>`).join("")}</tbody></table></div>`
     : `<div class="empty">No payments yet.</div>`;
 };
-async function setOrder(id, status) { if (status === "approved" && !confirm("Have you checked this payment arrived in your account?")) return; await api("orders", {method: "PATCH", body: {id, status}}); toast("Updated"); loaders.pay(); }
+async function setOrder(id, status) {
+  let notes; if (status === "approved" && !confirm("Have you checked this payment arrived in your account?")) return;
+  if (status === "rejected") { notes = prompt("Reason for rejecting (shown on the invoice):", "Payment not received"); if (notes === null) return; }
+  try { await api("orders", {method: "PATCH", body: {id, status, notes}}); toast("Updated"); } catch (x) { toast(x.message); } loaders.pay();
+}
+
+/* ---------- revenue ---------- */
+loaders.revenue = async () => {
+  const r = await api("admin?what=revenue"), tot = r.byPlan.reduce((n, x) => n + x.total, 0);
+  $("rkpis").innerHTML = [["Monthly recurring (MRR)", "PKR " + r.mrr.mrr.toLocaleString()], ["Active paid packages", r.mrr.n], ["Total collected", "PKR " + tot.toLocaleString()], ["Awaiting check", r.outstanding.n + " · PKR " + r.outstanding.total.toLocaleString()]].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${typeof v === "number" ? v.toLocaleString() : v}</b></div>`).join("");
+  const M = {}; r.months.forEach(x => { M[x.m] = M[x.m] || {m: x.m, total: 0}; M[x.m].total += x.total; M[x.m][x.kind] = x.total; });
+  const rows = []; for (let i = 11; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const k = d.toISOString().slice(0, 7); rows.push(M[k] || {m: k, total: 0}); }
+  $("rmonths").innerHTML = bars(rows, x => x.m, x => x.total);
+  $("rplans").innerHTML = bars(r.byPlan, x => x.name, x => x.total);
+};
+/* ---------- subscriptions ---------- */
+loaders.subs = async () => {
+  await loadPlans().catch(() => {});
+  $("grantPlan").innerHTML = PLAN_LIST.filter(p => p.kind === "subscription" && p.code !== "free").map(p => `<option value="${p.code}">${esc(p.name)}</option>`).join("");
+  const S = (await api("admin?what=subscriptions")).subs;
+  $("subs").innerHTML = S.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>User</th><th>Package</th><th>Period</th><th>Credits</th><th>Status</th><th></th></tr></thead><tbody>${S.map(s => `<tr>
+    <td><b>${esc(s.agency || s.name)}</b><br><small>${esc(s.email)} · ${esc(s.role)} · #${s.user_id}</small></td><td>${esc(s.plan_name)}</td><td><small>${fmtDate(s.starts_at)} – ${fmtDate(s.ends_at)}</small></td><td>${s.credits_left}</td>
+    <td>${st(s.current ? "active" : (s.status === "active" ? "expired" : s.status))}</td>
+    <td style="white-space:nowrap"><button class="btn btn-sm btn-outline" onclick="subUpd(${s.id},{extend_days:+prompt('Extend by how many days?','30')||0})">Extend</button> <button class="btn btn-sm btn-outline" onclick="subUpd(${s.id},{add_credits:+prompt('Add how many featured credits? (negative to remove)','1')||0})">Credits</button> ${s.current ? `<button class="btn btn-sm" ${red} onclick="if(confirm('Cancel this package now?'))subUpd(${s.id},{cancel:true})">Cancel</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No paid packages yet.</div>`;
+};
+async function subUpd(id, b) { try { await api("admin?what=subscription", {method: "PATCH", body: {id, ...b}}); toast("Updated"); } catch (x) { toast(x.message) } loaders.subs(); }
+$("grantF").onsubmit = async e => { e.preventDefault(); try { await api("admin?what=subscription", {method: "PATCH", body: {grant: true, ...Object.fromEntries(new FormData(e.target))}}); toast("Package given"); loaders.subs(); } catch (x) { toast(x.message) } };
+/* ---------- packages ---------- */
+const planForm = (p, isNew) => `<form class="plan-ed" onsubmit="savePlan(event, ${isNew})"><div class="form-grid" style="padding:0">
+  <div class="field"><label>Code</label><input name="code" value="${esc(p.code || "")}" ${isNew ? "" : "readonly"} required></div>
+  <div class="field"><label>Type</label><select name="kind">${["subscription", "boost", "banner"].map(k => `<option ${k === p.kind ? "selected" : ""}>${k}</option>`).join("")}</select></div>
+  <div class="field"><label>Name</label><input name="name" value="${esc(p.name || "")}" required></div>
+  <div class="field"><label>Price (PKR)</label><input name="price" type="number" min="0" value="${p.price || 0}"></div>
+  <div class="field"><label>Period (days)</label><input name="period_days" type="number" min="1" value="${p.period_days || 30}"></div>
+  <div class="field"><label>Max live ads</label><input name="max_ads" type="number" min="0" value="${p.max_ads == null ? "" : p.max_ads}"></div>
+  <div class="field"><label>Featured credits</label><input name="featured_credits" type="number" min="0" value="${p.featured_credits || 0}"></div>
+  <div class="field"><label>Audience</label><input name="audience" value="${esc((p.audience || []).join(", "))}"></div>
+  <div class="field"><label>Sort</label><input name="sort" type="number" value="${p.sort || 0}"></div>
+  <div class="field"><label class="chk"><input type="checkbox" name="active" ${p.active !== false ? "checked" : ""}> Active</label></div>
+  <div class="field full"><label>Short description</label><input name="description" value="${esc(p.description || "")}"></div>
+  <div class="field full"><label>Perks (one per line)</label><textarea name="perks" rows="3">${esc((p.perks || []).join("\n"))}</textarea></div>
+  <div class="full"><button class="btn btn-primary btn-sm">${isNew ? "Create" : "Save " + esc(p.name)}</button></div></div></form>`;
+loaders.plans = async () => {
+  const P = (await api("admin?what=plans")).plans;
+  $("plansEd").innerHTML = P.map(p => `<details class="plan-row"><summary><b>${esc(p.name)}</b> <span class="st">${esc(p.kind)}</span> PKR ${p.price.toLocaleString()} / ${p.period_days} days ${p.active ? "" : '<span class="st rejected">inactive</span>'}</summary>${planForm(p, false)}</details>`).join("");
+  $("newPlan").innerHTML = planForm({kind: "subscription", audience: ["agent", "dealer"], period_days: 30}, true);
+};
+async function savePlan(e, isNew) { e.preventDefault(); const b = Object.fromEntries(new FormData(e.target)); b.active = !!e.target.active.checked; try { await api("admin?what=plan", {method: isNew ? "POST" : "PATCH", body: b}); toast("Saved"); loaders.plans(); } catch (x) { toast(x.message) } }
+/* ---------- settings ---------- */
+loaders.settings = async () => {
+  const s = await api("admin?what=settings"), p = s.payment || {}, b = s.business || {}, f = $("payF");
+  f.enabled.checked = !!p.enabled; f.jc_number.value = (p.jazzcash || {}).number || ""; f.jc_title.value = (p.jazzcash || {}).title || ""; f.ep_number.value = (p.easypaisa || {}).number || ""; f.ep_title.value = (p.easypaisa || {}).title || "";
+  f.bk_bank.value = (p.bank || {}).bank || ""; f.bk_title.value = (p.bank || {}).title || ""; f.bk_iban.value = (p.bank || {}).iban || "";
+  Object.entries(b).forEach(([k, v]) => { if ($("bizF")[k]) $("bizF")[k].value = v; });
+  $("nSet").textContent = p.enabled ? "" : "!";
+};
+$("payF").onsubmit = async e => { e.preventDefault(); const f = e.target;
+  const v = {enabled: f.enabled.checked, jazzcash: {number: f.jc_number.value, title: f.jc_title.value}, easypaisa: {number: f.ep_number.value, title: f.ep_title.value}, bank: {bank: f.bk_bank.value, title: f.bk_title.value, iban: f.bk_iban.value}};
+  if (v.enabled && !v.jazzcash.number && !v.easypaisa.number && !v.bank.iban) return toast("Enter at least one account first");
+  await api("admin?what=settings", {method: "PATCH", body: {key: "payment", value: v}}); toast("Saved"); loaders.settings(); };
+$("bizF").onsubmit = async e => { e.preventDefault(); await api("admin?what=settings", {method: "PATCH", body: {key: "business", value: Object.fromEntries(new FormData(e.target))}}); toast("Saved"); };
 
 /* ---------- audit ---------- */
 loaders.audit = async () => {
@@ -176,7 +268,7 @@ loadMe().then(u => {
   if (!u) { location.href = "login.html?next=admin.html"; return; }
   if (u.role !== "admin") { location.href = "dashboard.html"; return; }
   $("hello").textContent = "Welcome, " + u.name;
-  loaders.ov(); counts();
+  loadPlans().catch(() => {}).then(() => loaders.ov()); counts(); loaders.settings().catch(() => {});
   const h = location.hash.slice(1); if (loaders[h]) show(h);
 });
 </script>

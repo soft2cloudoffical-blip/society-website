@@ -1,15 +1,25 @@
-/* ============ PORTAL SETTINGS – edit payment details & prices here ============ */
-const PAYMENT = {
-  jazzcash: { title: "Globeazi", number: "0300 1234567" },
-  easypaisa: { title: "Globeazi", number: "0300 1234567" },
-  bank: { bank: "Meezan Bank", title: "Globeazi", iban: "PK00 MEZN 0000 0000 0000 0000" }
-};
-// Must match PLANS in api/_lib.js
-const PLANS = {
-  featured_7: { label: "Featured Ad – 7 days", amount: 1500, kind: "listing", desc: "Your ad shows at the top of listings and its society page with a gold ★ Featured badge for 7 days." },
-  featured_30: { label: "Featured Ad – 30 days", amount: 4000, kind: "listing", desc: "Top placement and gold badge for a full month. Best value for active dealers." },
-  banner_30: { label: "Society Banner – 30 days", amount: 15000, kind: "banner", desc: "A sponsored banner on a society's page and the home page — for developers, society offices and agencies." }
-};
+/* ============ Plans & payment accounts come from the server (set in the admin panel) ============ */
+const PLANS = {};          // code → {label, amount, kind, desc, ...}
+let PAYMENT = null;        // null until the admin sets real accounts
+let PLAN_LIST = [], TAX = {percent: 0, label: "Tax"};
+let _plansP = null;
+function loadPlans() {
+  if (!_plansP) _plansP = api("orders?plans=1").then(d => {
+    PLAN_LIST = d.plans; PAYMENT = d.payment; TAX = {percent: d.tax_percent || 0, label: d.tax_label || "Tax"};
+    d.plans.forEach(x => PLANS[x.code] = {...x, label: x.name, amount: x.price, kind: x.kind === "boost" ? "listing" : x.kind, desc: x.description || ""});
+    return d;
+  }).catch(e => { _plansP = null; throw e; });
+  return _plansP;
+}
+const withTax = n => n + Math.round(n * (TAX.percent || 0) / 100);
+function payInstructions(amount) {
+  if (!PAYMENT) return `<b>Online payment is not open yet.</b> Please <a href="contact.html">contact us</a> to upgrade — our team will activate your package.`;
+  const rows = [];
+  if (PAYMENT.jazzcash && PAYMENT.jazzcash.number) rows.push(`📱 JazzCash: <b>${esc(PAYMENT.jazzcash.number)}</b>${PAYMENT.jazzcash.title ? ` (${esc(PAYMENT.jazzcash.title)})` : ""}`);
+  if (PAYMENT.easypaisa && PAYMENT.easypaisa.number) rows.push(`📱 Easypaisa: <b>${esc(PAYMENT.easypaisa.number)}</b>${PAYMENT.easypaisa.title ? ` (${esc(PAYMENT.easypaisa.title)})` : ""}`);
+  if (PAYMENT.bank && PAYMENT.bank.iban) rows.push(`🏦 ${esc(PAYMENT.bank.bank || "Bank")}: <b>${esc(PAYMENT.bank.iban)}</b>${PAYMENT.bank.title ? ` (${esc(PAYMENT.bank.title)})` : ""}`);
+  return `<b>Step 1:</b> Send <b>PKR ${amount.toLocaleString()}</b>${TAX.percent ? ` (incl. ${TAX.percent}% ${esc(TAX.label)})` : ""} to any of these accounts:<br>${rows.join("<br>")}<br><b>Step 2:</b> Enter the transaction ID below. We confirm the payment and activate it — usually within a few hours.`;
+}
 /* ============================================================================ */
 
 async function api(path, opts = {}) {
