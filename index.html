@@ -46,15 +46,15 @@
 <div class="wrap"><div class="areas" id="areas"></div></div>
 
 <section style="padding-bottom:20px"><div class="wrap">
-  <div class="sec-head"><div><div class="kicker">Interactive map</div><h2>All Lahore societies on one map</h2></div><a class="btn btn-outline" href="map.html">Open full map →</a></div>
+  <div class="sec-head"><div><div class="kicker">Interactive map</div><h2>Pakistan &amp; world developments on one map</h2></div><a class="btn btn-outline" href="explore.html">Open world map →</a></div>
   <div class="home-globe" id="homeGlobe"><div class="stars"></div><div id="hmap" style="position:absolute;inset:0"></div>
     <a class="btn btn-primary btn-sm full-btn" href="map.html">⛶ Full screen map</a>
     <div class="globe-cta home" id="hcta">
       <div class="gc-pill"><span class="live-dot"></span> Live interactive map</div>
-      <h2>Lahore's <em>403 LDA-approved</em> societies on one map</h2>
-      <p>Fly from the globe straight into Lahore. See every society's location, LDA status, plot rates and block-wise prices.</p>
-      <div class="gc-stats"><div><b>403</b><span>Societies</span></div><div><b>329</b><span>Site plans</span></div><div><b>9</b><span>Areas</span></div><div><b>7</b><span>Block rates</span></div></div>
-      <div class="gc-btns"><button class="btn btn-gold" id="hyes">✔ Yes, show me Lahore</button><a class="btn btn-ghost" href="map.html">Full map ↗</a></div>
+      <h2>Every society &amp; development, <em>from Lahore to the world</em></h2>
+      <p>Gold dots are Pakistan's officially listed societies, blue dots are developments worldwide. Fly into Lahore to see each LDA society with its status, naksha, plot rates and block-wise prices.</p>
+      <div class="gc-stats"><div><b id="gsPk">721</b><span>Pakistan societies</span></div><div><b id="gsW">1,899</b><span>Worldwide</span></div><div><b id="gsC">100+</b><span>Countries</span></div><div><b>329</b><span>Site plans</span></div></div>
+      <div class="gc-btns"><button class="btn btn-gold" id="hyes">✔ Show me Lahore</button><a class="btn btn-ghost" href="explore.html">World map ↗</a><a class="btn btn-ghost" href="map.html">Lahore map ↗</a></div>
     </div>
   </div>
 </div></section>
@@ -207,7 +207,8 @@ function renderList() {
 window.onNewListing = l => { lp = {purpose: l.purpose, type: "", sort: "new"}; syncChips(); renderList(); $("listings").scrollIntoView({behavior: "smooth"}) };
 renderList();
 if (window.maplibregl) {
-  const hm = primeMap("hmap", {padLeft: 520, onExpand: () => { $("homeGlobe").classList.add("big"); $("hcta").classList.add("gone"); }});
+  const AP = allProjects(); $("gsPk").textContent = AP.filter(p => p.cc === "PK").length.toLocaleString(); $("gsW").textContent = AP.length.toLocaleString(); $("gsC").textContent = new Set(AP.map(p => p.cc)).size;
+  const hm = primeMap("hmap", {padLeft: 520, night: true, world: true, onExpand: () => { $("homeGlobe").classList.add("big"); $("hcta").classList.add("gone"); }});
   $("hyes").onclick = () => hm.reveal();
   window.primeMapOpen = id => location.href = "map.html?id=" + id;
 }

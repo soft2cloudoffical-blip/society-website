@@ -16,8 +16,8 @@ function socPopup(s) {
     <div class="mp-btns"><a class="btn btn-primary btn-sm" href="society.html?id=${s.id}">Details</a><button class="btn btn-outline btn-sm" onclick="window.primeMapOpen && primeMapOpen(${s.id})">Rates & blocks</button>
     <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.g[0]},${s.g[1]}">Directions</a></div></div>`;
 }
-function primeMap(el, {intro = true, onExpand, start = null, padLeft = 0} = {}) {
-  const map = new maplibregl.Map({container: el, style: "https://tiles.openfreemap.org/styles/liberty", center: start ? LAHORE : [40, 22], zoom: start ? 10 : 1.4, attributionControl: {compact: true}});
+function primeMap(el, {intro = true, onExpand, start = null, padLeft = 0, night = false, world = false} = {}) {
+  const map = new maplibregl.Map({container: el, style: "https://tiles.openfreemap.org/styles/" + (night ? "fiord" : "liberty"), center: start ? LAHORE : [40, 22], zoom: start ? 10 : 1.4, attributionControl: {compact: true}});
   map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), "top-right");
   map.addControl(new maplibregl.GeolocateControl({positionOptions: {enableHighAccuracy: true}}), "top-right");
   let spinning = intro && !start, shown = false;
@@ -40,13 +40,20 @@ function primeMap(el, {intro = true, onExpand, start = null, padLeft = 0} = {}) 
       paint: {"circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 5, 14, 10], "circle-color": ["match", ["get", "fin"], 1, "#16407a", 2, "#2563eb", "#16a34a"],
         "circle-opacity": ["match", ["get", "prec"], 1, 1, 0.55], "circle-stroke-width": ["case", ["==", ["get", "rate"], 1], 3, 1.5], "circle-stroke-color": ["case", ["==", ["get", "rate"], 1], "#ffd77a", "#ffffff"]}});
     map.addLayer({id: "pin-label", type: "symbol", source: "socs", filter: ["!", ["has", "point_count"]], minzoom: 12.5, layout: {visibility: "none", "text-field": ["get", "n"], "text-size": 11.5, "text-offset": [0, 1.3], "text-anchor": "top", "text-font": ["Noto Sans Regular"], "text-max-width": 10},
-      paint: {"text-color": "#0f1b2d", "text-halo-color": "#fff", "text-halo-width": 1.6}});
+      paint: {"text-color": night ? "#fff" : "#0f1b2d", "text-halo-color": night ? "#0b1a33" : "#fff", "text-halo-width": 1.6}});
     map.on("click", "clusters", e => { const f = e.features[0]; map.getSource("socs").getClusterExpansionZoom(f.properties.cluster_id).then(z => map.easeTo({center: f.geometry.coordinates, zoom: z + 0.3})); });
     map.on("click", "pins", e => { const s = socById(e.features[0].properties.id); new maplibregl.Popup({offset: 10, maxWidth: "300px"}).setLngLat(e.features[0].geometry.coordinates).setHTML(socPopup(s)).addTo(map); });
     ["clusters", "pins"].forEach(l => { map.on("mouseenter", l, () => map.getCanvas().style.cursor = "pointer"); map.on("mouseleave", l, () => map.getCanvas().style.cursor = ""); });
+    if (world && typeof allProjects === "function") {
+      const fs = allProjects().filter(p => p.g && p.g[0]).map(p => ({type: "Feature", properties: {pk: p.cc === "PK" ? 1 : 0}, geometry: {type: "Point", coordinates: [p.g[1], p.g[0]]}}));
+      map.addSource("world", {type: "geojson", data: {type: "FeatureCollection", features: fs}});
+      map.addLayer({id: "world-glow", type: "circle", source: "world", maxzoom: 7, paint: {"circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 5, 6, 10], "circle-color": ["case", ["==", ["get", "pk"], 1], "#ffd77a", "#7fb2ff"], "circle-opacity": 0.22, "circle-blur": 1}});
+      map.addLayer({id: "world-dot", type: "circle", source: "world", maxzoom: 7, paint: {"circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 1.8, 6, 4], "circle-color": ["case", ["==", ["get", "pk"], 1], "#ffd77a", "#a9cbff"]}});
+    }
+    if (night) map.getStyle().layers.filter(l => l.type === "symbol" && /place|country/.test(l.id)).forEach(l => { try { map.setPaintProperty(l.id, "text-color", "#dfe8f7"); map.setPaintProperty(l.id, "text-halo-color", "#0b1a33"); } catch (e) {} });
     if (start) reveal(false);
   });
-  function spin() { if (!spinning) return; const c = map.getCenter(); c.lng += 0.22; map.easeTo({center: c, duration: 60, easing: t => t}); }
+  function spin() { if (!spinning) return; const c = map.getCenter(); c.lng += 0.22; c.lat = 26; map.easeTo({center: c, duration: 60, easing: t => t}); }
   map.on("moveend", () => spinning && spin());
   map.on("load", () => spinning && spin());
   ["mousedown", "touchstart", "wheel"].forEach(ev => map.on(ev, () => { if (!shown) spinning = false; }));
@@ -59,6 +66,7 @@ function primeMap(el, {intro = true, onExpand, start = null, padLeft = 0} = {}) 
     if (fly) map.flyTo({center: LAHORE, zoom: 10.3, speed: 0.55, curve: 1.6, essential: true, padding: {left: 0, top: 0, right: 0, bottom: 0}});
     setTimeout(() => pulse.classList.add("small"), 1500);
     map.once("moveend", () => setPins(true)); if (!fly) setPins(true);
+    ["world-glow", "world-dot"].forEach(l => map.getLayer(l) && map.setLayoutProperty(l, "visibility", "none"));
   }
   return {map, reveal, setPins,
     satellite(on) { map.setLayoutProperty("sat", "visibility", on ? "visible" : "none"); },
