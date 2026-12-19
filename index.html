@@ -150,18 +150,19 @@
 <script src="portal.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
 <script src="primemap.js"></script>
-<script src="data/directory.js"></script>
-<script src="data/directory-world.js"></script>
+<script src="data/home.js"></script>
 <script src="global.js"></script>
 <script src="data/classifieds.js"></script>
 <script src="cl.js"></script>
 <script>
+/* the full directory (2 MB) loads after the page has drawn; the summary above covers the first view */
+const loadDir = (() => { let p; return () => p || (p = Promise.all(["data/directory.js", "data/directory-world.js"].map(src => new Promise(ok => { const s = document.createElement("script"); s.src = src; s.async = false; s.onload = s.onerror = ok; document.body.appendChild(s); })))); })();
+const HS = window.HOME_SUMMARY || {total: 0, pk: 0, countries: 0, byCC: {}, projects: []};
 layout("Home");
 globalSearch($("gsearch")); catTiles($("gcats"));
 (function hcl() { const go = () => { $("hcltiles").innerHTML = clTiles(); const A = CL_REAL.length ? CL_REAL : CL_EXAMPLES; $("hclgrid").innerHTML = A.slice(0, 8).map(clCard).join(""); }; go(); clLoadReal().then(r => r.length && go()); })();
 liveHero($("ghero"), $("gimg"), $("gglobe"), $("gsearch"));
 (function () {
-  const P = allProjects();
   const pick = []; const want = [l => l.type === "House" && l.purpose !== "rent", l => l.type === "Flat" && l.purpose === "rent", l => l.type === "House" && l.purpose !== "rent" && l.marla <= 12, l => l.type === "Flat" && l.highrise && l.purpose !== "rent"];
   const pool = LISTINGS.filter(l => l.gallery && l.gallery.length > 1).sort((a, b) => b.price - a.price);
   want.forEach(f => { const l = pool.find(x => f(x) && !pick.includes(x) && !pick.some(p => p.img === x.img)); if (l) pick.push(l); });
@@ -178,7 +179,7 @@ liveHero($("ghero"), $("gimg"), $("gglobe"), $("gsearch"));
     const si = {globe: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>', home: '<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 7.5-1.3 1.5L18 10.6V20h-4.5v-5.5h-3V20H6v-9.4L4.3 12 3 10.5z"/></svg>', city: '<svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M3 21V9l5-3v15zm6 0V4l6 3v14zm7 0v-9l5 2v7z" opacity=".9"/></svg>', shield: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>', inv: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V12M9 20V8M14 20v-5M19 20V5"/><path d="M3 9l6-4 5 5 6-6"/></svg>'};
     $("gstats").innerHTML = `
       <div class="gs-in"><div><span class="gi">${si.globe}</span><p><b>${(C || []).length}</b><span>Countries</span></p></div>
-      <div><span class="gi">${si.home}</span><p><b>${P.length.toLocaleString()}</b><span>Societies &amp; Projects</span></p></div>
+      <div><span class="gi">${si.home}</span><p><b>${HS.total.toLocaleString()}</b><span>Societies &amp; Projects</span></p></div>
       <div><span class="gi">${si.city}</span><p><b>${Math.floor(nCities / 1000)}K+</b><span>Cities</span></p></div>
       <div><span class="gi">${si.shield}</span><p><b>13</b><span>Official Sources</span></p></div></div>
       <div class="ginvest"><span class="gi">${si.inv}</span><p><b>Invest in Global Real Estate</b><span>Explore development projects worldwide.</span></p><a href="category.html?c=investment">Explore Now →</a></div>`;
@@ -186,10 +187,9 @@ liveHero($("ghero"), $("gimg"), $("gglobe"), $("gsearch"));
 })();
 
 (function () {
-  const P = allProjects(); const by = {}; P.forEach(p => by[p.cc] = (by[p.cc] || 0) + 1);
+  const by = HS.byCC;
   geo("countries.json").then(C => { $("gcountries").innerHTML = POPULAR_CC.slice(0, 12).map(cc => (C || []).find(c => c.i2 === cc)).filter(Boolean).map(c => `<a class="ccard" href="country.html?c=${c.i2}"><span class="fl">${c.f}</span><span><b>${esc(c.n)}</b><small>${esc(c.cap || "")} · ${c.cur}</small></span>${by[c.i2] ? `<span class="cnt">${by[c.i2]}</span>` : ""}</a>`).join(""); });
-  const seenC = new Set(), show = P.filter(p => p.img && !seenC.has(p.cc) && seenC.add(p.cc));
-  $("gprojects").innerHTML = show.slice(0, 8).map(projectCard).join("");
+  $("gprojects").innerHTML = HS.projects.map(projectCard).join("");
 })();
 
 let tab = "soc", lp = {purpose: "buy", type: "", sort: "new"}, shown = 12;
@@ -221,12 +221,15 @@ function renderList() {
 }
 window.onNewListing = l => { lp = {purpose: l.purpose, type: "", sort: "new"}; syncChips(); renderList(); $("listings").scrollIntoView({behavior: "smooth"}) };
 renderList();
-if (window.maplibregl) {
-  const AP = allProjects(); $("gsPk").textContent = AP.filter(p => p.cc === "PK").length.toLocaleString(); $("gsW").textContent = AP.length.toLocaleString(); $("gsC").textContent = new Set(AP.map(p => p.cc)).size;
+$("gsPk").textContent = HS.pk.toLocaleString(); $("gsW").textContent = HS.total.toLocaleString(); $("gsC").textContent = HS.countries;
+const startDir = () => loadDir().then(() => {
+  if (!window.maplibregl) return;
   const hm = primeMap("hmap", {padLeft: 520, night: true, world: true, onExpand: () => { $("homeGlobe").classList.add("big"); $("hcta").classList.add("gone"); }});
   $("hyes").onclick = () => hm.reveal();
   window.primeMapOpen = id => location.href = "map.html?id=" + id;
-}
+});
+if (document.readyState === "complete") setTimeout(startDir, 50); else window.addEventListener("load", () => setTimeout(startDir, 50));
+$("gsearch") && $("gsearch").addEventListener("focusin", () => loadDir(), {once: true});
 fetchPortalListings("limit=120").then(r => { if (r.length) { LISTINGS.unshift(...r); renderList(); } });
 api("orders?banners=1").then(d => { $("banners").innerHTML = d.banners.slice(0, 3).map(bannerHTML).join("") }).catch(() => {});
 

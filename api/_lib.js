@@ -63,6 +63,38 @@ const ROLES = { buyer: "Buyer / owner", agent: "Agent", dealer: "Dealer / agency
 async function audit(actor, action, target, meta) {
   try { await sql.query(`INSERT INTO audit_log (actor_id, actor_name, action, target, meta) VALUES ($1,$2,$3,$4,$5)`, [actor ? actor.id : null, actor ? actor.name : "system", action, target ? String(target) : null, meta ? JSON.stringify(meta) : null]); } catch (e) { console.error("audit", e); }
 }
+// ---------- push notifications (web push) ----------
+// Keys come from VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY if set, else the server makes a pair once and keeps it in settings('push').
+let _pushKeys = null;
+async function pushKeys() {
+  if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) return { publicKey: process.env.VAPID_PUBLIC_KEY, privateKey: process.env.VAPID_PRIVATE_KEY };
+  if (_pushKeys) return _pushKeys;
+  let wp; try { wp = require("web-push"); } catch (e) { return null; }
+  let r = await sql.query(`SELECT value FROM settings WHERE key = 'push'`);
+  if (!r.length || !r[0].value || !r[0].value.publicKey) {
+    const k = wp.generateVAPIDKeys();
+    await sql.query(`INSERT INTO settings (key, value) VALUES ('push', $1) ON CONFLICT (key) DO NOTHING`, [JSON.stringify(k)]);
+    r = await sql.query(`SELECT value FROM settings WHERE key = 'push'`);
+  }
+  const v = r[0] && r[0].value; return (_pushKeys = v && v.publicKey && v.privateKey ? { publicKey: v.publicKey, privateKey: v.privateKey } : null);
+}
+const pushReady = async () => !!(await pushKeys());
+async function notifyUser(userId, msg) {
+  if (!userId) return 0;
+  const k = await pushKeys(); if (!k) return 0;
+  const wp = require("web-push");
+  wp.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:info@globeazi.com", k.publicKey, k.privateKey);
+  const subs = await sql.query(`SELECT id, endpoint, p256dh, auth FROM push_subs WHERE user_id = $1 ORDER BY id DESC LIMIT 10`, [userId]);
+  const data = JSON.stringify({ title: String(msg.title || "Globeazi").slice(0, 80), body: String(msg.body || "").slice(0, 180), url: String(msg.url || "/dashboard.html#leads").slice(0, 200) });
+  let sent = 0;
+  await Promise.all(subs.map(async s => {
+    try {
+      await wp.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, data, { TTL: 86400, timeout: 4000 });
+      sent++; await sql.query(`UPDATE push_subs SET last_ok = now() WHERE id = $1`, [s.id]);
+    } catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await sql.query(`DELETE FROM push_subs WHERE id = $1`, [s.id]); }
+  }));
+  return sent;
+}
 // ---------- billing helpers ----------
 async function getSetting(key) { const r = await sql.query(`SELECT value FROM settings WHERE key = $1`, [key]); return r.length ? r[0].value : {}; }
 async function getPlan(code) { const r = await sql.query(`SELECT * FROM plans WHERE code = $1`, [code]); return r[0] || null; }
@@ -76,4 +108,4 @@ async function billingOf(u) {
 }
 const ipOf = req => String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || null;
 
-module.exports = { sql, PLANS, ADMINS, ROLES, sign, hashPass, checkPass, currentUser, setToken, body, send, clean, isAdmin, audit, ipOf, getSetting, getPlan, billingOf };
+module.exports = { pushKeys, pushReady, notifyUser, sql, PLANS, ADMINS, ROLES, sign, hashPass, checkPass, currentUser, setToken, body, send, clean, isAdmin, audit, ipOf, getSetting, getPlan, billingOf };

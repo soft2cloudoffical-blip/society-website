@@ -28,6 +28,20 @@ module.exports = async (req, res) => {
     const u = await currentUser(req);
     const p = req.query;
 
+    if (req.method === "GET" && req.query.sitemap) {  // sitemap of everything users have posted (served as /sitemap-live.xml)
+      const S = "https://globeazi.vercel.app", d = t => new Date(t || Date.now()).toISOString().slice(0, 10);
+      const [L, C, P, U] = await Promise.all([
+        q(`SELECT id, COALESCE(updated_at, created_at) AS t FROM listings WHERE status = 'active' ORDER BY id DESC LIMIT 20000`),
+        q(`SELECT id, created_at AS t FROM classifieds WHERE status = 'active' AND expires_at > now() ORDER BY id DESC LIMIT 10000`),
+        q(`SELECT id, COALESCE(updated_at, created_at) AS t FROM dev_projects WHERE status = 'active' ORDER BY id DESC LIMIT 5000`),
+        q(`SELECT u.id, max(l.created_at) AS t FROM users u JOIN listings l ON l.user_id = u.id AND l.status = 'active' WHERE u.role <> 'buyer' AND u.status <> 'blocked' GROUP BY u.id LIMIT 5000`)]);
+      const url = (path, t, f) => `<url><loc>${S}/${path}</loc><lastmod>${d(t)}</lastmod><changefreq>${f}</changefreq></url>`;
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+        [...L.map(r => url(`property.html?id=${r.id}`, r.t, "weekly")), ...C.map(r => url(`ad.html?id=c${r.id}`, r.t, "weekly")),
+         ...P.map(r => url(`devproject.html?id=${r.id}`, r.t, "weekly")), ...U.map(r => url(`agent.html?id=${r.id}`, r.t, "weekly"))].join("\n") + `\n</urlset>\n`;
+      res.setHeader("Content-Type", "application/xml; charset=utf-8"); res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+      res.statusCode = 200; return res.end(xml);
+    }
     if (req.method === "GET") {
       if (p.id) {
         const r = await q(`${SELECT} WHERE l.id = $1`, [+p.id]);

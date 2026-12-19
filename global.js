@@ -272,6 +272,8 @@ function slerpArc(a, b, n = 64) {
   return out;
 }
 function heroData() {
+  // the homepage loads a small precomputed summary first and the full directory later
+  if (typeof DIRECTORY === "undefined" && window.HOME_SUMMARY) return HOME_SUMMARY.hero;
   const HUB = [74.3436, 31.5497]; const by = {};
   allProjects().forEach(p => { if (!p.g || p.city === "Lahore") return; const k = p.cc + "|" + p.city; (by[k] ||= {cc: p.cc, city: p.city, n: 0, pts: []}); by[k].n++; by[k].pts.push([p.g[1], p.g[0]]); });
   const best = {}; Object.values(by).forEach(c => { if (!best[c.cc] || c.n > best[c.cc].n) best[c.cc] = c; });

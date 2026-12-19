@@ -135,13 +135,13 @@ loaders.ov = async () => {
 /* ---------- users ---------- */
 let uTimer;
 loaders.users = async () => {
-  const U = (await api("admin?what=users&q=" + encodeURIComponent($("uq").value.trim()))).users;
+  const U = (await api("admin?what=users&q=" + encodeURIComponent($("uq").value.trim()))).users; window.USERS = U;
   $("users").innerHTML = U.length ? `<div class="tbl-wrap"><table class="rtable"><thead><tr><th>User</th><th>Type</th><th>Activity</th><th>Status</th><th></th></tr></thead><tbody>${U.map(x => `<tr>
     <td><b>${esc(x.name)}</b>${x.verified ? ' <span class="vbadge">✔</span>' : ""}<br><small>${esc(x.email)}<br>${esc(x.phone || "")}${x.agency ? " · " + esc(x.agency) : ""}${x.city ? " · " + esc(x.city) : ""}</small></td>
     <td><select onchange="setUser(${x.id},{role:this.value})">${Object.entries(ROLE).map(([k, v]) => `<option value="${k}" ${k === x.role ? "selected" : ""}>${v}</option>`).join("")}</select></td>
     <td><small>${x.ads} ads · ${x.classifieds} classifieds · ${x.leads} leads<br>Joined ${fmtDate(x.created_at)}${x.last_login ? "<br>Last login " + ago(x.last_login) : ""}</small></td>
     <td>${st(x.status)}</td>
-    <td style="white-space:nowrap">${x.role !== "buyer" ? `<button class="btn btn-sm btn-outline" onclick="setUser(${x.id},{verified:${!x.verified}})">${x.verified ? "Remove ✔" : "Verify ✔"}</button> ` : ""}${x.status === "blocked" ? `<button class="btn btn-sm btn-outline" onclick="setUser(${x.id},{status:'active'})">Unblock</button>` : `<button class="btn btn-sm" ${red} onclick="if(confirm('Block this user? Their live ads will be taken down.'))setUser(${x.id},{status:'blocked'})">Block</button>`} ${x.role !== "buyer" ? `<a class="btn btn-sm btn-outline" href="agent.html?id=${x.id}" target="_blank">Profile</a>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No users found.</div>`;
+    <td style="white-space:nowrap">${x.role !== "buyer" ? `<button class="btn btn-sm btn-outline" onclick="setUser(${x.id},{verified:${!x.verified}})">${x.verified ? "Remove ✔" : "Verify ✔"}</button> ` : ""}${x.status === "blocked" ? `<button class="btn btn-sm btn-outline" onclick="setUser(${x.id},{status:'active'})">Unblock</button>` : `<button class="btn btn-sm" ${red} onclick="if(confirm('Block this user? Their live ads will be taken down.'))setUser(${x.id},{status:'blocked'})">Block</button>`} ${x.role !== "buyer" ? `<a class="btn btn-sm btn-outline" href="agent.html?id=${x.id}" target="_blank">Profile</a>` : ""} <button class="btn btn-sm btn-outline" title="One-time password link" onclick="resetLink(${x.id})">🔑 Reset link</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No users found.</div>`;
 };
 $("uq").oninput = () => { clearTimeout(uTimer); uTimer = setTimeout(loaders.users, 350); };
 async function setUser(id, b) { try { await api("admin?what=user", {method: "PATCH", body: {id, ...b}}); toast("Updated"); loaders.users(); } catch (x) { toast(x.message); loaders.users(); } }
@@ -188,6 +188,25 @@ loaders.proj = async () => {
 };
 async function setProj(id, status) { await api("projects", {method: "PATCH", body: {id, status}}); toast("Updated"); loaders.proj(); }
 
+/* ---------- password reset links ---------- */
+async function resetLink(uid, leadId) {
+  if (!confirm("Make a one-time password link for this user? It works once, for 24 hours. Send it only to the account owner.")) return;
+  try {
+    const r = await api("admin?what=user", {method: "PATCH", body: {id: uid, reset_link: true}});
+    const u = (typeof USERS !== "undefined" && USERS.find(x => x.id === uid)) || (typeof LEADS !== "undefined" && (LEADS.find(l => l.id === leadId) || {})) || {};
+    const msg = `Globeazi: use this link to set a new password (works once, for 24 hours): ${r.link}`;
+    const wa = u.phone ? `https://wa.me/${String(u.phone).replace(/\D/g, "").replace(/^0/, "92")}?text=${encodeURIComponent(msg)}` : "";
+    const m = document.createElement("div"); m.className = "modal-bg on"; m.onclick = e => { if (e.target === m) m.remove(); };
+    m.innerHTML = `<div class="modal-box panel"><h3>Password link ready</h3><p class="src">Send it only to the account owner, from their registered phone or email. It works once and expires in 24 hours.</p>
+      <textarea readonly style="width:100%;height:90px;font-size:13px">${esc(r.link)}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary btn-sm" id="rlCopy">Copy link</button>${wa ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${wa}">Send on WhatsApp</a>` : ""}${u.email ? `<a class="btn btn-outline btn-sm" href="mailto:${esc(u.email)}?subject=${encodeURIComponent("Your Globeazi password link")}&body=${encodeURIComponent(msg)}">Send by email</a>` : ""}<button class="btn btn-outline btn-sm" id="rlClose">Close</button></div></div>`;
+    document.body.appendChild(m);
+    m.querySelector("#rlCopy").onclick = () => navigator.clipboard && navigator.clipboard.writeText(r.link).then(() => toast("Link copied"));
+    m.querySelector("#rlClose").onclick = () => m.remove();
+    if (leadId) setLead(leadId, {status: "contacted"});
+  } catch (e) { toast("⚠️ " + e.message); }
+}
+
 /* ---------- backup ---------- */
 loaders.backup = async () => { const r = await api("admin?what=backup_tables"); $("bkTables").innerHTML = r.tables.map(t => `${t.table}: <b>${t.rows}</b>`).join(" · "); };
 $("bkGo").onclick = async () => {
@@ -219,6 +238,7 @@ loaders.leads = async () => {
     <div class="lead-r">${d.ref_url ? `<a href="${esc(d.ref_url)}" target="_blank">${esc(d.ref_title || d.ref_id || "")}</a>` : esc(d.ref_title || d.ref_id || "")}${d.owner_id ? ` · sent to <b>${esc(d.owner_name || "advertiser")}</b>` : " · desk"}</div>
     ${d.message ? `<p>${esc(d.message)}</p>` : ""}
     <div class="lead-a">${d.phone ? `<a class="btn btn-sm btn-primary" href="tel:${esc(d.phone)}">📞 ${esc(d.phone)}</a> <a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="https://wa.me/${String(d.phone).replace(/\D/g, "").replace(/^0/, "92")}">WhatsApp</a>` : ""} ${d.email ? `<a class="btn btn-sm btn-outline" href="mailto:${esc(d.email)}">✉ ${esc(d.email)}</a>` : ""}
+      ${d.kind === "password_reset" && /^user:\d+$/.test(d.ref_id || "") ? `<button class="btn btn-sm btn-gold" onclick="resetLink(${d.ref_id.slice(5)},${d.id})">🔑 Make reset link</button>` : ""}
       <select onchange="setLead(${d.id},{status:this.value})">${["new", "contacted", "closed", "spam"].map(s => `<option ${s === d.status ? "selected" : ""}>${s}</option>`).join("")}</select></div>
     <textarea class="lead-n" placeholder="Internal note" onchange="setLead(${d.id},{note:this.value})">${esc(d.note || "")}</textarea></div>`).join("") : `<div class="empty">No leads yet.</div>`;
 };

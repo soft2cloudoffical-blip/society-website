@@ -249,6 +249,33 @@ CREATE TABLE IF NOT EXISTS dp_images (
   CONSTRAINT dp_images_project_id_fkey FOREIGN KEY (project_id) REFERENCES dev_projects(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS push_subs (
+  id SERIAL NOT NULL,
+  user_id integer NOT NULL,
+  endpoint text NOT NULL,
+  p256dh text NOT NULL,
+  auth text NOT NULL,
+  ua text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  last_ok timestamp with time zone,
+  CONSTRAINT push_subs_endpoint_key UNIQUE (endpoint),
+  CONSTRAINT push_subs_pkey PRIMARY KEY (id),
+  CONSTRAINT push_subs_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS push_subs_user ON public.push_subs USING btree (user_id);
+
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash text NOT NULL,
+  user_id integer NOT NULL,
+  created_by integer,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  expires_at timestamp with time zone NOT NULL,
+  used_at timestamp with time zone,
+  CONSTRAINT password_resets_pkey PRIMARY KEY (token_hash),
+  CONSTRAINT password_resets_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS password_resets_user ON public.password_resets USING btree (user_id);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id SERIAL NOT NULL,
   actor_id integer,

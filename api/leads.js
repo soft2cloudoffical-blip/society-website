@@ -1,4 +1,4 @@
-const { sql, currentUser, body, send, clean, isAdmin, audit, ipOf } = require("./_lib");
+const { sql, currentUser, body, send, clean, isAdmin, audit, ipOf, notifyUser } = require("./_lib");
 const q = (t, p = []) => sql.query(t, p);
 const KINDS = ["listing", "classified", "project", "society", "price-guide", "report", "contact", "devproject"];
 const STATUSES = ["new", "contacted", "closed", "spam"];
@@ -25,6 +25,11 @@ module.exports = async (req, res) => {
       if (kind === "contact" && /^user:\d+$/.test(b.ref_id || "")) { const r = await q(`SELECT id FROM users WHERE id = $1 AND status = 'active' AND role <> 'buyer'`, [+b.ref_id.slice(5)]); if (r.length) owner = r[0].id; }
       const r = await q(`INSERT INTO leads (kind, ref_id, ref_title, ref_url, owner_id, sender_id, name, phone, email, message, ip) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
         [kind, clean(b.ref_id, 80) || null, title || null, /^\/?[\w.\-?=&%#\/]*$/.test(b.ref_url || "") ? clean(b.ref_url, 300) : null, owner, u ? u.id : null, name, phone || null, email || null, message || null, ip]);
+      try {  // phone / desktop alert to the owner, or to the admins for desk leads; never holds the reply more than 5 s
+        const to = owner ? [owner] : (await q(`SELECT id FROM users WHERE role = 'admin'`)).map(x => x.id);
+        const msg = { title: kind === "report" ? "⚑ New report" : "📥 New enquiry" + (name ? " from " + name : ""), body: (title ? title + " — " : "") + (clean(b.message, 120) || ""), url: owner ? "/dashboard.html#leads" : "/admin.html#leads" };
+        await Promise.race([Promise.all(to.slice(0, 5).map(id => notifyUser(id, msg))), new Promise(ok => setTimeout(ok, 5000))]);
+      } catch (e) {}
       return send(res, 200, { ok: true, id: r[0].id, routed: owner ? "owner" : "desk" });
     }
 

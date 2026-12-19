@@ -92,6 +92,7 @@ else {
     ${sim.length ? `<div class="ghead" style="margin-top:34px"><h2>More in ${esc(c.s)}</h2><a href="classifieds.html?c=${c.k}">View all →</a></div><div class="clgrid">${sim.map(clCard).join("")}</div>` : ""}`;
   if (!ex) { $("adw").querySelector(".ad-side").insertAdjacentHTML("afterend", '<div class="panel" id="adlead" style="margin-top:16px"></div>'); leadForm($("adlead"), {kind: "classified", ref_id: a.id, ref_title: a.t, note: "Your message goes straight to the seller."}); }
   $("adw").querySelector(".ad-safe").insertAdjacentHTML("beforeend", reportLink({ref_id: "classified:" + a.id, ref_title: a.t}));
+  if (!ex) $("adw").querySelector(".ad-safe").insertAdjacentHTML("beforebegin", `<div class="panel">${shareBar(a.t)}</div>`);
   const sp = $("showph"); if (sp) sp.onclick = () => { sp.outerHTML = `<a class="btn btn-gold" style="width:100%;margin-top:12px" href="tel:${esc(a.phone)}">📞 ${esc(a.phone)}</a>`; };
 }
 })();

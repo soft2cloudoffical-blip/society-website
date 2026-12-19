@@ -33,6 +33,14 @@
       <div class="field"><label>Password</label><input name="password" type="password" required autocomplete="current-password"></div>
       <div class="err" id="e1"></div>
       <button class="btn btn-primary" type="submit">Log in</button>
+      <a href="#" style="font-size:14px;text-align:center" onclick="$('fLogin').style.display='none';$('fForgot').style.display='';return false">Forgot password?</a>
+    </form>
+    <form id="fForgot" style="display:none">
+      <div><h2>Forgot your password?</h2><p style="color:var(--muted);font-size:14px">Enter the email or phone number of your account. Our team will send a one-time link to set a new password to your registered WhatsApp or email, usually within a few hours.</p></div>
+      <div class="field"><label>Email or phone</label><input name="email" required maxlength="120" autocomplete="email"></div>
+      <div class="err" id="e3"></div><div id="ok3" style="display:none;color:#0f7a3d;font-weight:600"></div>
+      <button class="btn btn-primary" type="submit">Ask for a reset link</button>
+      <a href="#" style="font-size:14px;text-align:center" onclick="$('fForgot').style.display='none';$('fLogin').style.display='';return false">← Back to log in</a>
     </form>
     <form id="fReg" style="display:none">
       <div><h2>Create your free account</h2><p style="color:var(--muted);font-size:14px">Choose what describes you. You can post free ads with any account type.</p></div>
@@ -62,11 +70,15 @@
 layout("Account");
 function tab(t) {
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.t === t));
-  $("fLogin").style.display = t === "login" ? "" : "none"; $("fReg").style.display = t === "reg" ? "" : "none";
+  $("fLogin").style.display = t === "login" ? "" : "none"; $("fReg").style.display = t === "reg" ? "" : "none"; $("fForgot").style.display = "none";
 }
 if (location.hash === "#register") tab("reg");
 const next = new URLSearchParams(location.search).get("next") || "dashboard.html";
 const go = u => location.href = u.role === "admin" && next === "dashboard.html" ? "admin.html" : next;
+$("fForgot").onsubmit = async e => { e.preventDefault(); $("e3").textContent = ""; const b = e.target.querySelector("button"); b.disabled = true;
+  try { await api("auth?action=forgot", {method: "POST", body: {email: e.target.email.value.trim()}});
+    $("ok3").style.display = ""; $("ok3").textContent = "✔ Request received. If an account matches, we will send the link to its registered WhatsApp or email."; e.target.reset();
+  } catch (x) { $("e3").textContent = x.message; } b.disabled = false; };
 $("fLogin").onsubmit = async e => { e.preventDefault(); $("e1").textContent = "";
   try { go((await api("auth?action=login", {method: "POST", body: Object.fromEntries(new FormData(e.target))})).user) } catch (x) { $("e1").textContent = x.message } };
 $("fReg").onsubmit = async e => { e.preventDefault(); $("e2").textContent = "";

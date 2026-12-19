@@ -112,7 +112,7 @@
         </form></div>
     </div>
 
-    <div class="tab-pane" id="p-leads"><div class="panel"><h3><span>Leads &amp; Enquiries</span><select id="leadF" class="mini"><option value="">All</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option><option value="spam">Spam</option></select></h3><div id="leads"></div></div></div>
+    <div class="tab-pane" id="p-leads"><div class="panel push-box" id="pushBox" style="display:none"></div><div class="panel"><h3><span>Leads &amp; Enquiries</span><select id="leadF" class="mini"><option value="">All</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option><option value="spam">Spam</option></select></h3><div id="leads"></div></div></div>
     <div class="tab-pane" id="p-favs"><div class="panel"><h3>Favourites</h3><div id="favList"></div></div></div>
     <div class="tab-pane" id="p-searches"><div class="panel"><h3>Saved Searches</h3><p class="src">Use the 🔖 Save this search button on Properties, Developments, Classifieds or Search to save a filter set here.</p><div id="searchList"></div></div></div>
     <div class="tab-pane" id="p-sent"><div class="panel"><h3>Enquiries I Sent</h3><div id="sentList"></div></div></div>
@@ -391,6 +391,37 @@ $("projF").onsubmit = async e => {
 async function archProj(id) { await api("projects", {method: "PATCH", body: {id, archive: true}}); loadProjects(); }
 async function delProj(id) { if (!confirm("Delete this project and its photos permanently? This can't be undone.")) return; await api("projects?id=" + id, {method: "DELETE"}); loadProjects(); }
 
+/* ---------- new-lead alerts on this phone / computer ---------- */
+const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function drawPush() {
+  const box = $("pushBox"); if (!("serviceWorker" in navigator) || !("PushManager" in window) || !window.Notification) { box.style.display = "none"; return; }
+  let info; try { info = await api("me?what=push"); } catch (e) { return; }
+  if (!info.ready) { box.style.display = "none"; return; }
+  const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription();
+  const on = !!sub && Notification.permission === "granted";
+  box.style.display = "";
+  box.innerHTML = Notification.permission === "denied"
+    ? `<b>🔕 Alerts are blocked in this browser.</b> <span class="src">Allow notifications for this site in the browser settings, then reload.</span>`
+    : on ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>🔔 New-lead alerts are on</b> on this device${info.devices > 1 ? ` and ${info.devices - 1} other${info.devices > 2 ? "s" : ""}` : ""}.</span><span><button class="btn btn-sm btn-outline" onclick="pushTest()">Send a test</button> <button class="btn btn-sm btn-outline" onclick="pushOff()">Turn off</button></span></div>`
+    : `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>🔔 Get an alert for every new enquiry</b><br><span class="src">Works on this phone or computer, even when Globeazi is closed. On iPhone, first add Globeazi to the Home Screen.</span></span><button class="btn btn-gold btn-sm" onclick="pushOn()">Turn on alerts</button></div>`;
+  box.dataset.key = info.key;
+}
+async function pushOn() {
+  try {
+    if ((await Notification.requestPermission()) !== "granted") { drawPush(); return; }
+    const reg = await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u($("pushBox").dataset.key)});
+    await api("me?what=push", {method: "POST", body: {subscription: sub.toJSON()}});
+    toast("🔔 Alerts on"); drawPush();
+  } catch (e) { toast("⚠️ Could not turn on alerts: " + e.message); }
+}
+async function pushOff() {
+  const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+  if (sub) { await api("me?what=push", {method: "DELETE", body: {endpoint: sub.endpoint}}).catch(() => {}); await sub.unsubscribe(); }
+  toast("Alerts off"); drawPush();
+}
+async function pushTest() { try { const r = await api("me?what=push", {method: "POST", body: {test: true}}); toast(r.sent ? "Test sent" : "Could not reach this device — turn alerts off and on again"); } catch (e) { toast("⚠️ " + e.message); } }
+
 /* ---------- header & stats ---------- */
 function head() {
   $("hello").textContent = "Welcome, " + ME.name; $("roleK").textContent = ROLE[ME.role] + (ME.agency ? " · " + ME.agency : "");
@@ -410,7 +441,7 @@ loadMe().then(async u => {
   if (!u) { location.href = "login.html?next=" + encodeURIComponent("dashboard.html" + location.hash); return; }
   head(); resetForm();
   await loadPlans().catch(() => {}); renderPlans();
-  await Promise.all([loadBilling(), loadAds(), loadOrders(), loadLeads(), ["developer", "dealer", "admin"].includes(ME.role) ? loadProjects() : null]);
+  await Promise.all([loadBilling(), loadAds(), loadOrders(), loadLeads(), drawPush().catch(() => {}), ["developer", "dealer", "admin"].includes(ME.role) ? loadProjects() : null]);
   const h = location.hash.slice(1); if ([...document.querySelectorAll(".side-nav a[data-p]")].some(a => a.dataset.p === h)) show(h);
 });
 </script>

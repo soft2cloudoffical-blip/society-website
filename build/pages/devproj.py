@@ -61,7 +61,7 @@ script = COMMON + r'''
      ${p.price_min ? `<div class="ad-p" style="margin-top:10px"><small>From</small> ${money(p.price_min, p.currency)}</div>` : ""}
      <div class="ad-seller">By <a href="agent.html?id=${p.user_id}"><b>${esc(p.agency || p.developer)}</b></a>${p.dev_verified ? ' <span class="vbadge">✔ Verified</span>' : ""}</div>
      ${p.website ? `<a class="btn btn-outline" style="width:100%;margin-top:12px" href="${esc(p.website)}" target="_blank" rel="noopener nofollow">🌐 Developer website</a>` : ""}
-     <button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>toast('Link copied'))">🔗 Copy link</button></div>
+     ${shareBar(p.name)}</div>
      <div class="panel" id="dplead" style="margin-top:16px"></div>
      <div class="panel ad-safe"><h3>🛡️ Before you book</h3><ul><li>Ask for the approval letter / NOC and check it with the authority.</li><li>Pay only to the developer's company account — get a receipt for every instalment.</li><li>Read the booking form for cancellation and late-payment terms.</li></ul></div></aside></div>`;
   leadForm($("dplead"), {kind: "devproject", ref_id: String(p.id), ref_title: p.name, heading: "✉️ Ask the developer", note: "Prices, availability, booking and site visits — goes straight to the developer."});

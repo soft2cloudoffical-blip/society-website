@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/sitemap-live.xml", "destination": "/api/listings?sitemap=1" }
+  ]
+}

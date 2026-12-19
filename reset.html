@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Set a new password | Globeazi</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
+<link rel="apple-touch-icon" href="img/brand/icon-180.png">
+<meta name="theme-color" content="#0b2447">
+<meta property="og:site_name" content="Globeazi">
+<meta property="og:image" content="https://globeazi.vercel.app/img/brand/og.jpg">
+<meta name="description" content="Set a new password for your Globeazi account.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+<!--seo-->
+<link rel="canonical" href="https://globeazi.vercel.app/reset.html">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/brand/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex, follow">
+<!--/seo-->
+</head>
+<body>
+<section class="auth-wrap" style="padding:48px 0"><div class="wrap" style="max-width:520px"><div class="panel" style="padding:28px" id="rbox">
+  <h2>Set a new password</h2><p class="src" id="rwho">Checking your link…</p>
+  <form id="fReset" style="display:none;margin-top:14px">
+    <div class="field"><label>New password (min 8 characters)</label><input name="p1" type="password" minlength="8" required autocomplete="new-password"></div>
+    <div class="field"><label>Type it again</label><input name="p2" type="password" minlength="8" required autocomplete="new-password"></div>
+    <div class="err" id="rerr"></div>
+    <button class="btn btn-primary" type="submit" style="width:100%">Save new password</button>
+  </form></div></div></section>
+<script src="data.js"></script>
+<script src="rates.js"></script>
+<script src="app.js"></script>
+<script src="herofx.js"></script>
+<script src="portal.js"></script>
+
+
+<script>
+layout("");
+
+(async () => {
+  const t = new URLSearchParams(location.search).get("t") || "";
+  history.replaceState(null, "", "reset.html");  // keep the one-time link out of the address bar and history
+  try { const r = await api("auth?action=reset_check&t=" + encodeURIComponent(t)); $("rwho").textContent = "For the account " + r.email + "."; $("fReset").style.display = ""; }
+  catch (e) { $("rwho").innerHTML = esc(e.message) + ` <a href="login.html">Ask for a new link →</a>`; return; }
+  $("fReset").onsubmit = async e => {
+    e.preventDefault(); const f = e.target; $("rerr").textContent = "";
+    if (f.p1.value !== f.p2.value) { $("rerr").textContent = "The two passwords are not the same."; return; }
+    const b = f.querySelector("button"); b.disabled = true;
+    try { await api("auth?action=reset", {method: "POST", body: {token: t, password: f.p1.value}});
+      $("rbox").innerHTML = `<h2>✔ Password changed</h2><p>You can now log in with your new password.</p><a class="btn btn-primary" href="login.html" style="margin-top:12px">Log in</a>`;
+    } catch (x) { $("rerr").textContent = x.message; b.disabled = false; }
+  };
+})();
+
+</script>
+</body>
+</html>

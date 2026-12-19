@@ -1,4 +1,5 @@
-const { sql, ADMINS, ROLES, sign, hashPass, checkPass, currentUser, setToken, body, send, clean, audit } = require("./_lib");
+const { sql, ADMINS, ROLES, sign, hashPass, checkPass, currentUser, setToken, body, send, clean, audit, ipOf } = require("./_lib");
+const crypto = require("crypto");
 
 const PUBLIC = "id, name, email, phone, agency, role, status, verified, city, country, bio, website, created_at";
 
@@ -16,6 +17,13 @@ module.exports = async (req, res) => {
         FROM users WHERE id = $1 AND status = 'active' AND role <> 'buyer'`, [+req.query.id]);
       if (!r.length) return send(res, 404, { error: "Profile not found" });
       return send(res, 200, { profile: r[0] });
+    }
+    if (action === "reset_check" && req.method === "GET") {
+      const t = String(req.query.t || ""); if (!/^[a-f0-9]{64}$/.test(t)) return send(res, 400, { error: "This link is not valid." });
+      const h = crypto.createHash("sha256").update(t).digest("hex");
+      const r = await sql`SELECT u.email FROM password_resets p JOIN users u ON u.id = p.user_id WHERE p.token_hash = ${h} AND p.used_at IS NULL AND p.expires_at > now()`;
+      if (!r.length) return send(res, 410, { error: "This link has expired or was already used. Ask for a new one." });
+      return send(res, 200, { email: r[0].email.replace(/^(.).*(@.*)$/, "$1•••$2") });
     }
     if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
     const b = await body(req);
@@ -62,6 +70,35 @@ module.exports = async (req, res) => {
         await audit(u, "account.password", "user:" + u.id);
       }
       return send(res, 200, { user: r[0] });
+    }
+    // ---- forgot password: the request goes to the admin desk; the admin sends a one-time link by WhatsApp or email ----
+    if (action === "forgot" && req.method === "POST") {
+      const b = await body(req); const who = clean(b.email, 120).toLowerCase(), ip = ipOf(req);
+      if (!who) return send(res, 400, { error: "Enter the email or phone number of your account." });
+      const [{ n }] = await sql`SELECT count(*)::int AS n FROM leads WHERE kind = 'password_reset' AND ip = ${ip} AND created_at > now() - interval '1 hour'`;
+      if (n >= 3) return send(res, 429, { error: "Too many requests. Please try again in an hour." });
+      const digits = who.replace(/\D/g, "");
+      const r = await sql`SELECT id, name, email, phone FROM users WHERE lower(email) = ${who} OR (${digits.length >= 10} AND regexp_replace(phone, '[^0-9]', '', 'g') LIKE ${"%" + digits.slice(-10)}) LIMIT 1`;
+      if (r.length) {
+        const u = r[0];
+        await sql`INSERT INTO leads (kind, ref_id, ref_title, owner_id, name, phone, email, message, status, ip)
+                  VALUES ('password_reset', ${"user:" + u.id}, ${"Password reset: " + u.email}, NULL, ${u.name}, ${u.phone}, ${u.email}, 'Asked for a password reset link.', 'new', ${ip})`;
+      }
+      // same answer either way, so nobody can test which emails have accounts
+      return send(res, 200, { ok: true });
+    }
+    if (action === "reset" && req.method === "POST") {
+      const b = await body(req); const t = String(b.token || ""), pw = String(b.password || "");
+      if (!/^[a-f0-9]{64}$/.test(t)) return send(res, 400, { error: "This link is not valid." });
+      if (pw.length < 8) return send(res, 400, { error: "Password must be at least 8 characters." });
+      const h = crypto.createHash("sha256").update(t).digest("hex");
+      const r = await sql`UPDATE password_resets SET used_at = now() WHERE token_hash = ${h} AND used_at IS NULL AND expires_at > now() RETURNING user_id`;
+      if (!r.length) return send(res, 410, { error: "This link has expired or was already used. Ask for a new one." });
+      const uid = r[0].user_id;
+      await sql`UPDATE users SET pass_hash = ${hashPass(pw)} WHERE id = ${uid}`;
+      await sql`UPDATE password_resets SET used_at = now() WHERE user_id = ${uid} AND used_at IS NULL`;
+      await audit({ id: uid }, "user.password_reset", "user:" + uid, {});
+      return send(res, 200, { ok: true });
     }
     if (action === "logout") { setToken(res, null); return send(res, 200, { ok: true }); }
     return send(res, 400, { error: "Unknown action" });

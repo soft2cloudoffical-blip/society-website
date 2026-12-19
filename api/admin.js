@@ -63,7 +63,7 @@ module.exports = async (req, res) => {
         res.statusCode = 200; res.end([cols.join(","), ...r.map(x => cols.map(c => cell(x[c])).join(","))].join("\n")); return;
       }
       // ---- backup: every table as JSON, page by page (admin only; includes password hashes so a restore keeps logins working) ----
-      const BK = ["users", "listings", "images", "classifieds", "cl_images", "leads", "favorites", "saved_searches", "plans", "subscriptions", "orders", "settings", "dev_projects", "dp_images", "audit_log"];
+      const BK = ["users", "listings", "images", "classifieds", "cl_images", "leads", "favorites", "saved_searches", "plans", "subscriptions", "orders", "settings", "dev_projects", "dp_images", "push_subs", "password_resets", "audit_log"];
       const BIN = {images: 1, cl_images: 1, dp_images: 1};
       if (what === "backup_tables") {
         const out = []; for (const t of BK) { const [r] = await q(`SELECT count(*)::int AS n FROM ${t}`); out.push({ table: t, rows: r.n, binary: !!BIN[t] }); }
@@ -139,6 +139,15 @@ module.exports = async (req, res) => {
       const b = await body(req);
       const t = (await q(`SELECT id, role, email FROM users WHERE id = $1`, [+b.id]))[0];
       if (!t) return send(res, 404, { error: "User not found" });
+      if (b.reset_link) {  // one-time password link, valid 24 hours; only its hash is stored
+        const token = require("crypto").randomBytes(32).toString("hex");
+        const hash = require("crypto").createHash("sha256").update(token).digest("hex");
+        await q(`UPDATE password_resets SET used_at = now() WHERE user_id = $1 AND used_at IS NULL`, [t.id]);
+        await q(`INSERT INTO password_resets (token_hash, user_id, created_by, expires_at) VALUES ($1, $2, $3, now() + interval '24 hours')`, [hash, t.id, u.id]);
+        await audit(u, "user.reset_link", "user:" + t.id, { email: t.email });
+        const host = req.headers["x-forwarded-host"] || req.headers.host || "globeazi.vercel.app";
+        return send(res, 200, { link: `${String(req.headers["x-forwarded-proto"] || "https").split(",")[0]}://${host}/reset.html?t=${token}`, expires_in_hours: 24 });
+      }
       if (t.id === u.id && (b.status === "blocked" || (b.role && b.role !== "admin"))) return send(res, 400, { error: "You can't block or demote your own admin account." });
       if (b.role !== undefined) {
         if (!ROLES[b.role] && b.role !== "admin") return send(res, 400, { error: "Unknown role" });

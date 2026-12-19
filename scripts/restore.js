@@ -11,7 +11,7 @@ const { neon } = require("@neondatabase/serverless");
 const file = process.argv[2], url = process.env.DATABASE_URL;
 if (!file || !url) { console.error("Usage: DATABASE_URL=... node scripts/restore.js backup.json"); process.exit(1); }
 const sql = neon(url), B = JSON.parse(fs.readFileSync(file, "utf8"));
-const ORDER = ["users", "plans", "settings", "listings", "images", "classifieds", "cl_images", "leads", "favorites", "saved_searches", "subscriptions", "orders", "dev_projects", "dp_images", "audit_log"];
+const ORDER = ["users", "plans", "settings", "listings", "images", "classifieds", "cl_images", "leads", "favorites", "saved_searches", "subscriptions", "orders", "dev_projects", "dp_images", "push_subs", "password_resets", "audit_log"];
 (async () => {
   const schema = fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8").replace(/^--.*$/gm, "");
   for (const st of schema.split(/;\s*\n/).map(s => s.trim()).filter(Boolean)) await sql.query(st);

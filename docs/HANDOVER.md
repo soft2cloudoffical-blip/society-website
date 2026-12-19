@@ -78,6 +78,8 @@ GitHub repo ──push──► Vercel builds and deploys automatically (about a
 - **Leads & Reports:** enquiries that had no owner, plus reports of wrong information.
 - **Backup:** see section 6.
 - **Audit Log:** every approval, block, price change and payment decision, with who did it.
+- **Password resets:** a user who forgets a password uses *Forgot password?* on the login page. The request lands in **Leads & Reports** (kind `password_reset`). Press **🔑 Make reset link** there, or on the user's row in *Users & Agents*, and send the link by WhatsApp or email. A link works once and expires after 24 hours. Only its SHA-256 hash is stored.
+- **New-lead alerts:** sellers turn them on in *Dashboard → Leads*. Each new enquiry then pops up as a notification on their phone or computer (web push; on iPhone the site must first be added to the Home Screen). Desk leads alert the admins. The server makes its own key pair the first time and keeps it in `settings` (key `push`), or uses `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` if set. Because the backup contains that key and the password hashes, keep backup files private.
 
 ## 5. Deploying changes
 
@@ -101,7 +103,9 @@ These pages come from scripts in `build/pages/`:
 To change one of these:
 1. Edit the script.
 2. Run `python3 build/pages/<name>.py`.
-3. Then always run `python3 build/pages/seo.py`. It re-adds the SEO, app and analytics tags and rebuilds `sitemap.xml`.
+3. Then always run `python3 build/pages/seo.py`. It re-adds the SEO, app and analytics tags, removes the big directory scripts from pages that don't need them, rebuilds `data/home.js` (the small summary the homepage draws first) and rebuilds the sitemaps.
+
+**City pages** (`city/*.html` and `cities.html`) come from `build/pages/cities.py`, one page per Pakistani city with 5 or more schemes. Run it, then `seo.py`, whenever `data/directory.js` changes.
 
 All other pages are edited directly as HTML. After adding a new page, run `seo.py` too.
 
@@ -169,7 +173,7 @@ This was tested: a backup was restored into an empty database, all rows came bac
 ## 8. SEO, app install and analytics
 
 - **SEO:**
-  - `robots.txt` and `sitemap.xml` (societies, official-list projects, countries)
+  - `robots.txt` and `sitemap.xml`, an index of two sitemaps: `sitemap-static.xml` (pages, city pages, societies, official-list projects, countries) and `sitemap-live.xml` (made live by `api/listings?sitemap=1` through `vercel.json`: every live ad, classified, developer project and seller profile)
   - canonical links
   - JSON-LD structured data on the home page, property pages and developer project pages
   - Private pages are marked `noindex`.
@@ -186,13 +190,12 @@ This was tested: a backup was restored into an empty database, all rows came bac
 These are honest gaps, useful to know before selling or scaling:
 
 **Accounts and notifications**
-- No "forgot password" email yet. An admin can't reset passwords either; this needs an email service such as Resend or SendGrid.
-- No email or SMS alerts for new leads. Users see them in their dashboard.
+- Password resets go through the admin (a one-time link sent by WhatsApp or email). Fully automatic reset emails need an email service such as Resend or SendGrid.
+- New-lead alerts are browser notifications. There are no email or SMS alerts yet.
 
 **Payments and data**
 - Payments are verified by hand, with no payment gateway. JazzCash, Easypaisa and card gateway APIs could be added.
 - Photos live in the database. For thousands of ads, move them to object storage, e.g. Vercel Blob or Cloudflare R2.
-- User-posted ads and projects are not in `sitemap.xml`, which only lists the static directory. A dynamic sitemap would need one more function.
 
 **Content**
 - Classifieds include 285 clearly tagged **Example** ads (no contact details) to show how the section works. They hide themselves automatically in each category once real ads are live there. They are kept in `data/classifieds.js`.

@@ -1,5 +1,5 @@
 // Favourites and saved searches that follow the user across devices
-const { sql, currentUser, body, send, clean } = require("./_lib");
+const { sql, currentUser, body, send, clean, pushKeys, notifyUser } = require("./_lib");
 const q = (t, p = []) => sql.query(t, p);
 const safeUrl = s => /^[\w.\-]+\.html(\?[^\s<>"']*)?(#[\w-]*)?$/.test(s || "") ? clean(s, 400) : null;
 
@@ -8,6 +8,34 @@ module.exports = async (req, res) => {
     const u = await currentUser(req);
     if (!u) return send(res, 401, { error: "Please log in" });
     const what = req.query.what;
+
+    // ---- phone / desktop alerts for new leads ----
+    if (what === "push") {
+      if (req.method === "GET") {
+        const [{ n }] = await q(`SELECT count(*)::int AS n FROM push_subs WHERE user_id = $1`, [u.id]);
+        const k = await pushKeys().catch(() => null);
+        return send(res, 200, { ready: !!k, key: k ? k.publicKey : null, devices: n });
+      }
+      if (req.method === "POST") {
+        const b = await body(req);
+        if (b.test) { const sent = await notifyUser(u.id, { title: "🔔 Alerts are on", body: "You will get a notification like this for every new enquiry.", url: "/dashboard.html#leads" }); return send(res, 200, { sent }); }
+        const s = b.subscription || {}, k = s.keys || {};
+        if (!/^https:\/\/[\w.\-]+(:\d+)?\//.test(s.endpoint || "") || String(s.endpoint).length > 800 || !k.p256dh || !k.auth || String(k.p256dh).length > 200 || String(k.auth).length > 100)
+          return send(res, 400, { error: "This browser did not give a valid subscription." });
+        const [{ n }] = await q(`SELECT count(*)::int AS n FROM push_subs WHERE user_id = $1`, [u.id]);
+        if (n >= 10) await q(`DELETE FROM push_subs WHERE id IN (SELECT id FROM push_subs WHERE user_id = $1 ORDER BY id LIMIT 1)`, [u.id]);
+        await q(`INSERT INTO push_subs (user_id, endpoint, p256dh, auth, ua) VALUES ($1,$2,$3,$4,$5)
+                 ON CONFLICT (endpoint) DO UPDATE SET user_id = EXCLUDED.user_id, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth`,
+          [u.id, s.endpoint, k.p256dh, k.auth, clean(req.headers["user-agent"], 200)]);
+        return send(res, 200, { ok: true });
+      }
+      if (req.method === "DELETE") {
+        const b = await body(req);
+        if (b.all) await q(`DELETE FROM push_subs WHERE user_id = $1`, [u.id]);
+        else await q(`DELETE FROM push_subs WHERE user_id = $1 AND endpoint = $2`, [u.id, String(b.endpoint || "")]);
+        return send(res, 200, { ok: true });
+      }
+    }
 
     if (what === "favs") {
       if (req.method === "GET") return send(res, 200, { favs: await q(`SELECT ref, title, url, created_at FROM favorites WHERE user_id = $1 ORDER BY created_at DESC`, [u.id]) });

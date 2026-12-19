@@ -139,3 +139,15 @@ function persistFilters(ids) {
     el.addEventListener("change", upd); el.addEventListener("input", upd);
   });
 }
+
+/* ---------- share buttons (WhatsApp, Facebook, copy, phone share sheet) ---------- */
+function shareBar(title) {
+  const u = location.origin + location.pathname + location.search.replace(/([?&])(utm_[^&]*|t=[^&]*)/g, "$1").replace(/[?&]$/, "");
+  const t = encodeURIComponent(title + " — " + u), e = encodeURIComponent(u);
+  window._shareData = {title, url: u};
+  return `<div class="share-bar"><span>Share:</span>
+    <a class="sb wa" target="_blank" rel="noopener" href="https://wa.me/?text=${t}" aria-label="Share on WhatsApp">WhatsApp</a>
+    <a class="sb fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${e}" aria-label="Share on Facebook">Facebook</a>
+    <button class="sb" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(_shareData.url).then(()=>toast('Link copied'))">Copy link</button>
+    ${navigator.share ? `<button class="sb" type="button" onclick="navigator.share(_shareData).catch(()=>{})">More…</button>` : ""}</div>`;
+}

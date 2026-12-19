@@ -1,5 +1,5 @@
 /* Globeazi service worker: pages network-first, assets stale-while-revalidate, API never cached */
-const V = "gz-v1", CORE = ["/", "/index.html", "/style.css", "/app.js", "/portal.js", "/herofx.js", "/img/brand/globeazi-logo.svg", "/img/brand/icon-192.png", "/offline.html"];
+const V = "gz-v2", CORE = ["/", "/index.html", "/style.css", "/app.js", "/portal.js", "/herofx.js", "/img/brand/globeazi-logo.svg", "/img/brand/icon-192.png", "/offline.html"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
@@ -10,4 +10,18 @@ self.addEventListener("fetch", e => {
       .catch(() => caches.match(r).then(m => m || caches.match("/offline.html")))); return;
   }
   e.respondWith(caches.match(r).then(m => { const net = fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(V).then(x => x.put(r, c)); } return res; }).catch(() => m); return m || net; }));
+});
+
+/* new-lead alerts */
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {body: e.data && e.data.text()}; }
+  e.waitUntil(self.registration.showNotification(d.title || "Globeazi", {body: d.body || "", icon: "/img/brand/icon-192.png", badge: "/img/brand/icon-192.png", data: {url: d.url || "/dashboard.html#leads"}, tag: "gz-lead", renotify: true}));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/dashboard.html#leads", self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(list => {
+    const w = list.find(c => c.url.startsWith(self.location.origin)); return w ? w.navigate(url.href).then(c => (c || w).focus()) : self.clients.openWindow(url.href);
+  }));
 });
