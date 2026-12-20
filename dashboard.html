@@ -2,26 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Account – Globeazi</title>
-<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<title>My Account – Propzoria</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/propzoria-logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
 <meta name="theme-color" content="#0b2447">
-<meta property="og:site_name" content="Globeazi">
-<meta property="og:image" content="https://globeazi.vercel.app/img/brand/og.jpg">
+<meta property="og:site_name" content="Propzoria">
+<meta property="og:image" content="https://propzoria.vercel.app/img/brand/og.jpg">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <!--seo-->
-<link rel="canonical" href="https://globeazi.vercel.app/dashboard.html">
+<link rel="canonical" href="https://propzoria.vercel.app/dashboard.html">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/img/brand/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 <meta name="robots" content="noindex, follow">
-<meta name="description" content="Your Globeazi account — ads, leads, favourites and billing.">
+<meta name="description" content="Your Propzoria account — ads, leads, favourites and billing.">
 <!--/seo-->
 </head>
 <body>
@@ -403,7 +403,7 @@ async function drawPush() {
   box.innerHTML = Notification.permission === "denied"
     ? `<b>🔕 Alerts are blocked in this browser.</b> <span class="src">Allow notifications for this site in the browser settings, then reload.</span>`
     : on ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>🔔 New-lead alerts are on</b> on this device${info.devices > 1 ? ` and ${info.devices - 1} other${info.devices > 2 ? "s" : ""}` : ""}.</span><span><button class="btn btn-sm btn-outline" onclick="pushTest()">Send a test</button> <button class="btn btn-sm btn-outline" onclick="pushOff()">Turn off</button></span></div>`
-    : `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>🔔 Get an alert for every new enquiry</b><br><span class="src">Works on this phone or computer, even when Globeazi is closed. On iPhone, first add Globeazi to the Home Screen.</span></span><button class="btn btn-gold btn-sm" onclick="pushOn()">Turn on alerts</button></div>`;
+    : `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><span><b>🔔 Get an alert for every new enquiry</b><br><span class="src">Works on this phone or computer, even when Propzoria is closed. On iPhone, first add Propzoria to the Home Screen.</span></span><button class="btn btn-gold btn-sm" onclick="pushOn()">Turn on alerts</button></div>`;
   box.dataset.key = info.key;
 }
 async function pushOn() {

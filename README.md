@@ -1,16 +1,16 @@
-# Globeazi — property marketplace
+# Propzoria — property marketplace
 
 *Soar to every property, worldwide.*
 
-Live site: https://globeazi.vercel.app
+Live site: https://propzoria.vercel.app
 
-Globeazi is a property portal that started with Lahore and now covers the world. It has:
+Propzoria is a property portal that started with Lahore and now covers the world. It has:
 
 - property ads from agents, dealers and developers
 - a directory of housing societies with official approval status
 - developer projects with payment plans
 - classifieds
-- paid packages, an admin panel and Azi AI (the chat assistant)
+- paid packages, an admin panel and Zoria AI (the chat assistant)
 
 ## What's in this folder
 

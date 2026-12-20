@@ -1,4 +1,4 @@
-# Globeazi — technical handover
+# Propzoria — technical handover
 
 This file is for whoever runs or buys the site. It covers how the site is built, how to deploy it, how to back it up and restore it, and how to move it to your own accounts and domain.
 
@@ -8,7 +8,7 @@ This file is for whoever runs or buys the site. It covers how the site is built,
 
 ```
 Browser ──► Vercel (static pages + /api functions) ──► Neon Postgres (all user data, photos)
-                                   └──► Vercel AI Gateway (Azi AI chat)
+                                   └──► Vercel AI Gateway (Zoria AI chat)
 GitHub repo ──push──► Vercel builds and deploys automatically (about a minute)
 ```
 
@@ -31,7 +31,7 @@ GitHub repo ──push──► Vercel builds and deploys automatically (about a
 | `me` | Favourites and saved searches. |
 | `orders` | Packages, payments, invoices and banners. |
 | `admin` | Admin panel data: users, reviews, revenue, plans, settings, backup. |
-| `chat` | Azi AI. |
+| `chat` | Zoria AI. |
 
 **Database**
 - Neon Postgres. The 15 tables are listed in `scripts/schema.sql`.
@@ -56,8 +56,8 @@ GitHub repo ──push──► Vercel builds and deploys automatically (about a
 | `DATABASE_URL` | yes | Neon connection string. Keep it secret. |
 | `JWT_SECRET` | yes | Long random text that signs logins. Changing it logs everyone out. |
 | `ADMIN_EMAILS` | yes | Comma-separated emails that become **admin** when they sign up or log in, e.g. `owner@example.com`. Redeploy after changing it. |
-| `AI_GATEWAY_API_KEY` | for Azi AI | Vercel AI Gateway key. On Vercel the built-in OIDC token is also used. |
-| `AI_MODEL`, `AI_BASE_URL`, `AI_API_KEY` | optional | Switch Azi AI to any OpenAI-compatible provider. |
+| `AI_GATEWAY_API_KEY` | for Zoria AI | Vercel AI Gateway key. On Vercel the built-in OIDC token is also used. |
+| `AI_MODEL`, `AI_BASE_URL`, `AI_API_KEY` | optional | Switch Zoria AI to any OpenAI-compatible provider. |
 
 **How to become admin:**
 1. Add your email to `ADMIN_EMAILS` and redeploy.
@@ -137,7 +137,7 @@ There are three layers of backup.
 **Restoring a backup file into a new or empty database:**
 ```
 npm install
-DATABASE_URL="<new database connection string>" node scripts/restore.js globeazi-backup-YYYY-MM-DD.json
+DATABASE_URL="<new database connection string>" node scripts/restore.js propzoria-backup-YYYY-MM-DD.json
 ```
 
 What the script does:
@@ -152,10 +152,10 @@ This was tested: a backup was restored into an empty database, all rows came bac
 
 ## 7. Moving to your own accounts and domain
 
-**Own domain** (e.g. `globeazi.com`):
+**Own domain** (e.g. `propzoria.com`):
 1. Buy it from any registrar.
 2. In Vercel → Project → Domains, add it and set the DNS records Vercel shows.
-3. Then replace `https://globeazi.vercel.app` with the new address in these places:
+3. Then replace `https://propzoria.vercel.app` with the new address in these places:
    - `build/pages/seo.py` (`SITE`)
    - `build/pages/shell.py` and `index.html` (the `og:image` tag)
    - the canonical line in `app.js`

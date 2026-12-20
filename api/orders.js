@@ -63,7 +63,7 @@ module.exports = async (req, res) => {
       const r = await q(`INSERT INTO orders (user_id, plan, kind, plan_name, period_days, listing_id, society_id, banner_title, banner_text, banner_link, amount, tax, total, method, txn_ref)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id, created_at`,
         [u.id, plan.code, plan.kind, plan.name, plan.period_days, listing, society, clean(b.banner_title, 80) || null, clean(b.banner_text, 240) || null, /^https?:\/\//.test(b.banner_link || "") ? clean(b.banner_link, 300) : null, plan.price, tax, total, method, txn]);
-      const inv = `${(biz.invoice_prefix || "GZ").replace(/[^\w-]/g, "")}-${new Date(r[0].created_at).getFullYear()}-${String(r[0].id).padStart(5, "0")}`;
+      const inv = `${(biz.invoice_prefix || "PZ").replace(/[^\w-]/g, "")}-${new Date(r[0].created_at).getFullYear()}-${String(r[0].id).padStart(5, "0")}`;
       await q(`UPDATE orders SET invoice_no = $2 WHERE id = $1`, [r[0].id, inv]);
       await audit(u, "order.create", "order:" + r[0].id, { plan: plan.code, total });
       return send(res, 200, { id: r[0].id, invoice_no: inv });

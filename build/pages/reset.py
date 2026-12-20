@@ -26,5 +26,5 @@ script = r'''
   };
 })();
 '''
-open(ROOT + "reset.html", "w").write(page("Set a new password | Globeazi", "Set a new password for your Globeazi account.", body, script, ""))
+open(ROOT + "reset.html", "w").write(page("Set a new password | Propzoria", "Set a new password for your Propzoria account.", body, script, ""))
 print("ok")

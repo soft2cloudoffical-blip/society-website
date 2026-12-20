@@ -1,5 +1,5 @@
-/* Globeazi service worker: pages network-first, assets stale-while-revalidate, API never cached */
-const V = "gz-v2", CORE = ["/", "/index.html", "/style.css", "/app.js", "/portal.js", "/herofx.js", "/img/brand/globeazi-logo.svg", "/img/brand/icon-192.png", "/offline.html"];
+/* Propzoria service worker: pages network-first, assets stale-while-revalidate, API never cached */
+const V = "pz-v3", CORE = ["/", "/index.html", "/style.css", "/app.js", "/portal.js", "/herofx.js", "/img/brand/propzoria-logo.svg", "/img/brand/icon-192.png", "/offline.html"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
 /* new-lead alerts */
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {body: e.data && e.data.text()}; }
-  e.waitUntil(self.registration.showNotification(d.title || "Globeazi", {body: d.body || "", icon: "/img/brand/icon-192.png", badge: "/img/brand/icon-192.png", data: {url: d.url || "/dashboard.html#leads"}, tag: "gz-lead", renotify: true}));
+  e.waitUntil(self.registration.showNotification(d.title || "Propzoria", {body: d.body || "", icon: "/img/brand/icon-192.png", badge: "/img/brand/icon-192.png", data: {url: d.url || "/dashboard.html#leads"}, tag: "gz-lead", renotify: true}));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();

@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
     const p = req.query;
 
     if (req.method === "GET" && req.query.sitemap) {  // sitemap of everything users have posted (served as /sitemap-live.xml)
-      const S = "https://globeazi.vercel.app", d = t => new Date(t || Date.now()).toISOString().slice(0, 10);
+      const S = "https://propzoria.vercel.app", d = t => new Date(t || Date.now()).toISOString().slice(0, 10);
       const [L, C, P, U] = await Promise.all([
         q(`SELECT id, COALESCE(updated_at, created_at) AS t FROM listings WHERE status = 'active' ORDER BY id DESC LIMIT 20000`),
         q(`SELECT id, created_at AS t FROM classifieds WHERE status = 'active' AND expires_at > now() ORDER BY id DESC LIMIT 10000`),

@@ -51,7 +51,7 @@ const filt = () => {{ const q = $("cq").value.toLowerCase().trim(), s = $("cs").
 $("cq").oninput = $("cs").onchange = filt;
 fetchPortalListings("city={c.replace('"', '')}&limit=8").then(r => {{ $("cAds").textContent = r.length ? (r.length >= 8 ? "8+" : r.length) : "0"; if (r.length) {{ $("cAdsBox").style.display = ""; $("cAdsGrid").innerHTML = r.map(propertyCard).join(""); }} }}).catch(() => {{ $("cAds").textContent = "0"; }});
 '''
-    h = page(title + " | Globeazi", desc, body, script, "Societies")
+    h = page(title + " | Propzoria", desc, body, script, "Societies")
     h = h.replace("<head>", '<head>\n<base href="/">', 1)
     open(ROOT + f"city/{slug(c)}.html", "w").write(h)
 # hub
@@ -62,5 +62,5 @@ body = f'''<section class="ghero-sub"><div class="wrap"><div class="crumbs"><a h
 <h1>Housing societies by city in Pakistan</h1><p>{len(data):,} schemes in {len(by)} cities, each with its official approval status. Pick a city to see every approved and illegal scheme.</p></div></section>
 <section style="padding-top:18px"><div class="wrap"><div class="city-grid">{cards}</div>
 <div class="panel" style="margin-top:22px"><h3>Smaller towns</h3><p style="line-height:1.9">{more}</p></div></div></section>'''
-open(ROOT + "cities.html", "w").write(page("Housing societies by city in Pakistan — approved & illegal | Globeazi", f"Approved and illegal housing societies in {len(by)} Pakistani cities, from official authority lists.", body, "", "Societies"))
+open(ROOT + "cities.html", "w").write(page("Housing societies by city in Pakistan — approved & illegal | Propzoria", f"Approved and illegal housing societies in {len(by)} Pakistani cities, from official authority lists.", body, "", "Societies"))
 print("city pages:", len(cities))

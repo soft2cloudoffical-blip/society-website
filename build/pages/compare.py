@@ -35,5 +35,5 @@ async function loadOne(k) {
     <p class="src">Green = best value in that row. Prices are what the seller entered; society status comes from the official lists we hold — always confirm with the authority.</p>`;
 })();
 '''
-open(ROOT + "compare.html", "w").write(page("Compare properties | Globeazi", "Compare up to 4 properties side by side.", body, script, "Properties"))
+open(ROOT + "compare.html", "w").write(page("Compare properties | Propzoria", "Compare up to 4 properties side by side.", body, script, "Properties"))
 print("ok")

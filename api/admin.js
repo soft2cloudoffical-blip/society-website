@@ -59,7 +59,7 @@ module.exports = async (req, res) => {
         const r = await q(`SELECT o.id, o.invoice_no, o.created_at, o.paid_at, o.status, o.plan, coalesce(o.plan_name, o.plan) AS plan_name, o.kind, o.amount, o.tax, coalesce(o.total, o.amount) AS total, o.method, o.txn_ref, u.name, u.email, u.phone, u.agency FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.id`);
         const cols = ["id", "invoice_no", "created_at", "paid_at", "status", "plan", "plan_name", "kind", "amount", "tax", "total", "method", "txn_ref", "name", "email", "phone", "agency"];
         const cell = v => { v = v == null ? "" : v instanceof Date ? v.toISOString() : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-        res.setHeader("Content-Type", "text/csv; charset=utf-8"); res.setHeader("Content-Disposition", "attachment; filename=globeazi-orders.csv");
+        res.setHeader("Content-Type", "text/csv; charset=utf-8"); res.setHeader("Content-Disposition", "attachment; filename=propzoria-orders.csv");
         res.statusCode = 200; res.end([cols.join(","), ...r.map(x => cols.map(c => cell(x[c])).join(","))].join("\n")); return;
       }
       // ---- backup: every table as JSON, page by page (admin only; includes password hashes so a restore keeps logins working) ----
@@ -109,7 +109,7 @@ module.exports = async (req, res) => {
       }
       if (key === "business") {
         const v = b.value || {};
-        const val = { name: clean(v.name, 80) || "Globeazi", address: clean(v.address, 200), email: clean(v.email, 120), phone: clean(v.phone, 30), ntn: clean(v.ntn, 30), invoice_prefix: clean(v.invoice_prefix, 8).replace(/[^\w-]/g, "") || "GZ", tax_percent: Math.max(0, Math.min(50, +v.tax_percent || 0)), tax_label: clean(v.tax_label, 30) || "Tax" };
+        const val = { name: clean(v.name, 80) || "Propzoria", address: clean(v.address, 200), email: clean(v.email, 120), phone: clean(v.phone, 30), ntn: clean(v.ntn, 30), invoice_prefix: clean(v.invoice_prefix, 8).replace(/[^\w-]/g, "") || "PZ", tax_percent: Math.max(0, Math.min(50, +v.tax_percent || 0)), tax_label: clean(v.tax_label, 30) || "Tax" };
         await q(`INSERT INTO settings (key, value) VALUES ('business', $1) ON CONFLICT (key) DO UPDATE SET value = $1, updated_at = now()`, [JSON.stringify(val)]);
         await audit(u, "settings.business", "settings:business");
         return send(res, 200, { ok: true });
@@ -145,7 +145,7 @@ module.exports = async (req, res) => {
         await q(`UPDATE password_resets SET used_at = now() WHERE user_id = $1 AND used_at IS NULL`, [t.id]);
         await q(`INSERT INTO password_resets (token_hash, user_id, created_by, expires_at) VALUES ($1, $2, $3, now() + interval '24 hours')`, [hash, t.id, u.id]);
         await audit(u, "user.reset_link", "user:" + t.id, { email: t.email });
-        const host = req.headers["x-forwarded-host"] || req.headers.host || "globeazi.vercel.app";
+        const host = req.headers["x-forwarded-host"] || req.headers.host || "propzoria.vercel.app";
         return send(res, 200, { link: `${String(req.headers["x-forwarded-proto"] || "https").split(",")[0]}://${host}/reset.html?t=${token}`, expires_in_hours: 24 });
       }
       if (t.id === u.id && (b.status === "blocked" || (b.role && b.role !== "admin"))) return send(res, 400, { error: "You can't block or demote your own admin account." });

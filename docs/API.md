@@ -1,4 +1,4 @@
-# Globeazi API — quick reference
+# Propzoria API — quick reference
 
 **Requests and logins**
 - All endpoints live under `/api/`.
@@ -149,6 +149,6 @@ Same pattern as listings.
 
 `POST admin?what=plan` creates a new package.
 
-## chat (Azi AI)
+## chat (Zoria AI)
 
 `POST chat`: `{messages:[{role, content}]}`. Answers from the site's knowledge file (`_kb.json`) using the AI model set in the env vars.

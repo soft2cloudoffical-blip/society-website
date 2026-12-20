@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Property – Globeazi</title>
-<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<title>Property – Propzoria</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/propzoria-logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
 <meta name="theme-color" content="#0b2447">
-<meta property="og:site_name" content="Globeazi">
-<meta property="og:image" content="https://globeazi.vercel.app/img/brand/og.jpg">
+<meta property="og:site_name" content="Propzoria">
+<meta property="og:image" content="https://propzoria.vercel.app/img/brand/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
-<meta name="description" content="Property for sale or rent — price, size, photos and seller contact on Globeazi.">
+<meta name="description" content="Property for sale or rent — price, size, photos and seller contact on Propzoria.">
 <!--/seo-->
 </head>
 <body>
@@ -84,7 +84,7 @@ function fromPortal(l) {
         <div class="result" id="eOut" style="margin-top:12px"></div><p class="src">Estimate only. Enter the rate your bank offers you.</p></div>
       </div>
       <aside><div class="panel contact-card" style="background:#fff">
-        <div style="display:flex;gap:12px;align-items:center"><div class="avatar">${esc((l.agency || l.dealer).split(" ").map(x => x[0]).join("").slice(0, 2))}</div><div><b>${esc(l.agency || l.dealer)}</b>${l.verified ? ' <span class="vbadge" title="Verified by Globeazi">✔ Verified</span>' : ""}<br><small style="color:var(--muted)">${l.agency ? esc(l.dealer) : "Dealer"}</small>${l.user_id ? `<br><a href="agent.html?id=${l.user_id}" style="font-size:13px;color:var(--green);font-weight:600">View profile & all ads →</a>` : ""}</div></div>
+        <div style="display:flex;gap:12px;align-items:center"><div class="avatar">${esc((l.agency || l.dealer).split(" ").map(x => x[0]).join("").slice(0, 2))}</div><div><b>${esc(l.agency || l.dealer)}</b>${l.verified ? ' <span class="vbadge" title="Verified by Propzoria">✔ Verified</span>' : ""}<br><small style="color:var(--muted)">${l.agency ? esc(l.dealer) : "Dealer"}</small>${l.user_id ? `<br><a href="agent.html?id=${l.user_id}" style="font-size:13px;color:var(--green);font-weight:600">View profile & all ads →</a>` : ""}</div></div>
         <a class="btn btn-primary" href="tel:+${ph}">📞 Call now</a>
         <a class="btn btn-wa" href="https://wa.me/${ph}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
         <button class="btn btn-outline" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);toast('Link copied')">Share link</button>

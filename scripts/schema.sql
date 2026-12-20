@@ -1,4 +1,4 @@
--- Globeazi database schema (PostgreSQL). Run once on an empty database: psql "$DATABASE_URL" -f scripts/schema.sql
+-- Propzoria database schema (PostgreSQL). Run once on an empty database: psql "$DATABASE_URL" -f scripts/schema.sql
 
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL NOT NULL,

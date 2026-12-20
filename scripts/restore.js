@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
-  Restore a Globeazi backup (.json downloaded from Admin Panel → Backup) into a database.
-  Usage:   DATABASE_URL="postgres://..." node scripts/restore.js globeazi-backup-2026-12-19.json
+  Restore a Propzoria backup (.json downloaded from Admin Panel → Backup) into a database.
+  Usage:   DATABASE_URL="postgres://..." node scripts/restore.js propzoria-backup-2026-12-19.json
   1. Creates the tables if they are missing (scripts/schema.sql).
   2. Inserts every row. Rows whose id already exists are skipped, so running it twice is safe.
   3. Moves the id counters past the restored rows so new ads/users get fresh ids.

@@ -20,4 +20,4 @@ http.createServer(async (req, res) => {
   let p = path.join(ROOT, decodeURIComponent(u.pathname === "/" ? "/index.html" : u.pathname));
   if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.statusCode = 404; return res.end("not found"); }
   res.setHeader("Content-Type", MIME[path.extname(p)] || "application/octet-stream"); fs.createReadStream(p).pipe(res);
-}).listen(process.env.PORT || 8790, () => console.log("Globeazi dev server: http://localhost:" + (process.env.PORT || 8790)));
+}).listen(process.env.PORT || 8790, () => console.log("Propzoria dev server: http://localhost:" + (process.env.PORT || 8790)));

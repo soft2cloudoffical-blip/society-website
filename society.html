@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Society Details – Globeazi</title>
-<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<title>Society Details – Propzoria</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/propzoria-logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
 <meta name="theme-color" content="#0b2447">
-<meta property="og:site_name" content="Globeazi">
-<meta property="og:image" content="https://globeazi.vercel.app/img/brand/og.jpg">
+<meta property="og:site_name" content="Propzoria">
+<meta property="og:image" content="https://propzoria.vercel.app/img/brand/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
-<meta name="description" content="Housing society details — official approval status, location, naksha and listings on Globeazi.">
+<meta name="description" content="Housing society details — official approval status, location, naksha and listings on Propzoria.">
 <!--/seo-->
 </head>
 <body>
@@ -132,7 +132,7 @@ if (s.p) {
         <a class="btn btn-primary" href="${telHref(CONFIG.phone)}">📞 Call ${CONFIG.name}</a>`;
 if (s.w) c += `<a class="btn btn-outline" href="${esc(s.w)}" target="_blank" rel="noopener">🌐 ${esc(s.w.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>`;
 $("contact").innerHTML = c;
-$("advisorWa").insertAdjacentHTML("afterend", `<button class="btn btn-outline" style="width:100%;margin-top:10px" onclick="askAI('${esc(s.n).replace(/'/g, "")} — tell me about its LDA status, rates and what to check before buying')">✦ Ask Azi AI about this society</button>`);
+$("advisorWa").insertAdjacentHTML("afterend", `<button class="btn btn-outline" style="width:100%;margin-top:10px" onclick="askAI('${esc(s.n).replace(/'/g, "")} — tell me about its LDA status, rates and what to check before buying')">✦ Ask Zoria AI about this society</button>`);
 $("advisorWa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi, I want to buy property in " + s.n + ", Lahore.")}`;
 leadForm($("slead"), {kind: "society", ref_id: "lhr-" + s.id, ref_title: s.n, heading: "✉️ Ask about " + s.n, note: "Plot availability, file verification, transfer or NOC — our desk replies."});
 $("slead").insertAdjacentHTML("beforeend", reportLink({ref_id: "society:" + s.id, ref_title: s.n}));

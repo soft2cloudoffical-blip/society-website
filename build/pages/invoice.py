@@ -11,8 +11,8 @@ script = '''
   const o = d.order, B = d.business || {}, money = n => "PKR " + (+n || 0).toLocaleString();
   const paid = o.status === "approved", tax = +o.tax || 0, sub = +o.amount, total = +(o.total || o.amount);
   const what = o.listing_title ? "For ad: " + o.listing_title : o.banner_title ? "Banner: " + o.banner_title : o.kind === "subscription" ? "Account package" : "";
-  document.title = "Invoice " + (o.invoice_no || id) + " – " + (B.name || "Globeazi");
-  $("inv").innerHTML = `<div class="inv-top"><div class="inv-brand"><img src="img/brand/globeazi-logo.svg" width="54" height="54" alt=""><div><b>${esc(B.name || "Globeazi")}</b>${B.address ? `<small>${esc(B.address)}</small>` : ""}${B.phone || B.email ? `<small>${esc([B.phone, B.email].filter(Boolean).join(" · "))}</small>` : ""}${B.ntn ? `<small>NTN: ${esc(B.ntn)}</small>` : ""}</div></div>
+  document.title = "Invoice " + (o.invoice_no || id) + " – " + (B.name || "Propzoria");
+  $("inv").innerHTML = `<div class="inv-top"><div class="inv-brand"><img src="img/brand/propzoria-logo.svg" width="54" height="54" alt=""><div><b>${esc(B.name || "Propzoria")}</b>${B.address ? `<small>${esc(B.address)}</small>` : ""}${B.phone || B.email ? `<small>${esc([B.phone, B.email].filter(Boolean).join(" · "))}</small>` : ""}${B.ntn ? `<small>NTN: ${esc(B.ntn)}</small>` : ""}</div></div>
     <div class="inv-meta"><h1>${paid ? "Invoice" : "Proforma invoice"}</h1><div><span>Invoice no.</span><b>${esc(o.invoice_no || "#" + o.id)}</b></div><div><span>Date</span><b>${fmtDate(o.created_at)}</b></div>${paid && o.paid_at ? `<div><span>Paid on</span><b>${fmtDate(o.paid_at)}</b></div>` : ""}<div class="inv-st ${esc(o.status)}">${paid ? "PAID" : o.status === "rejected" ? "REJECTED" : "AWAITING PAYMENT CHECK"}</div></div></div>
     <div class="inv-to"><span>Billed to</span><b>${esc(o.agency || o.name)}</b>${o.agency ? `<small>${esc(o.name)}</small>` : ""}<small>${esc([o.email, o.phone, o.city].filter(Boolean).join(" · "))}</small></div>
     <table class="inv-t"><thead><tr><th>Description</th><th>Period</th><th style="text-align:right">Amount</th></tr></thead><tbody>
@@ -22,5 +22,5 @@ script = '''
     <p class="inv-foot">${paid ? "Thank you for your business." : "This invoice becomes final once the payment is confirmed."} This is a computer-generated document.</p>`;
 })();
 '''
-open(ROOT + "invoice.html", "w").write(page("Invoice | Globeazi", "Invoice", body, script, "Account").replace('<title>', '<meta name="robots" content="noindex">\n<title>', 1))
+open(ROOT + "invoice.html", "w").write(page("Invoice | Propzoria", "Invoice", body, script, "Account").replace('<title>', '<meta name="robots" content="noindex">\n<title>', 1))
 print("ok")

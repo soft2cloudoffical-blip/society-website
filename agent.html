@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Profile | Globeazi</title>
-<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<title>Profile | Propzoria</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/propzoria-logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
 <meta name="theme-color" content="#0b2447">
-<meta property="og:site_name" content="Globeazi">
-<meta property="og:image" content="https://globeazi.vercel.app/img/brand/og.jpg">
+<meta property="og:site_name" content="Propzoria">
+<meta property="og:image" content="https://propzoria.vercel.app/img/brand/og.jpg">
 <meta name="description" content="Agent, dealer or developer profile with all live ads.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -39,20 +39,20 @@ layout("Properties");
   const id = +new URLSearchParams(location.search).get("id");
   let p; try { p = (await api("auth?action=profile&id=" + id)).profile; } catch (e) {}
   if (!p) { $("agw").innerHTML = `<div class="empty-g">This profile is not available. <a href="properties.html">Browse properties →</a></div>`; return; }
-  document.title = (p.agency || p.name) + " – Property profile | Globeazi";
-  const roleName = {agent: "Property agent", dealer: "Dealer / agency", developer: "Developer / builder", admin: "Globeazi desk"}[p.role] || "Advertiser";
+  document.title = (p.agency || p.name) + " – Property profile | Propzoria";
+  const roleName = {agent: "Property agent", dealer: "Dealer / agency", developer: "Developer / builder", admin: "Propzoria desk"}[p.role] || "Advertiser";
   const ads = (await fetchPortalListings("user=" + p.id + "&limit=60"));
   $("agw").innerHTML = `<div class="ag-head panel"><div class="avatar big">${esc((p.agency || p.name).split(" ").map(x => x[0]).join("").slice(0, 2))}</div>
     <div style="flex:1"><h1>${esc(p.agency || p.name)} ${p.verified ? '<span class="vbadge">✔ Verified</span>' : ""}</h1>
     <div class="ag-meta">${esc(roleName)}${p.agency ? " · " + esc(p.name) : ""}${p.city ? " · 📍 " + esc(p.city) : ""} · Member since ${fmtDate(p.created_at)} · ${p.live_ads} live ads</div>
     ${p.bio ? `<p>${esc(p.bio)}</p>` : ""}${p.website ? `<a href="${esc(p.website)}" target="_blank" rel="noopener nofollow" style="color:var(--green);font-weight:600">🌐 Website ↗</a>` : ""}
-    ${p.verified ? "" : `<p class="src">This advertiser has not been verified by Globeazi yet. Check documents before paying anything.</p>`}</div>
+    ${p.verified ? "" : `<p class="src">This advertiser has not been verified by Propzoria yet. Check documents before paying anything.</p>`}</div>
     <div class="panel" id="aglead" style="min-width:280px;margin:0"></div></div>
     <div id="agproj"></div>
     <div class="ghead" style="margin-top:26px"><h2>Ads by ${esc(p.agency || p.name)}</h2></div>
     <div class="grid">${ads.length ? ads.map(propertyCard).join("") : `<div class="empty-g">No live ads right now.</div>`}</div>`;
   api("projects?user=" + p.id).then(r => { if (r.projects.length) $("agproj").innerHTML = `<div class="ghead" style="margin-top:26px"><h2>Projects by ${esc(p.agency || p.name)}</h2></div><div class="pgrid">${r.projects.map(projectCardDev).join("")}</div>`; }).catch(() => {});
-  leadForm($("aglead"), {kind: "contact", ref_id: "user:" + p.id, ref_title: "Profile: " + (p.agency || p.name), heading: "✉️ Contact via Globeazi", note: "Our desk passes your message on."});
+  leadForm($("aglead"), {kind: "contact", ref_id: "user:" + p.id, ref_title: "Profile: " + (p.agency || p.name), heading: "✉️ Contact via Propzoria", note: "Our desk passes your message on."});
 })();
 
 </script>

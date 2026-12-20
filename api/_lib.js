@@ -1,4 +1,4 @@
-// Shared helpers for the Globeazi API (Vercel Node functions)
+// Shared helpers for the Propzoria API (Vercel Node functions)
 const { neon } = require("@neondatabase/serverless");
 const crypto = require("crypto");
 
@@ -83,9 +83,9 @@ async function notifyUser(userId, msg) {
   if (!userId) return 0;
   const k = await pushKeys(); if (!k) return 0;
   const wp = require("web-push");
-  wp.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:info@globeazi.com", k.publicKey, k.privateKey);
+  wp.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:info@propzoria.com", k.publicKey, k.privateKey);
   const subs = await sql.query(`SELECT id, endpoint, p256dh, auth FROM push_subs WHERE user_id = $1 ORDER BY id DESC LIMIT 10`, [userId]);
-  const data = JSON.stringify({ title: String(msg.title || "Globeazi").slice(0, 80), body: String(msg.body || "").slice(0, 180), url: String(msg.url || "/dashboard.html#leads").slice(0, 200) });
+  const data = JSON.stringify({ title: String(msg.title || "Propzoria").slice(0, 80), body: String(msg.body || "").slice(0, 180), url: String(msg.url || "/dashboard.html#leads").slice(0, 200) });
   let sent = 0;
   await Promise.all(subs.map(async s => {
     try {

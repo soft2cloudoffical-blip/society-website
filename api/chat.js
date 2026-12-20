@@ -1,11 +1,11 @@
-// Globeazi AI assistant – Vercel AI Gateway (OpenAI-compatible API) with tool calling
+// Propzoria AI assistant – Vercel AI Gateway (OpenAI-compatible API) with tool calling
 const { sql, PLANS, body, send } = require("./_lib");
 const KB = require("./_kb.json");
 
 // Any OpenAI-compatible provider works: set AI_BASE_URL + AI_API_KEY + AI_MODEL in Vercel env to switch.
 const MODEL = process.env.AI_MODEL || "anthropic/claude-haiku-5.5";
 const GATEWAY = process.env.AI_BASE_URL || "https://ai-gateway.vercel.sh/v1/chat/completions";
-const SITE = "https://globeazi.vercel.app";
+const SITE = "https://propzoria.vercel.app";
 
 async function gatewayToken(req) {
   if (process.env.AI_API_KEY) return process.env.AI_API_KEY;
@@ -90,7 +90,7 @@ async function runTool(name, a) {
   return { error: "unknown tool" };
 }
 
-const SYSTEM = `You are "Azi AI", the property advisor of Globeazi (${SITE}) — a Lahore property portal and directory of all 403 LDA (Lahore Development Authority) approved housing schemes.
+const SYSTEM = `You are "Zoria AI", the property advisor of Propzoria (${SITE}) — a Lahore property portal and directory of all 403 LDA (Lahore Development Authority) approved housing schemes.
 
 Language: reply in the user's language and script — Roman Urdu, Urdu (اردو) or English. Be warm, professional and concise (short paragraphs or bullets, max ~180 words unless asked for detail). Use PKR with Lakh/Crore.
 

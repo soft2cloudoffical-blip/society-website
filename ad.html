@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Classified ad | Globeazi</title>
-<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<title>Classified ad | Propzoria</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/propzoria-logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
 <meta name="theme-color" content="#0b2447">
-<meta property="og:site_name" content="Globeazi">
-<meta property="og:image" content="https://globeazi.vercel.app/img/brand/og.jpg">
+<meta property="og:site_name" content="Propzoria">
+<meta property="og:image" content="https://propzoria.vercel.app/img/brand/og.jpg">
 <meta name="description" content="Classified ad details.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@ if (!a && /^c\d+$/.test(id)) { try { a = clFromApi((await api("classifieds?id=" 
 if (!a) $("adw").innerHTML = `<div class="empty-g">This ad was not found or has expired. <a href="classifieds.html">Browse classifieds →</a></div>`;
 else {
   const c = clCat(a.cat), ex = a.id.startsWith("ex"), pics = [a.img, ...a.imgs];
-  document.title = a.t + " | Globeazi Classifieds";
+  document.title = a.t + " | Propzoria Classifieds";
   $("abc").innerHTML = `<a href="classifieds.html?c=${c.k}">${esc(c.s)}</a> › ${esc(a.sub)}`;
   const rows = c.f.filter(([k]) => a.f[k]).map(([k, n]) => `<div><span>${esc(n)}</span><b>${esc(a.f[k])}</b></div>`).join("");
   const sim = (a.real ? [] : CL_EXAMPLES).filter(x => x.cat === a.cat && x.sub === a.sub && x.id !== a.id).slice(0, 8);

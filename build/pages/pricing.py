@@ -26,5 +26,5 @@ loadPlans().then(() => {
   $("payNote").textContent = PAYMENT ? (TAX.percent ? `Prices exclude ${TAX.percent}% ${TAX.label}.` : "") : "Online payment is opening soon — contact us to activate a package today.";
 }).catch(() => { $("pp").innerHTML = `<div class="empty-g">Packages could not be loaded. Please try again.</div>`; });
 '''
-open(ROOT + "pricing.html", "w").write(page("Pricing – packages for agents, dealers & developers | Globeazi", "Free and paid packages for property agents, dealers and developers on Globeazi.", body, script, "About"))
+open(ROOT + "pricing.html", "w").write(page("Pricing – packages for agents, dealers & developers | Propzoria", "Free and paid packages for property agents, dealers and developers on Propzoria.", body, script, "About"))
 print("ok")

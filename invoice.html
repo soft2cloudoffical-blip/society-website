@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Invoice | Globeazi</title>
-<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<title>Invoice | Propzoria</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/propzoria-logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
 <meta name="theme-color" content="#0b2447">
-<meta property="og:site_name" content="Globeazi">
-<meta property="og:image" content="https://globeazi.vercel.app/img/brand/og.jpg">
+<meta property="og:site_name" content="Propzoria">
+<meta property="og:image" content="https://propzoria.vercel.app/img/brand/og.jpg">
 <meta name="description" content="Invoice">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="style.css">
 <!--seo-->
-<link rel="canonical" href="https://globeazi.vercel.app/invoice.html">
+<link rel="canonical" href="https://propzoria.vercel.app/invoice.html">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/img/brand/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,8 +43,8 @@ layout("Account");
   const o = d.order, B = d.business || {}, money = n => "PKR " + (+n || 0).toLocaleString();
   const paid = o.status === "approved", tax = +o.tax || 0, sub = +o.amount, total = +(o.total || o.amount);
   const what = o.listing_title ? "For ad: " + o.listing_title : o.banner_title ? "Banner: " + o.banner_title : o.kind === "subscription" ? "Account package" : "";
-  document.title = "Invoice " + (o.invoice_no || id) + " – " + (B.name || "Globeazi");
-  $("inv").innerHTML = `<div class="inv-top"><div class="inv-brand"><img src="img/brand/globeazi-logo.svg" width="54" height="54" alt=""><div><b>${esc(B.name || "Globeazi")}</b>${B.address ? `<small>${esc(B.address)}</small>` : ""}${B.phone || B.email ? `<small>${esc([B.phone, B.email].filter(Boolean).join(" · "))}</small>` : ""}${B.ntn ? `<small>NTN: ${esc(B.ntn)}</small>` : ""}</div></div>
+  document.title = "Invoice " + (o.invoice_no || id) + " – " + (B.name || "Propzoria");
+  $("inv").innerHTML = `<div class="inv-top"><div class="inv-brand"><img src="img/brand/propzoria-logo.svg" width="54" height="54" alt=""><div><b>${esc(B.name || "Propzoria")}</b>${B.address ? `<small>${esc(B.address)}</small>` : ""}${B.phone || B.email ? `<small>${esc([B.phone, B.email].filter(Boolean).join(" · "))}</small>` : ""}${B.ntn ? `<small>NTN: ${esc(B.ntn)}</small>` : ""}</div></div>
     <div class="inv-meta"><h1>${paid ? "Invoice" : "Proforma invoice"}</h1><div><span>Invoice no.</span><b>${esc(o.invoice_no || "#" + o.id)}</b></div><div><span>Date</span><b>${fmtDate(o.created_at)}</b></div>${paid && o.paid_at ? `<div><span>Paid on</span><b>${fmtDate(o.paid_at)}</b></div>` : ""}<div class="inv-st ${esc(o.status)}">${paid ? "PAID" : o.status === "rejected" ? "REJECTED" : "AWAITING PAYMENT CHECK"}</div></div></div>
     <div class="inv-to"><span>Billed to</span><b>${esc(o.agency || o.name)}</b>${o.agency ? `<small>${esc(o.name)}</small>` : ""}<small>${esc([o.email, o.phone, o.city].filter(Boolean).join(" · "))}</small></div>
     <table class="inv-t"><thead><tr><th>Description</th><th>Period</th><th style="text-align:right">Amount</th></tr></thead><tbody>

@@ -24,8 +24,8 @@ body = '''<section class="ghero-sub"><div class="wrap">
 script = '''
 const qs = new URLSearchParams(location.search), cat = clCat(qs.get("c"));
 let sub = qs.get("s") || "", q = qs.get("q") || "", city = qs.get("city") || "", min = "", max = "";
-if (cat) { document.title = cat.n + " – Classifieds | Globeazi"; $("cbc").innerHTML = " › " + esc(cat.s); $("ctitle").textContent = cat.n; $("cdesc").textContent = cat.d; }
-else document.title = "Classifieds – Property, Rooms, Furniture & Services | Globeazi";
+if (cat) { document.title = cat.n + " – Classifieds | Propzoria"; $("cbc").innerHTML = " › " + esc(cat.s); $("ctitle").textContent = cat.n; $("cdesc").textContent = cat.d; }
+else document.title = "Classifieds – Property, Rooms, Furniture & Services | Propzoria";
 $("clq").value = q; $("clcity").value = city;
 $("cltiles").innerHTML = clTiles(cat && cat.k);
 function side() {
@@ -61,7 +61,7 @@ side(); draw();
 saveSearchButton($("saveS"), () => "Classifieds: " + ([cat ? cat.s : "", sub, q, city].filter(Boolean).join(" · ") || "all"));
 clLoadReal().then(r => { if (r.length) { $("cltiles").innerHTML = clTiles(cat && cat.k); draw(); } });
 '''
-open(R + "classifieds.html", "w").write(page("Classifieds | Globeazi", "Free classified ads for property, rooms and hostels, furniture and home services in Pakistan.", body, script, "Classifieds", extra_js=X))
+open(R + "classifieds.html", "w").write(page("Classifieds | Propzoria", "Free classified ads for property, rooms and hostels, furniture and home services in Pakistan.", body, script, "Classifieds", extra_js=X))
 
 # ---------- ad detail ----------
 body = '''<section class="ghero-sub cl-adh"><div class="wrap">
@@ -76,7 +76,7 @@ if (!a && /^c\d+$/.test(id)) { try { a = clFromApi((await api("classifieds?id=" 
 if (!a) $("adw").innerHTML = `<div class="empty-g">This ad was not found or has expired. <a href="classifieds.html">Browse classifieds →</a></div>`;
 else {
   const c = clCat(a.cat), ex = a.id.startsWith("ex"), pics = [a.img, ...a.imgs];
-  document.title = a.t + " | Globeazi Classifieds";
+  document.title = a.t + " | Propzoria Classifieds";
   $("abc").innerHTML = `<a href="classifieds.html?c=${c.k}">${esc(c.s)}</a> › ${esc(a.sub)}`;
   const rows = c.f.filter(([k]) => a.f[k]).map(([k, n]) => `<div><span>${esc(n)}</span><b>${esc(a.f[k])}</b></div>`).join("");
   const sim = (a.real ? [] : CL_EXAMPLES).filter(x => x.cat === a.cat && x.sub === a.sub && x.id !== a.id).slice(0, 8);
@@ -97,7 +97,7 @@ else {
 }
 })();
 '''
-open(R + "ad.html", "w").write(page("Classified ad | Globeazi", "Classified ad details.", body, script, "Classifieds", extra_js=X))
+open(R + "ad.html", "w").write(page("Classified ad | Propzoria", "Classified ad details.", body, script, "Classifieds", extra_js=X))
 
 # ---------- post ad ----------
 body = '''<section class="ghero-sub"><div class="wrap">
@@ -147,5 +147,5 @@ $("paf").onsubmit = async e => {
   } catch (err) { msg.textContent = "⚠️ " + err.message; btn.disabled = false; }
 };
 '''
-open(R + "post-ad.html", "w").write(page("Post a free ad | Globeazi Classifieds", "Post a free classified ad on Globeazi.", body, script, "Classifieds", extra_js=X))
+open(R + "post-ad.html", "w").write(page("Post a free ad | Propzoria Classifieds", "Post a free classified ad on Propzoria.", body, script, "Classifieds", extra_js=X))
 print("ok")

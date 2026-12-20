@@ -2,25 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Panel – Globeazi</title>
-<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<title>Admin Panel – Propzoria</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/propzoria-logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
 <meta name="theme-color" content="#0b2447">
-<meta property="og:site_name" content="Globeazi">
-<meta property="og:image" content="https://globeazi.vercel.app/img/brand/og.jpg">
+<meta property="og:site_name" content="Propzoria">
+<meta property="og:image" content="https://propzoria.vercel.app/img/brand/og.jpg">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <!--seo-->
-<link rel="canonical" href="https://globeazi.vercel.app/admin.html">
+<link rel="canonical" href="https://propzoria.vercel.app/admin.html">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/img/brand/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex, follow">
-<meta name="description" content="Globeazi admin panel.">
+<meta name="description" content="Propzoria admin panel.">
 <!--/seo-->
 </head>
 <body>
@@ -194,12 +194,12 @@ async function resetLink(uid, leadId) {
   try {
     const r = await api("admin?what=user", {method: "PATCH", body: {id: uid, reset_link: true}});
     const u = (typeof USERS !== "undefined" && USERS.find(x => x.id === uid)) || (typeof LEADS !== "undefined" && (LEADS.find(l => l.id === leadId) || {})) || {};
-    const msg = `Globeazi: use this link to set a new password (works once, for 24 hours): ${r.link}`;
+    const msg = `Propzoria: use this link to set a new password (works once, for 24 hours): ${r.link}`;
     const wa = u.phone ? `https://wa.me/${String(u.phone).replace(/\D/g, "").replace(/^0/, "92")}?text=${encodeURIComponent(msg)}` : "";
     const m = document.createElement("div"); m.className = "modal-bg on"; m.onclick = e => { if (e.target === m) m.remove(); };
     m.innerHTML = `<div class="modal-box panel"><h3>Password link ready</h3><p class="src">Send it only to the account owner, from their registered phone or email. It works once and expires in 24 hours.</p>
       <textarea readonly style="width:100%;height:90px;font-size:13px">${esc(r.link)}</textarea>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary btn-sm" id="rlCopy">Copy link</button>${wa ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${wa}">Send on WhatsApp</a>` : ""}${u.email ? `<a class="btn btn-outline btn-sm" href="mailto:${esc(u.email)}?subject=${encodeURIComponent("Your Globeazi password link")}&body=${encodeURIComponent(msg)}">Send by email</a>` : ""}<button class="btn btn-outline btn-sm" id="rlClose">Close</button></div></div>`;
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-primary btn-sm" id="rlCopy">Copy link</button>${wa ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${wa}">Send on WhatsApp</a>` : ""}${u.email ? `<a class="btn btn-outline btn-sm" href="mailto:${esc(u.email)}?subject=${encodeURIComponent("Your Propzoria password link")}&body=${encodeURIComponent(msg)}">Send by email</a>` : ""}<button class="btn btn-outline btn-sm" id="rlClose">Close</button></div></div>`;
     document.body.appendChild(m);
     m.querySelector("#rlCopy").onclick = () => navigator.clipboard && navigator.clipboard.writeText(r.link).then(() => toast("Link copied"));
     m.querySelector("#rlClose").onclick = () => m.remove();
@@ -210,13 +210,13 @@ async function resetLink(uid, leadId) {
 /* ---------- backup ---------- */
 loaders.backup = async () => { const r = await api("admin?what=backup_tables"); $("bkTables").innerHTML = r.tables.map(t => `${t.table}: <b>${t.rows}</b>`).join(" · "); };
 $("bkGo").onclick = async () => {
-  const b = $("bkGo"); b.disabled = true; const out = {app: "Globeazi", version: 1, exported_at: new Date().toISOString(), tables: {}};
+  const b = $("bkGo"); b.disabled = true; const out = {app: "Propzoria", version: 1, exported_at: new Date().toISOString(), tables: {}};
   try {
     const {tables} = await api("admin?what=backup_tables");
     for (const t of tables) { out.tables[t.table] = []; let off = 0, more = true;
       while (more) { $("bkMsg").textContent = `Saving ${t.table} (${off}/${t.rows})…`; const r = await api(`admin?what=backup&table=${t.table}&offset=${off}`); out.tables[t.table].push(...r.rows); off += r.rows.length; more = r.more; } }
     const blob = new Blob([JSON.stringify(out)], {type: "application/json"}), a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = `globeazi-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    a.href = URL.createObjectURL(blob); a.download = `propzoria-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     $("bkMsg").textContent = `✔ Backup downloaded (${(blob.size / 1048576).toFixed(2)} MB)`;
   } catch (e) { $("bkMsg").textContent = "⚠️ " + e.message; }
   b.disabled = false;

@@ -32,7 +32,7 @@ script = COMMON + r'''
   const id = +new URLSearchParams(location.search).get("id");
   let p; try { p = (await api("projects?id=" + id)).project; } catch (e) {}
   if (!p) { $("dpw").innerHTML = `<div class="empty-g">This project is not listed. <a href="devprojects.html">See all developer projects →</a></div>`; return; }
-  document.title = p.name + " – " + p.city + " | Globeazi"; $("bc").textContent = p.name;
+  document.title = p.name + " – " + p.city + " | Propzoria"; $("bc").textContent = p.name;
   const pics = p.images || [], plansImg = p.plans || [], pl = p.plan || {}, units = p.units || [], off = officialMatch(p);
   const offBox = off ? `<div class="dp-off ${off.ok === -1 ? "bad" : off.ok === 1 ? "good" : ""}">${off.ok === -1 ? "⚠️" : off.ok === 1 ? "✅" : "ℹ️"} <b>Official list:</b> “${esc(off.n)}” appears as <b>${esc(off.status)}</b>${off.srcN ? ` — ${esc(off.srcN)}` : ""}. <a href="${esc(projUrl(off))}">Details →</a></div>`
     : `<div class="dp-off">ℹ️ We could not find this project by name in the official lists we hold. Ask the developer for the approval letter / NOC and check it with ${esc(p.authority || "the authority")}.</div>`;
@@ -75,7 +75,7 @@ script = COMMON + r'''
   const s = document.createElement("script"); s.type = "application/ld+json"; s.textContent = JSON.stringify(ld); document.head.appendChild(s);
 })();
 '''
-open(R + "devproject.html", "w").write(page("Developer project | Globeazi", "Housing society or building project with units, prices and payment plan.", body, script, "Projects"))
+open(R + "devproject.html", "w").write(page("Developer project | Propzoria", "Housing society or building project with units, prices and payment plan.", body, script, "Projects"))
 
 # ---------------- list page ----------------
 body = '''<section class="ghero-sub"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> › Developer projects</div>
@@ -95,6 +95,6 @@ $("dgo").onclick = go; $("dq").onkeydown = $("dcity").onkeydown = e => { if (e.k
 saveSearchButton($("saveS"), () => "Developer projects: " + ([$("dq").value, $("dcity").value].filter(Boolean).join(" · ") || "all"));
 go();
 '''
-open(R + "devprojects.html", "w").write(page("Developer projects & payment plans | Globeazi", "New housing societies and building projects from developers, with unit prices and instalment plans.", body, script, "Projects"))
+open(R + "devprojects.html", "w").write(page("Developer projects & payment plans | Propzoria", "New housing societies and building projects from developers, with unit prices and instalment plans.", body, script, "Projects"))
 open(R + "devcommon.js", "w").write("/* shared helpers for developer projects */" + COMMON)
 print("ok")

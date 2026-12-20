@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Developer project | Globeazi</title>
-<link rel="icon" type="image/svg+xml" href="img/brand/globeazi-logo.svg">
+<title>Developer project | Propzoria</title>
+<link rel="icon" type="image/svg+xml" href="img/brand/propzoria-logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/brand/icon-32.png">
 <link rel="apple-touch-icon" href="img/brand/icon-180.png">
 <meta name="theme-color" content="#0b2447">
-<meta property="og:site_name" content="Globeazi">
-<meta property="og:image" content="https://globeazi.vercel.app/img/brand/og.jpg">
+<meta property="og:site_name" content="Propzoria">
+<meta property="og:image" content="https://propzoria.vercel.app/img/brand/og.jpg">
 <meta name="description" content="Housing society or building project with units, prices and payment plan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -61,7 +61,7 @@ function projectCardDev(p) {
   const id = +new URLSearchParams(location.search).get("id");
   let p; try { p = (await api("projects?id=" + id)).project; } catch (e) {}
   if (!p) { $("dpw").innerHTML = `<div class="empty-g">This project is not listed. <a href="devprojects.html">See all developer projects →</a></div>`; return; }
-  document.title = p.name + " – " + p.city + " | Globeazi"; $("bc").textContent = p.name;
+  document.title = p.name + " – " + p.city + " | Propzoria"; $("bc").textContent = p.name;
   const pics = p.images || [], plansImg = p.plans || [], pl = p.plan || {}, units = p.units || [], off = officialMatch(p);
   const offBox = off ? `<div class="dp-off ${off.ok === -1 ? "bad" : off.ok === 1 ? "good" : ""}">${off.ok === -1 ? "⚠️" : off.ok === 1 ? "✅" : "ℹ️"} <b>Official list:</b> “${esc(off.n)}” appears as <b>${esc(off.status)}</b>${off.srcN ? ` — ${esc(off.srcN)}` : ""}. <a href="${esc(projUrl(off))}">Details →</a></div>`
     : `<div class="dp-off">ℹ️ We could not find this project by name in the official lists we hold. Ask the developer for the approval letter / NOC and check it with ${esc(p.authority || "the authority")}.</div>`;

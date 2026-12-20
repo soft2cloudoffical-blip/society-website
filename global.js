@@ -1,4 +1,4 @@
-/* ============ Globeazi Global layer: countries, categories, directory, search, globe ============ */
+/* ============ Propzoria Global layer: countries, categories, directory, search, globe ============ */
 const GEO = {};
 async function geo(path) {
   if (!GEO[path]) GEO[path] = fetch("data/geo/" + path).then(r => r.ok ? r.json() : null).catch(() => null);
