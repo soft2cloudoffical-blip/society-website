@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "globeazi.vercel.app" }], "destination": "https://propzoria.vercel.app/:path*", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/sitemap-live.xml", "destination": "/api/listings?sitemap=1" }
   ]
