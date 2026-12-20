@@ -1,5 +1,5 @@
 /* Propzoria service worker: pages network-first, assets stale-while-revalidate, API never cached */
-const V = "pz-v3", CORE = ["/", "/index.html", "/style.css", "/app.js", "/portal.js", "/herofx.js", "/img/brand/propzoria-logo.svg", "/img/brand/icon-192.png", "/offline.html"];
+const V = "pz-v4", CORE = ["/", "/index.html", "/style.css", "/app.js", "/portal.js", "/herofx.js", "/img/brand/propzoria-logo.svg", "/img/brand/propzoria-icon.svg", "/img/brand/icon-192.png", "/offline.html"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

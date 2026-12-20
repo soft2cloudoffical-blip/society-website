@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16407a"/><stop offset="1" stop-color="#0b2447"/></linearGradient></defs>
+<rect width="100" height="100" rx="22" fill="url(#n)"/><g transform="translate(9 8) scale(.82)">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e3b54c"/><stop offset="1" stop-color="#b47c18"/></linearGradient></defs>
+<!-- pointed falcon wings swept up like a roof; body tapers to a tail -->
+<path fill="url(#g)" d="M50 34 C44 34 40 38 38 43 L4 22 C10 34 18 44 28 51 C22 52 16 51 11 49 C19 57 28 61 38 61 C39 66 42 71 45 74 L42 88 L50 82 L58 88 L55 74 C58 71 61 66 62 61 C72 61 81 57 89 49 C84 51 78 52 72 51 C82 44 90 34 96 22 L62 43 C60 38 56 34 50 34 Z"/>
+<!-- head in profile, hooked beak to the right -->
+<path fill="url(#g)" d="M43 36 C42 27 47 21 54 21 C59 21 63 24 64 28 C67 29 69 32 69 35 C69 37 68 38.5 66.5 39.5 C66.5 37.5 65.5 36 63.5 35.5 C62 38 59 39.5 56 39.5 Z"/>
+<circle cx="56" cy="28" r="2.6" fill="#0b2447"/><circle cx="56.8" cy="27.3" r=".8" fill="#fff"/>
+<path fill="#0b2447" d="M54 31.5 C56 33 56.5 36 55 39 L52 39 C53.5 36.5 53.5 34 52.5 32 Z"/>
+<!-- small house door in the chest -->
+<path fill="#0b2447" d="M46 60 L50 56 L54 60 V68 H46 Z"/>
+</g></svg>

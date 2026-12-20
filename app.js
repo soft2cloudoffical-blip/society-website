@@ -242,22 +242,12 @@ function layout(active) {
   document.body.insertAdjacentHTML("afterbegin", `
   <header class="gh"><div class="wrap">
     <a href="index.html" class="logo2"><svg class="gz-logo" width="50" height="50" viewBox="0 0 100 100" aria-hidden="true">
-<defs>
-<linearGradient id="pzgh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".55" stop-color="#e3b54c"/><stop offset="1" stop-color="#b8821f"/></linearGradient>
-<linearGradient id="pznh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16407a"/><stop offset="1" stop-color="#0b2447"/></linearGradient>
-<clipPath id="pzhh"><path d="M50 6 L94 42 L94 90 Q94 95 89 95 L11 95 Q6 95 6 90 L6 42 Z"/></clipPath>
-</defs>
-<path d="M50 6 L94 42 L94 90 Q94 95 89 95 L11 95 Q6 95 6 90 L6 42 Z" fill="url(#pznh)"/>
-<g clip-path="url(#pzhh)"><g transform="translate(4 9) scale(.9)">
-<path fill="url(#pzgh)" d="M20 100C14 82 14 62 21 46 28 29 41 19 56 18c7 0 13 2 17 7l1 3 1 14c-3 1-6 2-8 5-2 5-1 10 2 14-7 8-10 22-9 39z"/>
-<path fill="#0b2447" d="M25 47c2-15 14-26 30-26 7 0 13 2 17 6l-1 4c-5 0-9 2-11 6-3 6-1 12 4 16l-6 17c-6-4-9-10-9-17-3 4-7 5-12 4-6-2-12-6-12-10z"/>
-<path fill="#06132a" d="M47 30c5-3 12-4 19-2l4 3-22 2z"/>
-<circle cx="62" cy="38" r="6.6" fill="url(#pzgh)"/><circle cx="62" cy="38" r="4.2" fill="#06132a"/><circle cx="63.6" cy="36.4" r="1.3" fill="#fff"/>
-<path fill="url(#pzgh)" d="M64 25.5C75 22 84.5 29 85.5 39.5c.4 5-1 9.5-3.4 13-1-4-3.2-6.4-6.4-7.2L68 44.5z"/>
-<path fill="none" stroke="#06132a" stroke-width="1.6" stroke-linecap="round" d="M68 44.5c4-.5 8 0 11 2"/>
-<path fill="#06132a" d="M82.5 46c1 3 1 5 0 7-1-2-2-3-3.5-4z" opacity=".75"/>
-</g></g>
-<path d="M50 6 L94 42 L94 90 Q94 95 89 95 L11 95 Q6 95 6 90 L6 42 Z" fill="none" stroke="url(#pzgh)" stroke-width="3.2" stroke-linejoin="round"/>
+<defs><linearGradient id="pzgh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e3b54c"/><stop offset="1" stop-color="#b47c18"/></linearGradient></defs>
+<path fill="url(#pzgh)" d="M50 34 C44 34 40 38 38 43 L4 22 C10 34 18 44 28 51 C22 52 16 51 11 49 C19 57 28 61 38 61 C39 66 42 71 45 74 L42 88 L50 82 L58 88 L55 74 C58 71 61 66 62 61 C72 61 81 57 89 49 C84 51 78 52 72 51 C82 44 90 34 96 22 L62 43 C60 38 56 34 50 34 Z"/>
+<path fill="url(#pzgh)" d="M43 36 C42 27 47 21 54 21 C59 21 63 24 64 28 C67 29 69 32 69 35 C69 37 68 38.5 66.5 39.5 C66.5 37.5 65.5 36 63.5 35.5 C62 38 59 39.5 56 39.5 Z"/>
+<circle cx="56" cy="28" r="2.6" fill="#0b2447"/><circle cx="56.8" cy="27.3" r=".8" fill="#fff"/>
+<path fill="#0b2447" d="M54 31.5 C56 33 56.5 36 55 39 L52 39 C53.5 36.5 53.5 34 52.5 32 Z"/>
+<path fill="#0b2447" d="M46 60 L50 56 L54 60 V68 H46 Z"/>
 </svg>
 
       <span><b>Prop<em>zoria</em></b><small>Soar to every property, worldwide.</small></span></a>
@@ -282,22 +272,12 @@ function layout(active) {
   document.body.insertAdjacentHTML("beforeend", `
   <footer><div class="wrap"><div class="foot-grid">
     <div><a href="index.html" class="logo2" style="margin-bottom:14px"><svg class="gz-logo" width="44" height="44" viewBox="0 0 100 100" aria-hidden="true">
-<defs>
-<linearGradient id="pzgf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".55" stop-color="#e3b54c"/><stop offset="1" stop-color="#b8821f"/></linearGradient>
-<linearGradient id="pznf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16407a"/><stop offset="1" stop-color="#0b2447"/></linearGradient>
-<clipPath id="pzhf"><path d="M50 6 L94 42 L94 90 Q94 95 89 95 L11 95 Q6 95 6 90 L6 42 Z"/></clipPath>
-</defs>
-<path d="M50 6 L94 42 L94 90 Q94 95 89 95 L11 95 Q6 95 6 90 L6 42 Z" fill="url(#pznf)"/>
-<g clip-path="url(#pzhf)"><g transform="translate(4 9) scale(.9)">
-<path fill="url(#pzgf)" d="M20 100C14 82 14 62 21 46 28 29 41 19 56 18c7 0 13 2 17 7l1 3 1 14c-3 1-6 2-8 5-2 5-1 10 2 14-7 8-10 22-9 39z"/>
-<path fill="#0b2447" d="M25 47c2-15 14-26 30-26 7 0 13 2 17 6l-1 4c-5 0-9 2-11 6-3 6-1 12 4 16l-6 17c-6-4-9-10-9-17-3 4-7 5-12 4-6-2-12-6-12-10z"/>
-<path fill="#06132a" d="M47 30c5-3 12-4 19-2l4 3-22 2z"/>
-<circle cx="62" cy="38" r="6.6" fill="url(#pzgf)"/><circle cx="62" cy="38" r="4.2" fill="#06132a"/><circle cx="63.6" cy="36.4" r="1.3" fill="#fff"/>
-<path fill="url(#pzgf)" d="M64 25.5C75 22 84.5 29 85.5 39.5c.4 5-1 9.5-3.4 13-1-4-3.2-6.4-6.4-7.2L68 44.5z"/>
-<path fill="none" stroke="#06132a" stroke-width="1.6" stroke-linecap="round" d="M68 44.5c4-.5 8 0 11 2"/>
-<path fill="#06132a" d="M82.5 46c1 3 1 5 0 7-1-2-2-3-3.5-4z" opacity=".75"/>
-</g></g>
-<path d="M50 6 L94 42 L94 90 Q94 95 89 95 L11 95 Q6 95 6 90 L6 42 Z" fill="none" stroke="url(#pzgf)" stroke-width="3.2" stroke-linejoin="round"/>
+<defs><linearGradient id="pzgf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e3b54c"/><stop offset="1" stop-color="#b47c18"/></linearGradient></defs>
+<path fill="url(#pzgf)" d="M50 34 C44 34 40 38 38 43 L4 22 C10 34 18 44 28 51 C22 52 16 51 11 49 C19 57 28 61 38 61 C39 66 42 71 45 74 L42 88 L50 82 L58 88 L55 74 C58 71 61 66 62 61 C72 61 81 57 89 49 C84 51 78 52 72 51 C82 44 90 34 96 22 L62 43 C60 38 56 34 50 34 Z"/>
+<path fill="url(#pzgf)" d="M43 36 C42 27 47 21 54 21 C59 21 63 24 64 28 C67 29 69 32 69 35 C69 37 68 38.5 66.5 39.5 C66.5 37.5 65.5 36 63.5 35.5 C62 38 59 39.5 56 39.5 Z"/>
+<circle cx="56" cy="28" r="2.6" fill="#0b2447"/><circle cx="56.8" cy="27.3" r=".8" fill="#fff"/>
+<path fill="#0b2447" d="M54 31.5 C56 33 56.5 36 55 39 L52 39 C53.5 36.5 53.5 34 52.5 32 Z"/>
+<path fill="#0b2447" d="M46 60 L50 56 L54 60 V68 H46 Z"/>
 </svg>
 <span><b>Prop<em>zoria</em></b></span></a>
       <p style="font-size:14px;max-width:320px">${CONFIG.tagline} Explore properties, societies and developments in 250 countries — including all ${SOCIETIES.length} LDA approved schemes of Lahore with maps and nakshas.</p></div>
